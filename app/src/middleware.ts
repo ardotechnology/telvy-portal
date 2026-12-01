@@ -1,7 +1,27 @@
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { defineMiddleware } from 'astro:middleware';
 
+function esRutaAssetEstatico(pathname: string): boolean {
+  if (
+    pathname.startsWith('/_astro/') ||
+    pathname === '/favicon.ico' ||
+    pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml'
+  ) {
+    return true;
+  }
+  return /\.(?:js|mjs|css|map|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|eot)$/i.test(pathname);
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
+  const pathname = context.url.pathname;
+
+  // Nunca instanciar Supabase ni llamar a getUser()/refresco en assets estáticos:
+  // evita refrescos concurrentes del mismo refresh token en paralelo al cargar/recargar páginas.
+  if (esRutaAssetEstatico(pathname)) {
+    return next();
+  }
+
   const cookieHeader = context.request.headers.get('Cookie') ?? '';
 
   const supabaseUrl = process.env.SUPABASE_URL || 'https://mottolvjcmvvcohrvroe.supabase.co';
@@ -27,8 +47,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   });
 
-  const pathname = context.url.pathname;
-
   // Rutas públicas que no requieren autenticación
   const isPublicRoute =
     pathname === '/login' ||
@@ -37,6 +55,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/cuenta-no-vinculada' ||
     pathname === '/paquetes' ||
     pathname === '/alta-confirmada' ||
+    pathname === '/verificacion-identidad' ||
     pathname.startsWith('/api/publico/') ||
     pathname.startsWith('/api/interno/') ||
     pathname.startsWith('/_astro') ||
@@ -47,7 +66,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (
     pathname.startsWith('/api/publico/') ||
     pathname.startsWith('/api/interno/') ||
-    pathname === '/alta-confirmada'
+    pathname === '/alta-confirmada' ||
+    pathname === '/verificacion-identidad'
   ) {
     context.locals.user = null;
     context.locals.portalCuenta = null;
