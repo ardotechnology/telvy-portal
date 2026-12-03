@@ -137,7 +137,7 @@ HOST=0.0.0.0
 CLIENT_API_INTERNAL_KEY=${GATE_KEY}
 TELVY_GATE_URL=http://127.0.0.1:4100
 SUPABASE_URL=https://mottolvjcmvvcohrvroe.supabase.co
-SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+SUPABASE_ANON_KEY=<tu-llave-publica>
 EOF
 
 chmod 600 .env
