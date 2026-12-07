@@ -1,0 +1,85 @@
+---
+import { cerrarSesionPortal } from '../lib/session_cleanup';
+import { consultarEstadoKycSentinel, verificarTokenKycRef } from '../lib/sentinel_kyc';
+
+await cerrarSesionPortal(Astro);
+
+const refParam = Astro.url.searchParams.get('ref');
+const tokenData = verificarTokenKycRef(refParam);
+
+let estadoKyc: 'aprobado' | 'rechazado' | 'abandonado' | 'pendiente' | 'desconocido' = 'desconocido';
+let errorDetalle: string | null = null;
+
+if (tokenData?.correlacion) {
+  const res = await consultarEstadoKycSentinel({ correlacion: tokenData.correlacion });
+  if (res.ok) {
+    const st = res.estado;
+    if (st === 'aprobado' || st === 'rechazado' || st === 'abandonado') {
+      estadoKyc = st;
+    } else {
+      estadoKyc = 'pendiente';
+    }
+  } else {
+    errorDetalle = res.error;
+  }
+} else {
+  errorDetalle = 'El enlace de verificación es inválido o expiró.';
+}
+---
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verificación de identidad — Telvy</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; }
+      .card { max-width: 500px; width: 100%; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 2rem; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); }
+      .badge { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.25rem 0.7rem; border-radius: 999px; margin-bottom: 0.9rem; }
+      .badge-ok { background: #dcfce7; color: #166534; }
+      .badge-warn { background: #fef3c7; color: #92400e; }
+      .badge-err { background: #fee2e2; color: #991b1b; }
+      h1 { font-size: 1.35rem; margin: 0 0 0.75rem; }
+      p { color: #475569; line-height: 1.55; margin: 0 0 1.25rem; }
+      .btn { display: inline-block; background: #0f172a; color: #fff; text-decoration: none; border-radius: 8px; padding: 0.7rem 1.2rem; font-weight: 600; font-size: 0.92rem; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      {estadoKyc === 'aprobado' ? (
+        <>
+          <span class="badge badge-ok">Identidad verificada</span>
+          <h1>¡Verificación completada!</h1>
+          <p>
+            Tu cuenta quedó registrada y tu identidad fue verificada correctamente.
+            Tu solicitud pasó a revisión con nuestro equipo: un ejecutivo activará tu servicio manualmente y te avisaremos en cuanto esté listo.
+          </p>
+        </>
+      ) : estadoKyc === 'rechazado' || estadoKyc === 'abandonado' ? (
+        <>
+          <span class="badge badge-err">Verificación no completada</span>
+          <h1>No se completó la verificación de identidad</h1>
+          <p>
+            Tu cuenta no cuenta con servicio activo porque la verificación de identidad no fue aprobada o quedó incompleta.
+            Si necesitas ayuda, contacta a nuestro equipo de soporte.
+          </p>
+        </>
+      ) : estadoKyc === 'pendiente' ? (
+        <>
+          <span class="badge badge-warn">En proceso</span>
+          <h1>Estamos confirmando tu verificación</h1>
+          <p>
+            Tu verificación sigue en proceso. Tu servicio aún no está activo; recarga esta página en unos momentos para consultar el resultado.
+          </p>
+          <a href={Astro.url.pathname + Astro.url.search} class="btn">Actualizar estado</a>
+        </>
+      ) : (
+        <>
+          <span class="badge badge-warn">Sin resultado</span>
+          <h1>No pudimos consultar tu verificación</h1>
+          <p>{errorDetalle || 'No se encontró una sesión de verificación activa.'}</p>
+        </>
+      )}
+    </main>
+  </body>
+</html>

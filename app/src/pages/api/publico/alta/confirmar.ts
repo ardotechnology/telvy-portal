@@ -8,6 +8,7 @@ import {
 import { verifySupabaseEmailToken } from '../../../../lib/supabase_admin';
 import { cerrarSesionPortal } from '../../../../lib/session_cleanup';
 import { firmarTokenFichaAlta } from '../../../../lib/sentinel_fiscales';
+import { resolverPasoPostConfirmacionCorreo } from '../../../../lib/sentinel_kyc';
 
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
@@ -68,6 +69,44 @@ async function handleConfirmacion(
     return isBrowser
       ? redirectConfirmacion('error', msg)
       : new Response(JSON.stringify({ ok: false, error: msg }), { status: verified.status || 400, headers });
+  }
+
+  // Enganche KYC por tenant: si está prendido en Sentinel, pasar por verificación antes de aprovisionar servicio.
+  // Si está apagado, sigue exactamente el camino actual (forwardToMotor '/v1/publico/alta/confirmar').
+  const pasoKyc = await resolverPasoPostConfirmacionCorreo({
+    authUserId: verified.userId,
+    correo: verified.email,
+    nombre: verified.nombre,
+    telefono: verified.telefono,
+    portalOrigin: ctx.url.origin
+  });
+
+  if (!pasoKyc.ok) {
+    const msg = pasoKyc.error || 'No se pudo iniciar la verificación de identidad.';
+    return isBrowser
+      ? redirectConfirmacion('error', msg, verified.email)
+      : new Response(JSON.stringify({ ok: false, error: msg }), { status: pasoKyc.status || 502, headers });
+  }
+
+  if (pasoKyc.modo === 'kyc_requerido') {
+    if (isBrowser) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: pasoKyc.kycUrl,
+          'Cache-Control': 'no-store'
+        }
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        kyc_requerido: true,
+        kyc_url: pasoKyc.kycUrl,
+        session_id: pasoKyc.sessionId
+      }),
+      { status: 200, headers }
+    );
   }
 
   const motorRes = await forwardToMotor('/v1/publico/alta/confirmar', {

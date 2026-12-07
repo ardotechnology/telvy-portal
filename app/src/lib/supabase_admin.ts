@@ -359,8 +359,20 @@ export async function verifySupabaseEmailToken(params: {
   access_token?: string;
   refresh_token?: string;
   supabaseClient?: SupabaseClient;
-}): Promise<{ ok: boolean; status: number; userId?: string; email?: string; error?: string }> {
+}): Promise<{
+  ok: boolean;
+  status: number;
+  userId?: string;
+  email?: string;
+  nombre?: string;
+  telefono?: string;
+  error?: string;
+}> {
   const supabase = params.supabaseClient ?? getServiceClient();
+  const extractMeta = (user: any) => ({
+    nombre: user?.user_metadata?.full_name ? String(user.user_metadata.full_name).trim() : undefined,
+    telefono: user?.user_metadata?.phone ? String(user.user_metadata.phone).trim() : undefined
+  });
 
   if (params.token_hash) {
     const otpType = (
@@ -373,7 +385,7 @@ export async function verifySupabaseEmailToken(params: {
     if (error || !data?.user) {
       return { ok: false, status: 400, error: error?.message || 'Token de confirmación inválido o expirado' };
     }
-    return { ok: true, status: 200, userId: data.user.id, email: data.user.email };
+    return { ok: true, status: 200, userId: data.user.id, email: data.user.email, ...extractMeta(data.user) };
   }
 
   if (params.code) {
@@ -381,7 +393,7 @@ export async function verifySupabaseEmailToken(params: {
     if (error || !data?.user) {
       return { ok: false, status: 400, error: error?.message || 'Código de confirmación inválido o expirado' };
     }
-    return { ok: true, status: 200, userId: data.user.id, email: data.user.email };
+    return { ok: true, status: 200, userId: data.user.id, email: data.user.email, ...extractMeta(data.user) };
   }
 
   if (params.access_token && params.refresh_token) {
@@ -392,7 +404,7 @@ export async function verifySupabaseEmailToken(params: {
     if (error || !data?.user) {
       return { ok: false, status: 400, error: error?.message || 'Token de acceso inválido o expirado' };
     }
-    return { ok: true, status: 200, userId: data.user.id, email: data.user.email };
+    return { ok: true, status: 200, userId: data.user.id, email: data.user.email, ...extractMeta(data.user) };
   }
 
   if (params.access_token) {
@@ -400,7 +412,7 @@ export async function verifySupabaseEmailToken(params: {
     if (error || !data?.user) {
       return { ok: false, status: 400, error: error?.message || 'Token de acceso inválido o expirado' };
     }
-    return { ok: true, status: 200, userId: data.user.id, email: data.user.email };
+    return { ok: true, status: 200, userId: data.user.id, email: data.user.email, ...extractMeta(data.user) };
   }
 
   return { ok: false, status: 400, error: 'Token de confirmación requerido' };
