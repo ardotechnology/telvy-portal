@@ -180,3 +180,89 @@ test('PORTAL · KYC fail-closed: sin llave consultarKycHabilitadoSentinel devuel
     assert.equal(res.status, 503, 'Sin llave debe devolver status 503');
   });
 });
+
+test('PORTAL · alta escribe user_metadata.full_name y phone en Supabase y llegan a la sesión KYC', async () => {
+  const supaMod = await import(path.join(process.cwd(), 'app/src/lib/supabase_admin.ts'));
+  const kycMod = await import(path.join(process.cwd(), 'app/src/lib/sentinel_kyc.ts'));
+
+  let createdUser: any = null;
+  const fakeSupabase: any = {
+    auth: {
+      admin: {
+        async createUser(payload: any) {
+          createdUser = {
+            id: 'eeeeeeee-1111-2222-3333-444444444444',
+            email: payload.email,
+            user_metadata: payload.user_metadata
+          };
+          return { data: { user: createdUser }, error: null };
+        },
+        async deleteUser() {
+          return { data: null, error: null };
+        }
+      },
+      async resend() {
+        return { data: {}, error: null };
+      },
+      async verifyOtp() {
+        return { data: { user: createdUser }, error: null };
+      }
+    }
+  };
+
+  const signupRes = await supaMod.createSupabaseUserWithConfirmation({
+    email: 'cliente.meta@empresa.mx',
+    password: 'PasswordSegura123!',
+    nombre: 'Laura Méndez',
+    telefono: '+524421112233',
+    supabaseClient: fakeSupabase
+  });
+  assert.equal(signupRes.ok, true);
+  assert.equal(createdUser.user_metadata.full_name, 'Laura Méndez');
+  assert.equal(createdUser.user_metadata.phone, '+524421112233');
+
+  const verified = await supaMod.verifySupabaseEmailToken({
+    token_hash: 'tok_meta_1',
+    type: 'signup',
+    supabaseClient: fakeSupabase
+  });
+  assert.equal(verified.ok, true);
+  assert.equal(verified.nombre, 'Laura Méndez');
+  assert.equal(verified.telefono, '+524421112233');
+
+  let bodyKyc: any = null;
+  const pasoKyc = await kycMod.resolverPasoPostConfirmacionCorreo(
+    {
+      authUserId: verified.userId!,
+      correo: verified.email,
+      nombre: verified.nombre,
+      telefono: verified.telefono,
+      portalOrigin: 'https://portal.telvy.net'
+    },
+    {
+      sentinelUrl: 'https://sentinel.test',
+      integracionKey: 'secret_test',
+      fetcher: (async (url: string, init?: RequestInit) => {
+        if (url.includes('/api/integracion/kyc/config')) {
+          return new Response(JSON.stringify({ ok: true, habilitado: true }), { status: 200 });
+        }
+        if (url.includes('/api/integracion/kyc/sesion')) {
+          bodyKyc = JSON.parse(String(init?.body || '{}'));
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              session_id: 'didit-meta-1',
+              url: 'https://verify.didit.me/session/didit-meta-1'
+            }),
+            { status: 201 }
+          );
+        }
+        return new Response(JSON.stringify({ ok: false }), { status: 404 });
+      }) as any
+    }
+  );
+  assert.equal(pasoKyc.ok, true);
+  assert.equal(pasoKyc.modo, 'kyc_requerido');
+  assert.equal(bodyKyc.nombre, 'Laura Méndez');
+  assert.equal(bodyKyc.telefono, '+524421112233');
+});

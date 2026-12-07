@@ -251,7 +251,9 @@ export async function createSupabaseUserWithConfirmation(params: {
       email_confirm: false,
       user_metadata: {
         nombre: params.nombre,
-        telefono: params.telefono
+        telefono: params.telefono,
+        full_name: params.nombre,
+        phone: params.telefono
       }
     });
 
@@ -293,7 +295,9 @@ export async function createSupabaseUserWithConfirmation(params: {
             email_confirm: false,
             user_metadata: {
               nombre: params.nombre,
-              telefono: params.telefono
+              telefono: params.telefono,
+              full_name: params.nombre,
+              phone: params.telefono
             }
           });
           created = retry.data;
