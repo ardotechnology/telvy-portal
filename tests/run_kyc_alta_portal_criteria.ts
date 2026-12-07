@@ -104,3 +104,79 @@ test('PORTAL · enganche KYC en alta pública: prendido redirige a KYC sin aprov
     'middleware.ts debe permitir /verificacion-identidad como ruta pública'
   );
 });
+
+async function withEnvCleared(keys: string[], fn: () => Promise<void> | void) {
+  const prev = new Map<string, string | undefined>();
+  for (const k of keys) {
+    prev.set(k, process.env[k]);
+    delete process.env[k];
+  }
+  try {
+    await fn();
+  } finally {
+    for (const [k, v] of prev.entries()) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+}
+
+test('PORTAL · KYC fail-closed: sin secreto firmarTokenKycRef devuelve null', async () => {
+  const libPath = path.join(process.cwd(), 'app/src/lib/sentinel_kyc.ts');
+  const mod = await import(libPath);
+
+  await withEnvCleared(['SENTINEL_INTEGRACION_KEY', 'CLIENT_API_INTERNAL_KEY'], () => {
+    const token = mod.firmarTokenKycRef({
+      correlacion: 'cccccccc-1111-2222-3333-444444444444',
+      correo: 'sinsecreto@empresa.mx'
+    });
+    assert.equal(token, null, 'Sin secreto configurado, firmarTokenKycRef debe devolver null');
+  });
+});
+
+test('PORTAL · KYC fail-closed: sin secreto verificarTokenKycRef rechaza token sin firma y con firma inventada', async () => {
+  const libPath = path.join(process.cwd(), 'app/src/lib/sentinel_kyc.ts');
+  const mod = await import(libPath);
+
+  await withEnvCleared(['SENTINEL_INTEGRACION_KEY', 'CLIENT_API_INTERNAL_KEY'], () => {
+    const payload = Buffer.from(
+      JSON.stringify({
+        correlacion: 'dddddddd-1111-2222-3333-444444444444',
+        correo: 'ajeno@empresa.mx',
+        exp: Date.now() + 60_000
+      }),
+      'utf8'
+    ).toString('base64url');
+
+    assert.equal(
+      mod.verificarTokenKycRef(payload),
+      null,
+      'Sin secreto, verificarTokenKycRef debe rechazar un token sin firma'
+    );
+    assert.equal(
+      mod.verificarTokenKycRef(`${payload}.firma_inventada_123`),
+      null,
+      'Sin secreto, verificarTokenKycRef debe rechazar un token con firma inventada'
+    );
+  });
+});
+
+test('PORTAL · KYC fail-closed: sin llave consultarKycHabilitadoSentinel devuelve ok:false con 503', async () => {
+  const libPath = path.join(process.cwd(), 'app/src/lib/sentinel_kyc.ts');
+  const mod = await import(libPath);
+
+  await withEnvCleared(['SENTINEL_INTEGRACION_KEY'], async () => {
+    let fetchCalled = false;
+    const res = await mod.consultarKycHabilitadoSentinel({
+      sentinelUrl: 'https://sentinel.test',
+      integracionKey: '',
+      fetcher: (async () => {
+        fetchCalled = true;
+        return new Response(JSON.stringify({ ok: true, habilitado: false }), { status: 200 });
+      }) as any
+    });
+    assert.equal(fetchCalled, false, 'Sin llave no debe hacer petición a Sentinel');
+    assert.equal(res.ok, false, 'Sin llave debe devolver ok:false y no habilitado:false');
+    assert.equal(res.status, 503, 'Sin llave debe devolver status 503');
+  });
+});

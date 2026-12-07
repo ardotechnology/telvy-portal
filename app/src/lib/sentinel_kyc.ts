@@ -34,15 +34,15 @@ function getKycRefSecret(override?: string): string {
 export function firmarTokenKycRef(
   payload: { correlacion: string; correo?: string },
   opts?: { ttlMs?: number; nowMs?: number; secret?: string }
-): string {
+): string | null {
   const secret = getKycRefSecret(opts?.secret);
+  if (!secret) return null;
   const body = {
     correlacion: String(payload.correlacion || '').trim(),
     ...(payload.correo ? { correo: String(payload.correo).trim().toLowerCase() } : {}),
     exp: (opts?.nowMs ?? Date.now()) + (opts?.ttlMs ?? 24 * 60 * 60_000)
   };
   const encoded = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
-  if (!secret) return encoded;
   const sig = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
   return `${encoded}.${sig}`;
 }
@@ -54,17 +54,16 @@ export function verificarTokenKycRef(
   const raw = String(token || '').trim();
   if (!raw) return null;
   const secret = getKycRefSecret(opts?.secret);
+  if (!secret) return null;
   const parts = raw.split('.');
   const encoded = parts[0];
   const sig = parts[1];
 
-  if (secret) {
-    if (!sig) return null;
-    const expected = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
-    const a = Buffer.from(sig);
-    const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  }
+  if (parts.length !== 2 || !encoded || !sig) return null;
+  const expected = crypto.createHmac('sha256', secret).update(encoded).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
 
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as {
@@ -89,7 +88,7 @@ export async function consultarKycHabilitadoSentinel(
 ): Promise<{ ok: true; habilitado: boolean } | { ok: false; status: number; error: string }> {
   const { sentinelUrl, integracionKey, fetcher } = resolveSentinelKycConfig(opts);
   if (!integracionKey) {
-    return { ok: true, habilitado: false };
+    return { ok: false, status: 503, error: 'Integración KYC no configurada.' };
   }
 
   try {
@@ -148,6 +147,13 @@ export async function resolverPasoPostConfirmacionCorreo(
     },
     { secret: integracionKey }
   );
+  if (!refToken) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'No se pudo preparar la verificación de identidad.'
+    };
+  }
   const callback = `${origin}/verificacion-identidad?ref=${encodeURIComponent(refToken)}`;
 
   try {
