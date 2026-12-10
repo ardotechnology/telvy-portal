@@ -4,6 +4,9 @@ import {
   resolverServidorClienteMotor,
   verificarTokenFichaAlta
 } from '../../../../lib/sentinel_fiscales.ts';
+import { registrarEventoAlta } from '../../../../lib/alta_log.ts';
+
+const RUTA = '/api/publico/alta/pagar' as const;
 
 /**
  * Resuelve el cliente vinculado a la sesión propia de Supabase cuando la ruta pública
@@ -52,7 +55,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   let body: Record<string, any> = {};
   try {
     body = (await request.json()) as Record<string, any>;
-  } catch {
+  } catch (err: any) {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'cuerpo_ilegible',
+      status: 400,
+      motivo: `No se pudo leer el cuerpo JSON: ${err?.message || 'error de parseo'}`
+    });
     body = {};
   }
 
@@ -63,8 +72,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (token) {
     const payload = verificarTokenFichaAlta(token);
     if (!payload) {
+      const msg = 'Tu enlace de pago expiró. Inicia sesión en tu portal para continuar.';
+      registrarEventoAlta({ ruta: RUTA, resultado: 'error', status: 401, motivo: msg });
       return new Response(
-        JSON.stringify({ ok: false, error: 'Tu enlace de pago expiró. Inicia sesión en tu portal para continuar.' }),
+        JSON.stringify({ ok: false, error: msg }),
         { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
       );
     }
@@ -73,8 +84,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
   } else {
     const clienteSesion = await resolverClienteDesdeSesionPropia(locals);
     if (!clienteSesion) {
+      const msg = 'Sesión o token de alta requerido para generar la proforma.';
+      registrarEventoAlta({ ruta: RUTA, resultado: 'error', status: 401, motivo: msg });
       return new Response(
-        JSON.stringify({ ok: false, error: 'Sesión o token de alta requerido para generar la proforma.' }),
+        JSON.stringify({ ok: false, error: msg }),
         { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
       );
     }
@@ -88,15 +101,30 @@ export const POST: APIRoute = async ({ request, locals }) => {
   });
 
   if (!res.ok || !res.ficha_pago_url) {
+    const msg = res.error || 'No se pudo generar tu proforma de pago en este momento.';
+    const statusFinal = res.status || 502;
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'error',
+      status: statusFinal,
+      motorStatus: res.status || null,
+      motivo: msg
+    });
     return new Response(
       JSON.stringify({
         ok: false,
-        error: res.error || 'No se pudo generar tu proforma de pago en este momento.'
+        error: msg
       }),
-      { status: res.status || 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+      { status: statusFinal, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
     );
   }
 
+  registrarEventoAlta({
+    ruta: RUTA,
+    resultado: 'ok',
+    status: 200,
+    motorStatus: res.status || 200
+  });
   return new Response(
     JSON.stringify({
       ok: true,
