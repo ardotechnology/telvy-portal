@@ -4,11 +4,14 @@ import {
   checkPublicRateLimit,
   forwardToMotor,
   getClientIp
-} from '../../../../lib/public_did_proxy';
-import { verifySupabaseEmailToken } from '../../../../lib/supabase_admin';
-import { cerrarSesionPortal } from '../../../../lib/session_cleanup';
-import { firmarTokenFichaAlta } from '../../../../lib/sentinel_fiscales';
-import { resolverPasoPostConfirmacionCorreo } from '../../../../lib/sentinel_kyc';
+} from '../../../../lib/public_did_proxy.ts';
+import { verifySupabaseEmailToken } from '../../../../lib/supabase_admin.ts';
+import { cerrarSesionPortal } from '../../../../lib/session_cleanup.ts';
+import { firmarTokenFichaAlta } from '../../../../lib/sentinel_fiscales.ts';
+import { resolverPasoPostConfirmacionCorreo } from '../../../../lib/sentinel_kyc.ts';
+import { registrarEventoAlta } from '../../../../lib/alta_log.ts';
+
+const RUTA = '/api/publico/alta/confirmar' as const;
 
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
@@ -51,6 +54,7 @@ async function handleConfirmacion(
 
   if (!checkPublicRateLimit(clientIp, 'publico_alta_confirmar', 20, 60_000)) {
     const msg = 'Demasiados intentos de confirmación.';
+    registrarEventoAlta({ ruta: RUTA, resultado: 'error', status: 429, motivo: msg });
     return isBrowser
       ? redirectConfirmacion('error', msg)
       : new Response(JSON.stringify({ ok: false, error: msg }), { status: 429, headers });
@@ -58,6 +62,7 @@ async function handleConfirmacion(
 
   if (!params.token_hash && !params.code && !params.access_token) {
     const msg = 'Token de confirmación requerido o ausente.';
+    registrarEventoAlta({ ruta: RUTA, resultado: 'error', status: 400, motivo: msg });
     return isBrowser
       ? redirectConfirmacion('error', msg)
       : new Response(JSON.stringify({ ok: false, error: msg }), { status: 400, headers });
@@ -66,6 +71,13 @@ async function handleConfirmacion(
   const verified = await verifySupabaseEmailToken(params);
   if (!verified.ok || !verified.userId) {
     const msg = verified.error || 'El enlace de confirmación es inválido o ya expiró.';
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'error',
+      status: verified.status || 400,
+      correo: verified.email,
+      motivo: msg
+    });
     return isBrowser
       ? redirectConfirmacion('error', msg)
       : new Response(JSON.stringify({ ok: false, error: msg }), { status: verified.status || 400, headers });
@@ -83,12 +95,26 @@ async function handleConfirmacion(
 
   if (!pasoKyc.ok) {
     const msg = pasoKyc.error || 'No se pudo iniciar la verificación de identidad.';
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'error',
+      status: pasoKyc.status || 502,
+      correo: verified.email,
+      motorStatus: pasoKyc.status || null,
+      motivo: msg
+    });
     return isBrowser
       ? redirectConfirmacion('error', msg, verified.email)
       : new Response(JSON.stringify({ ok: false, error: msg }), { status: pasoKyc.status || 502, headers });
   }
 
   if (pasoKyc.modo === 'kyc_requerido') {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'kyc_requerido',
+      status: isBrowser ? 302 : 200,
+      correo: verified.email
+    });
     if (isBrowser) {
       return new Response(null, {
         status: 302,
@@ -119,7 +145,40 @@ async function handleConfirmacion(
     })
   });
 
-  const data = (await motorRes.json().catch(() => ({ ok: false, error: 'Respuesta inválida del motor' }))) as any;
+  let data: any;
+  try {
+    data = await motorRes.json();
+  } catch {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'cuerpo_ilegible',
+      status: motorRes.status,
+      correo: verified.email,
+      motorStatus: motorRes.status,
+      motivo: 'Respuesta inválida del motor'
+    });
+    data = { ok: false, error: 'Respuesta inválida del motor' };
+  }
+
+  if (motorRes.ok && data.ok) {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'ok',
+      status: isBrowser ? 302 : motorRes.status,
+      correo: verified.email,
+      motorStatus: motorRes.status
+    });
+  } else {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'error',
+      status: isBrowser ? 302 : motorRes.status,
+      correo: verified.email,
+      motorStatus: motorRes.status,
+      motivo: data.error || 'No se pudo confirmar tu alta.'
+    });
+  }
+
   if (isBrowser) {
     if (motorRes.ok && data.ok) {
       const fichaToken = data.cliente
@@ -149,7 +208,13 @@ export const POST: APIRoute = async (ctx) => {
   let body: Record<string, any> = {};
   try {
     body = await ctx.request.json();
-  } catch {
+  } catch (err: any) {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'cuerpo_ilegible',
+      status: 400,
+      motivo: `No se pudo leer el cuerpo JSON: ${err?.message || 'error de parseo'}`
+    });
     body = {};
   }
   return handleConfirmacion(ctx, {

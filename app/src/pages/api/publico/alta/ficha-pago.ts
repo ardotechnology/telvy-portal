@@ -4,6 +4,9 @@ import {
   obtenerDatosFiscalesSentinel,
   verificarTokenFichaAlta
 } from '../../../../lib/sentinel_fiscales.ts';
+import { registrarEventoAlta } from '../../../../lib/alta_log.ts';
+
+const RUTA = '/api/publico/alta/ficha-pago' as const;
 
 /**
  * CN4: Consulta el registro de alta y garantiza la creación idempotente de la proforma
@@ -14,6 +17,12 @@ export const GET: APIRoute = async ({ url }) => {
   const token = url.searchParams.get('token');
   const payload = verificarTokenFichaAlta(token);
   if (!payload) {
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: 'error',
+      status: 401,
+      motivo: 'Enlace de consulta expirado o inválido.'
+    });
     return new Response(
       JSON.stringify({ ok: false, error: 'Enlace de consulta expirado o inválido.' }),
       { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
@@ -27,6 +36,15 @@ export const GET: APIRoute = async ({ url }) => {
 
   if (!res.ok) {
     const esperando = res.status === 404;
+    registrarEventoAlta({
+      ruta: RUTA,
+      resultado: esperando ? 'esperando' : 'error',
+      status: 200,
+      motorStatus: res.status,
+      motivo: esperando
+        ? 'Tu alta aún no termina de registrarse en facturación.'
+        : (res.error || 'No se pudo consultar tu cuenta en facturación.')
+    });
     return new Response(
       JSON.stringify({
         ok: true,
@@ -48,6 +66,7 @@ export const GET: APIRoute = async ({ url }) => {
 
   let facturaPendiente = res.factura_pendiente ?? null;
   let proformaError: string | null = null;
+  let proformaStatus: number | null = null;
 
   if (
     !facturaPendiente?.ficha_pago_url &&
@@ -60,6 +79,7 @@ export const GET: APIRoute = async ({ url }) => {
       servidor: payload.servidor,
       cliente_username: payload.cliente
     });
+    proformaStatus = profRes.status ?? null;
     if (profRes.ok && profRes.ficha_pago_url) {
       facturaPendiente = {
         id: String(profRes.factura_id || ''),
@@ -83,6 +103,14 @@ export const GET: APIRoute = async ({ url }) => {
         Number(res.registro_alta.paquete_precio) > 0)
   );
   const esperando = !tieneDatosPago && !proformaError;
+
+  registrarEventoAlta({
+    ruta: RUTA,
+    resultado: proformaError ? 'error' : esperando ? 'esperando' : 'ok',
+    status: 200,
+    motorStatus: proformaStatus ?? res.status,
+    motivo: proformaError || (esperando ? 'Tu alta aún no termina de registrarse en facturación.' : null)
+  });
 
   return new Response(
     JSON.stringify({
