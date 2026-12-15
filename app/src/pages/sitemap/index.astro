@@ -1,4 +1,6 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import { BLOG_POSTS } from '../../data/posts';
 import { CASOS_DE_ESTUDIO } from '../../data/casos';
@@ -37,16 +39,46 @@ const FRIENDLY_LABELS: Record<string, string> = {
   '/colaboracion-con-la-justicia/': 'Colaboración con la Justicia'
 };
 
-// Descubrimiento automático de TODAS las páginas prerenderizadas reales en src/pages/
-const pageModules = import.meta.glob<{ prerender?: boolean }>('../**/index.astro', { eager: true });
+// Descubrimiento automático de rutas de marketing en src/pages/ vía sistema de archivos (sin import.meta.glob):
+// incluso sin { eager: true }, import.meta.glob('*.astro') agrega aristas al grafo de Vite/Astro y arrastra
+// el CSS del panel (../index.astro) a /sitemap/. Leer el directorio evita cualquier importación de módulos.
+const PORTAL_EXCLUDED_SEGMENTS = new Set([
+  'api',
+  'cuenta',
+  'inicio',
+  'index.astro',
+  'login.astro',
+  'recuperar.astro',
+  'restablecer.astro',
+  'cuenta-no-vinculada.astro',
+  'alta-confirmada.astro',
+  'verificacion-identidad.astro',
+  'paquetes.astro'
+]);
+
+const pagesDir = fs.existsSync(path.join(process.cwd(), 'src', 'pages'))
+  ? path.join(process.cwd(), 'src', 'pages')
+  : path.join(process.cwd(), 'app', 'src', 'pages');
+
+function walkIndexAstroRelPaths(dir: string, relBase = ''): string[] {
+  const found: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.includes('[')) continue;
+    const topSegment = relBase ? relBase.split('/')[0] : entry.name;
+    if (PORTAL_EXCLUDED_SEGMENTS.has(topSegment)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const nextRel = relBase ? `${relBase}/${entry.name}` : entry.name;
+      found.push(...walkIndexAstroRelPaths(full, nextRel));
+    } else if (entry.name === 'index.astro' && relBase) {
+      found.push(relBase);
+    }
+  }
+  return found;
+}
 
 const discoveredStaticUrls = new Set<string>(['/', '/sitemap/']);
-for (const [filePath, mod] of Object.entries(pageModules)) {
-  if (!mod?.prerender) continue;
-  // Ignorar plantillas dinámicas aquí (se expanden abajo con sus datos reales)
-  if (filePath.includes('[')) continue;
-  const rel = filePath.replace(/^\.\.\//, '').replace(/\/index\.astro$/, '');
-  if (!rel || rel === 'inicio') continue;
+for (const rel of walkIndexAstroRelPaths(pagesDir)) {
   discoveredStaticUrls.add(`/${rel}/`);
 }
 
