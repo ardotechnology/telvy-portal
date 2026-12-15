@@ -1,0 +1,753 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+
+const waPymeUrl =
+  'https://wa.me/524429803200?text=' +
+  encodeURIComponent('Hola, me interesa cotizar Telefonía VoIP y Conmutador Virtual para mi PYME con Telvy.');
+---
+
+<MarketingLayout
+  title="Telefonía VoIP y Conmutador Virtual para Pymes en México | Telvy"
+  description="Telefonía profesional para PYMEs en México en 5 minutos: hardware, PBX en la nube, números virtuales y recargas en OXXO sin contratos forzosos."
+  canonical="https://telvy.net/soluciones-pyme/"
+  pathname="/soluciones-pyme/"
+  whatsappUrl={waPymeUrl}
+>
+  <main class="pyme-stage">
+    <!-- SECTION 1: HERO -->
+    <section class="pyme-hero">
+      <div class="container">
+        <div class="pyme-hero-grid">
+          <div>
+            <span class="pyme-kicker-light">Soluciones de Voz PYME v3.2</span>
+            <h1>
+              Telefonía Profesional para tu <span class="pyme-accent-light">PYME</span> en 5 Minutos.
+            </h1>
+            <p class="pyme-hero-desc">
+              One-Stop Shop: Hardware + PBX en la nube + Números Virtuales.{' '}
+              <strong>Recarga en OXXO</strong> y mantén el control total de tu gasto sin contratos forzosos.
+            </p>
+            <div class="pyme-hero-actions">
+              <a href="#cotizar" class="pyme-btn-primary">
+                <span>Cotizar Mi Proyecto Ahora</span>
+                <i class="lni lni-arrow-right"></i>
+              </a>
+              <div class="pyme-status-pill">
+                <span class="pyme-dot"></span>
+                <span>Despliegue Instantáneo Activo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pyme-trust-card">
+            <div>
+              <span class="pyme-trust-label">Operadores Conectados</span>
+              <strong class="pyme-trust-val">140+ Países</strong>
+            </div>
+            <div class="pyme-trust-sep"></div>
+            <div>
+              <span class="pyme-trust-label">SLA de Disponibilidad</span>
+              <strong class="pyme-trust-val">99.99%</strong>
+            </div>
+            <div class="pyme-trust-sep"></div>
+            <div class="pyme-cloud-logos">
+              <img src="/images/aws_white_small.png" alt="AWS" />
+              <img src="/images/oracle_white_small.png" alt="Oracle" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CONTRAST -->
+    <section class="pyme-contrast">
+      <div class="container">
+        <div class="pyme-contrast-grid">
+          <div>
+            <h2 class="pyme-contrast-q">
+              "¿Harto de los contratos forzosos y facturas sorpresa de las operadoras tradicionales?"
+            </h2>
+            <p class="pyme-contrast-sub">
+              Las grandes telcos te atan a plazos mínimos y cargos ocultos que no controlas. Es hora de cambiar el
+              paradigma.
+            </p>
+          </div>
+
+          <div class="pyme-solution-card">
+            <span class="pyme-solution-tag">La Solución Telvy</span>
+            <h3>Con Telvy, tú eres el dueño.</h3>
+            <ul>
+              <li><i class="lni lni-checkmark-circle"></i><span>Modelo Prepago: Recarga lo que usas.</span></li>
+              <li><i class="lni lni-checkmark-circle"></i><span>Sin contratos ni penalizaciones.</span></li>
+              <li><i class="lni lni-checkmark-circle"></i><span>Hardware de alta gama listo para conectar.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: BENEFITS -->
+    <section class="pyme-benefits">
+      <div class="container">
+        <div class="pyme-section-head">
+          <span class="pyme-badge">Infraestructura Crítica</span>
+          <h2>Beneficios Hechos para México</h2>
+        </div>
+
+        <div class="pyme-benefits-grid">
+          <div class="pyme-benefit-card">
+            <div>
+              <div class="pyme-b-icon"><i class="lni lni-rocket"></i></div>
+              <h4>Despliegue Automático</h4>
+              <p>
+                Tu servidor PBX instalado y configurado en la nube con un solo clic. Sin configuraciones complejas en
+                Linux.
+              </p>
+            </div>
+            <div class="pyme-b-foot">
+              <span>Instalación &lt; 5 Min</span>
+              <i class="lni lni-timer"></i>
+            </div>
+          </div>
+
+          <div class="pyme-benefit-card pyme-benefit-dark">
+            <div>
+              <div class="pyme-b-icon"><i class="lni lni-offer"></i></div>
+              <h4>One-Stop Shop</h4>
+              <p>
+                Compra equipos, carga saldo y selecciona tus números internacionales en un solo portal unificado.
+              </p>
+            </div>
+            <div class="pyme-b-foot">
+              <span>Gestión Centralizada</span>
+              <i class="lni lni-layers"></i>
+            </div>
+          </div>
+
+          <div class="pyme-benefit-card">
+            <div>
+              <div class="pyme-b-icon"><i class="lni lni-credit-cards"></i></div>
+              <h4>Flexibilidad de Pago</h4>
+              <p>
+                Aceptamos Tarjetas, Transferencias y toda la red <strong>OXXO / Openpay</strong> en México.
+              </p>
+            </div>
+            <div class="pyme-b-foot">
+              <span>Red OXXO / Paynet</span>
+              <i class="lni lni-wallet"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: TRUST & HARDWARE -->
+    <section class="pyme-hardware">
+      <div class="container">
+        <div class="pyme-hw-grid">
+          <div>
+            <span class="pyme-badge">Trusted Hardware Partners</span>
+            <h2>Ecosistema Certificado<br />de Grado Industrial.</h2>
+            <p class="pyme-hw-desc">
+              Comercializamos y soportamos las mejores marcas de telefonía IP del mundo. Cada dispositivo está
+              pre-validado para funcionar con nuestra red.
+            </p>
+            <div class="pyme-hw-logos">
+              <img src="/images/yeastar-768x308-1.webp" alt="Yeastar" />
+              <img src="/images/3CX-Logo.wine_.png" alt="3CX" />
+              <img src="/images/Sangoma_FreePBX_Logo_RGB_hori-pos-e1588854523908.png" alt="Sangoma" />
+              <img src="/images/RingQ-customer-centric-solutions.png" alt="RingQ" />
+            </div>
+          </div>
+
+          <div class="pyme-quote-card">
+            <blockquote>
+              "La atención local es la clave. Nuestra red de integradores certificados en todo México asegura que nunca
+              estés solo en tu implementación."
+            </blockquote>
+            <div class="pyme-quote-author">
+              <div class="pyme-avatar">AI</div>
+              <div>
+                <strong>Telvy Integradores</strong>
+                <span>Soporte Certificado MX</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: EMPIEZA HOY MISMO (CANALES DIRECTOS, SIN FORMULARIO MUERTO) -->
+    <section id="cotizar" class="pyme-cta-section">
+      <div class="container">
+        <div class="pyme-cta-head">
+          <span class="pyme-kicker-light">Configuración de Proyecto</span>
+          <h2>Empieza Hoy Mismo</h2>
+          <p>
+            Habla directo con un especialista para dimensionar tus extensiones, hardware y números virtuales en menos
+            de 2 horas.
+          </p>
+        </div>
+
+        <div class="pyme-direct-box">
+          <div class="pyme-direct-grid">
+            <a href={waPymeUrl} target="_blank" rel="noopener noreferrer" class="pyme-direct-card pyme-direct-wa">
+              <i class="lni lni-whatsapp"></i>
+              <strong>Cotizar por WhatsApp</strong>
+              <span>Atención inmediata para proyectos PYME</span>
+            </a>
+            <a href="tel:4429803200" class="pyme-direct-card">
+              <i class="lni lni-phone"></i>
+              <strong>+52 442 980 3200</strong>
+              <span>Habla directo con ingeniería comercial</span>
+            </a>
+            <a href="mailto:hola@telvy.net?subject=Cotizaci%C3%B3n%20Telefon%C3%ADa%20VoIP%20PYME" class="pyme-direct-card">
+              <i class="lni lni-envelope"></i>
+              <strong>hola@telvy.net</strong>
+              <span>Indícanos tus extensiones, ciudad y hardware</span>
+            </a>
+          </div>
+          <p class="pyme-privacy-note">
+            <i class="lni lni-lock"></i> Sus datos están protegidos por nuestro{' '}
+            <a href="/aviso-de-privacidad/">Aviso de Privacidad</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <MarketingContact />
+  </main>
+</MarketingLayout>
+
+<style>
+  .pyme-stage {
+    background: #ffffff;
+    color: var(--color-deep-slate);
+  }
+
+  .pyme-hero {
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    padding: clamp(120px, 16vh, 168px) 0 84px;
+    background:
+      linear-gradient(to right, rgba(15, 23, 42, 0.92) 35%, rgba(15, 23, 42, 0.55) 100%),
+      url('/images/ardo_pyme_hero.png');
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
+  }
+
+  .pyme-hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.6fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .pyme-kicker-light {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 18px;
+  }
+
+  .pyme-hero h1 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2.4rem, 5.2vw, 4rem);
+    line-height: 1.04;
+    color: #ffffff;
+    margin: 0 0 22px;
+  }
+
+  .pyme-accent-light {
+    color: #c084fc;
+  }
+
+  .pyme-hero-desc {
+    font-size: 1.18rem;
+    line-height: 1.68;
+    color: #e2e8f0;
+    max-width: 640px;
+    margin: 0 0 32px;
+  }
+
+  .pyme-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .pyme-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 28px;
+    border-radius: 9999px;
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .pyme-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #e2e8f0;
+  }
+
+  .pyme-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #22c55e;
+  }
+
+  .pyme-trust-card {
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .pyme-trust-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+
+  .pyme-trust-val {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.9rem;
+    color: #ffffff;
+  }
+
+  .pyme-trust-sep {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .pyme-cloud-logos {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .pyme-cloud-logos img {
+    height: 22px;
+    width: auto;
+    opacity: 0.78;
+  }
+
+  .pyme-contrast {
+    padding: 96px 0;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .pyme-contrast-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .pyme-contrast-q {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    color: rgba(255, 255, 255, 0.65);
+    line-height: 1.2;
+    margin: 0 0 18px;
+  }
+
+  .pyme-contrast-sub {
+    font-size: 1.05rem;
+    color: #94a3b8;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .pyme-solution-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    border-radius: 24px;
+    padding: 40px;
+  }
+
+  .pyme-solution-tag {
+    display: inline-block;
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    margin-bottom: 18px;
+  }
+
+  .pyme-solution-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 2rem;
+    color: #ffffff;
+    margin: 0 0 20px;
+  }
+
+  .pyme-solution-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pyme-solution-card li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    color: #e2e8f0;
+  }
+
+  .pyme-solution-card li i {
+    color: #c084fc;
+  }
+
+  .pyme-benefits {
+    padding: 96px 0;
+    background: #fafafc;
+  }
+
+  .pyme-section-head {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+
+  .pyme-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .pyme-section-head h2,
+  .pyme-hardware h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.12;
+    margin: 0;
+  }
+
+  .pyme-benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .pyme-benefit-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 24px;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 320px;
+  }
+
+  .pyme-benefit-dark {
+    background: var(--color-midnight-ink);
+    border-color: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .pyme-b-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+
+  .pyme-benefit-dark .pyme-b-icon {
+    background: rgba(255, 255, 255, 0.08);
+    color: #c084fc;
+  }
+
+  .pyme-benefit-card h4 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.45rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 12px;
+  }
+
+  .pyme-benefit-dark h4 {
+    color: #ffffff;
+  }
+
+  .pyme-benefit-card p {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .pyme-benefit-dark p {
+    color: #cbd5e1;
+  }
+
+  .pyme-b-foot {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-purple-accent);
+  }
+
+  .pyme-benefit-dark .pyme-b-foot {
+    border-top-color: rgba(255, 255, 255, 0.12);
+    color: #c084fc;
+  }
+
+  .pyme-hardware {
+    padding: 96px 0;
+    background: #ffffff;
+  }
+
+  .pyme-hw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .pyme-hw-desc {
+    font-size: 1.05rem;
+    color: #64748b;
+    line-height: 1.7;
+    margin: 18px 0 32px;
+  }
+
+  .pyme-hw-logos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: center;
+  }
+
+  .pyme-hw-logos img {
+    max-height: 30px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    opacity: 0.72;
+  }
+
+  .pyme-quote-card {
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 24px;
+    padding: 40px;
+  }
+
+  .pyme-quote-card blockquote {
+    font-size: 1.2rem;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--color-midnight-ink);
+    margin: 0 0 24px;
+  }
+
+  .pyme-quote-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .pyme-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: var(--color-midnight-ink);
+    color: #c084fc;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pyme-quote-author strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--color-midnight-ink);
+    text-transform: uppercase;
+  }
+
+  .pyme-quote-author span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-purple-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .pyme-cta-section {
+    padding: 96px 0 48px;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .pyme-cta-head {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 44px;
+  }
+
+  .pyme-cta-head h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    color: #ffffff;
+    margin: 0 0 12px;
+  }
+
+  .pyme-cta-head p {
+    font-size: 1.05rem;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .pyme-direct-box {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    color: var(--color-midnight-ink);
+    border-radius: 28px;
+    padding: 44px;
+  }
+
+  .pyme-direct-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .pyme-direct-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 28px;
+    border-radius: 18px;
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+    color: var(--color-midnight-ink);
+  }
+
+  .pyme-direct-card i {
+    font-size: 1.8rem;
+    color: var(--color-purple-accent);
+  }
+
+  .pyme-direct-card strong {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.15rem;
+  }
+
+  .pyme-direct-card span {
+    font-size: 0.88rem;
+    color: #64748b;
+  }
+
+  .pyme-direct-wa {
+    background: var(--color-midnight-ink);
+    border-color: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .pyme-direct-wa i {
+    color: #25d366;
+  }
+
+  .pyme-direct-wa span {
+    color: #cbd5e1;
+  }
+
+  .pyme-privacy-note {
+    text-align: center;
+    margin: 24px 0 0;
+    font-size: 12.5px;
+    color: #64748b;
+  }
+
+  .pyme-privacy-note a {
+    color: var(--color-purple-accent);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 960px) {
+    .pyme-hero-grid,
+    .pyme-contrast-grid,
+    .pyme-benefits-grid,
+    .pyme-hw-grid,
+    .pyme-direct-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pyme-hw-logos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pyme-direct-box {
+      padding: 28px 20px;
+    }
+  }
+</style>

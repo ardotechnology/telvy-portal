@@ -1,0 +1,344 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { BLOG_POSTS } from '../../data/posts';
+import { CASOS_DE_ESTUDIO } from '../../data/casos';
+import { TELEFONIA_CIUDADES } from '../../data/telefonia';
+
+export const prerender = true;
+
+interface SitemapEntry {
+  url: string;
+  label: string;
+}
+
+const FRIENDLY_LABELS: Record<string, string> = {
+  '/centralita-virtual/': 'Centralita Virtual',
+  '/pbx-en-la-nube/': 'PBX en la Nube',
+  '/servidor-en-la-nube/': 'Servidor en la Nube',
+  '/comunicaciones-unificadas/': 'Comunicaciones Unificadas (UCaaS)',
+  '/numeros-virtuales/': 'Números Virtuales y DIDs',
+  '/troncal-sip/': 'Troncal SIP',
+  '/conectividad-global/': 'Conectividad Global (eSIM)',
+  '/conmutador/': 'Conmutador Virtual',
+  '/cobertura/': 'Cobertura Nacional',
+  '/soluciones-pyme/': 'Soluciones PYME',
+  '/nosotros/': 'Sobre Nosotros',
+  '/contacto/': 'Contacto',
+  '/soporte-tecnico/': 'Soporte Técnico',
+  '/responsabilidad-social/': 'Responsabilidad Social',
+  '/hazte-partner/': 'Programa de Partners',
+  '/sitemap/': 'Mapa del Sitio',
+  '/blog/': 'Blog Telvy',
+  '/casos-de-estudio/': 'Casos de Estudio',
+  '/aviso-de-privacidad/': 'Aviso de Privacidad',
+  '/tyc/': 'Términos y Condiciones',
+  '/politica-de-uso-justo/': 'Política de Uso Justo (PUJ)',
+  '/colaboracion-con-la-justicia/': 'Colaboración con la Justicia'
+};
+
+// Descubrimiento automático de TODAS las páginas prerenderizadas reales en src/pages/
+const pageModules = import.meta.glob<{ prerender?: boolean }>('../**/index.astro', { eager: true });
+
+const discoveredStaticUrls = new Set<string>(['/sitemap/']);
+for (const [filePath, mod] of Object.entries(pageModules)) {
+  if (!mod?.prerender) continue;
+  // Ignorar plantillas dinámicas aquí (se expanden abajo con sus datos reales)
+  if (filePath.includes('[')) continue;
+  const rel = filePath.replace(/^\.\.\//, '').replace(/\/index\.astro$/, '');
+  if (!rel) continue;
+  discoveredStaticUrls.add(`/${rel}/`);
+}
+
+const LEGAL_SET = new Set([
+  '/aviso-de-privacidad/',
+  '/tyc/',
+  '/politica-de-uso-justo/',
+  '/colaboracion-con-la-justicia/'
+]);
+
+const COMPANY_SET = new Set([
+  '/nosotros/',
+  '/contacto/',
+  '/soporte-tecnico/',
+  '/responsabilidad-social/',
+  '/hazte-partner/',
+  '/sitemap/'
+]);
+
+const toEntry = (url: string): SitemapEntry => ({
+  url,
+  label: FRIENDLY_LABELS[url] || url.replace(/^\/|\/$/g, '').replace(/-/g, ' ')
+});
+
+const serviceEntries: SitemapEntry[] = [];
+const companyEntries: SitemapEntry[] = [];
+const legalEntries: SitemapEntry[] = [];
+
+for (const url of [...discoveredStaticUrls].sort()) {
+  if (url === '/blog/' || url === '/casos-de-estudio/') continue;
+  if (LEGAL_SET.has(url)) legalEntries.push(toEntry(url));
+  else if (COMPANY_SET.has(url)) companyEntries.push(toEntry(url));
+  else serviceEntries.push(toEntry(url));
+}
+
+const caseEntries: SitemapEntry[] = [
+  ...(discoveredStaticUrls.has('/casos-de-estudio/') ? [toEntry('/casos-de-estudio/')] : []),
+  ...CASOS_DE_ESTUDIO.map((c) => ({
+    url: `/casos-de-estudio/${c.slug}/`,
+    label: c.title
+  }))
+];
+
+const blogEntries: SitemapEntry[] = [
+  ...(discoveredStaticUrls.has('/blog/') ? [toEntry('/blog/')] : []),
+  ...BLOG_POSTS.map((p) => ({
+    url: `/blog/${p.slug}/`,
+    label: p.title
+  }))
+];
+
+const cityEntries: SitemapEntry[] = [...TELEFONIA_CIUDADES]
+  .sort((a, b) => a.city.localeCompare(b.city, 'es'))
+  .map((c) => ({
+    url: `/telefonia/${c.slug}/`,
+    label: `${c.city} (Lada ${c.lada})`
+  }));
+
+const totalUrls =
+  serviceEntries.length +
+  companyEntries.length +
+  legalEntries.length +
+  caseEntries.length +
+  blogEntries.length +
+  cityEntries.length;
+---
+
+<MarketingLayout
+  title="Mapa del Sitio: Navegación de Servicios y Cobertura | Telvy"
+  description="Explore el mapa del sitio web de Telvy para encontrar de forma rápida y sencilla todos nuestros servicios de telefonía VoIP, conmutadores en la nube y cobertura nacional."
+  keywords="mapa del sitio, conmutador virtual, telefonia voip, enlaces, blog, partners, ciberseguridad, cloud"
+  canonical="https://telvy.net/sitemap/"
+  pathname="/sitemap/"
+>
+  <main class="sm-stage">
+    <section class="sm-hero">
+      <div class="container">
+        <span class="sm-badge">NAVEGACIÓN COMPLETA</span>
+        <h1>Mapa del Sitio</h1>
+        <p class="sm-lead">
+          Acceso directo a las <strong>{totalUrls} páginas activas</strong> de servicios VoIP, soluciones empresariales,
+          recursos, documentos legales y cobertura nacional en México.
+        </p>
+      </div>
+    </section>
+
+    <section class="sm-content">
+      <div class="container">
+        <div class="sm-grid">
+          <div class="sm-card">
+            <h2>Servicios y Soluciones ({serviceEntries.length})</h2>
+            <ul class="sm-list">
+              {serviceEntries.map((item) => (
+                <li>
+                  <a href={item.url} data-sitemap-url={item.url}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="sm-card">
+            <h2>Empresa y Soporte ({companyEntries.length})</h2>
+            <ul class="sm-list">
+              {companyEntries.map((item) => (
+                <li>
+                  <a href={item.url} data-sitemap-url={item.url}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="sm-card">
+            <h2>Legal y Cumplimiento ({legalEntries.length})</h2>
+            <ul class="sm-list">
+              {legalEntries.map((item) => (
+                <li>
+                  <a href={item.url} data-sitemap-url={item.url}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="sm-card">
+            <h2>Casos de Estudio ({caseEntries.length})</h2>
+            <ul class="sm-list">
+              {caseEntries.map((item) => (
+                <li>
+                  <a href={item.url} data-sitemap-url={item.url}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="sm-card sm-span-2">
+            <h2>Blog Telvy ({blogEntries.length})</h2>
+            <ul class="sm-list sm-list-cols">
+              {blogEntries.map((item) => (
+                <li>
+                  <a href={item.url} data-sitemap-url={item.url}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="sm-card sm-span-full">
+            <h2>Cobertura Nacional de Telefonía VoIP ({cityEntries.length} ciudades)</h2>
+            <div class="sm-cities-grid">
+              {cityEntries.map((item) => (
+                <a href={item.url} data-sitemap-url={item.url} class="sm-city-pill">
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</MarketingLayout>
+
+<style>
+  .sm-stage {
+    background: #fafafc;
+    color: var(--color-deep-slate);
+  }
+
+  .sm-hero {
+    padding: clamp(112px, 14vh, 152px) 0 48px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    text-align: center;
+  }
+
+  .sm-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .sm-hero h1 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+    color: var(--color-midnight-ink);
+    margin: 0 0 14px;
+  }
+
+  .sm-lead {
+    font-size: 1.12rem;
+    color: #64748b;
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  .sm-content {
+    padding: 64px 0 96px;
+  }
+
+  .sm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .sm-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 32px;
+  }
+
+  .sm-span-2,
+  .sm-span-full {
+    grid-column: span 2;
+  }
+
+  .sm-card h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.35rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .sm-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sm-list-cols {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 24px;
+  }
+
+  .sm-list a {
+    color: #334155;
+    text-decoration: none;
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .sm-list a:hover {
+    color: var(--color-purple-accent);
+    text-decoration: underline;
+  }
+
+  .sm-cities-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sm-city-pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    color: var(--color-midnight-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .sm-city-pill:hover {
+    background: var(--color-purple-accent);
+    border-color: var(--color-purple-accent);
+    color: #ffffff;
+  }
+
+  @media (max-width: 900px) {
+    .sm-grid,
+    .sm-list-cols {
+      grid-template-columns: 1fr;
+    }
+
+    .sm-span-2,
+    .sm-span-full {
+      grid-column: span 1;
+    }
+  }
+</style>

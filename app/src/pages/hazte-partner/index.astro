@@ -1,0 +1,600 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+
+const waPartnerUrl =
+  'https://wa.me/524429803200?text=' +
+  encodeURIComponent('Hola, me interesa aplicar al Programa de Partners de Telvy como socio estratégico.');
+---
+
+<MarketingLayout
+  title="Programa de Partners | Telvy"
+  description="Únete a la red de integradores VoIP líder en México. Genera ingresos recurrentes, obtén leads calificados y despliega PBX en 1 clic."
+  canonical="https://telvy.net/hazte-partner/"
+  pathname="/hazte-partner/"
+  whatsappUrl={waPartnerUrl}
+>
+  <main class="hp-stage">
+    <!-- SECTION 1: HERO -->
+    <section class="hp-hero">
+      <div class="container">
+        <div class="hp-hero-inner">
+          <span class="hp-badge-light">Programa de Partners v2.0</span>
+          <h1>
+            Aumenta tus ingresos instalando VoIP <span class="hp-accent-light">Sin Complicaciones</span>.
+          </h1>
+          <p class="hp-hero-desc">
+            Telvy entrega el motor. Tú entregas la solución local.{' '}
+            <strong>Sin configurar Linux. Sin esperas de operadoras.</strong> Despliega en 1 clic y gana por cada
+            cliente.
+          </p>
+          <div class="hp-hero-actions">
+            <a href="#unete" class="hp-btn-primary">
+              <span>Quiero Ser Partner</span>
+              <i class="lni lni-plus"></i>
+            </a>
+            <div class="hp-hero-pill">
+              <i class="lni lni-network"></i>
+              <span>Capacitación Flash Incluida</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: THE WHY TELVY (BENTO GRID) -->
+    <section class="hp-why">
+      <div class="container">
+        <div class="hp-why-head">
+          <span class="hp-kicker-light">Ecosistema de Partners</span>
+          <h2>¿Por qué Telvy es diferente?</h2>
+        </div>
+
+        <div class="hp-bento-grid">
+          <div class="hp-bento-card hp-span-8">
+            <h3>Despliegue en 1 Clic</h3>
+            <p>
+              Olvida las horas configurando Asterisk o FreePBX. Nuestro portal provisiona el servidor en la nube y
+              configura la red automáticamente.
+            </p>
+            <div class="hp-metrics">
+              <div>
+                <span class="hp-metric-label">Tiempo de Activación</span>
+                <strong class="hp-metric-val">5 MINUTOS</strong>
+              </div>
+              <div class="hp-metric-sep" aria-hidden="true"></div>
+              <div>
+                <span class="hp-metric-label">Experticia Requerida</span>
+                <strong class="hp-metric-val">NIVEL BÁSICO</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hp-bento-card hp-bento-highlight hp-span-4">
+            <div>
+              <i class="lni lni-offer hp-card-icon"></i>
+              <h3>Leads Calificados</h3>
+              <p>
+                Telvy invierte en publicidad nacional para captar PYMES y <strong>te entrega el lead</strong>{' '}
+                directamente en tu ciudad.
+              </p>
+            </div>
+            <div class="hp-card-foot">Tú instalas, nosotros captamos.</div>
+          </div>
+
+          <div class="hp-bento-card hp-span-6">
+            <h3>Venta de Hardware</h3>
+            <p>
+              Facilitamos la comercialización de equipos Yealink, Fanvil y Grandstream con márgenes competitivos para
+              tu negocio.
+            </p>
+          </div>
+
+          <div class="hp-bento-card hp-span-6">
+            <h3>Ingresos Recurrentes</h3>
+            <p>
+              Obtén un Revenue Share sobre el tráfico de voz de tus clientes. Construye un patrimonio a largo plazo con
+              Telvy.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: STEP BY STEP -->
+    <section class="hp-steps">
+      <div class="container">
+        <div class="hp-steps-grid">
+          <div>
+            <span class="hp-badge">Onboarding Partner</span>
+            <h2>Tu Camino hacia <br />el Éxito Digital.</h2>
+            <p class="hp-steps-lead">
+              Diseñamos un proceso rápido para que empieces a facturar como Partner Telvy en menos de una semana.
+            </p>
+
+            <div class="hp-steps-list">
+              <div class="hp-step">
+                <div class="hp-step-num">1</div>
+                <div>
+                  <h4>Registro &amp; Validación</h4>
+                  <p>Evaluamos tu perfil técnico y área de cobertura local para asegurar la calidad Telvy.</p>
+                </div>
+              </div>
+              <div class="hp-step">
+                <div class="hp-step-num">2</div>
+                <div>
+                  <h4>Certificación Flash</h4>
+                  <p>Sesión de 30 min sobre el uso del portal, aprovisionamiento y soporte nivel 1.</p>
+                </div>
+              </div>
+              <div class="hp-step">
+                <div class="hp-step-num">3</div>
+                <div>
+                  <h4>Primer Lead de Prueba</h4>
+                  <p>Te referimos tu primer proyecto certificado para validar tu capacidad de respuesta y cierre.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hp-sla-card">
+            <span class="hp-kicker-light">SLA del Partner</span>
+            <p class="hp-sla-quote">"Atención al cliente en menos de 24 horas"</p>
+            <p class="hp-sla-sub">
+              Cumple con este estándar y Telvy te mantendrá en el top de asignación de leads prioritarios.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CANALES DIRECTOS (SIN FORMULARIO MUERTO) -->
+    <section id="unete" class="hp-apply">
+      <div class="container">
+        <div class="hp-apply-card">
+          <div class="hp-apply-head">
+            <span class="hp-badge">Inicia tu Solicitud</span>
+            <h3>Únete al Programa de Partners</h3>
+            <p>
+              Aplica directamente con nuestro equipo de canales para integradores de Soporte IT, CCTV, WISP y
+              desarrollo de software en México.
+            </p>
+          </div>
+
+          <div class="hp-channels-grid">
+            <a href={waPartnerUrl} target="_blank" rel="noopener noreferrer" class="hp-channel-card hp-channel-wa">
+              <i class="lni lni-whatsapp"></i>
+              <strong>Aplicar por WhatsApp</strong>
+              <span>Respuesta directa con el equipo de canales</span>
+            </a>
+            <a href="tel:4429803200" class="hp-channel-card">
+              <i class="lni lni-phone"></i>
+              <strong>+52 442 980 3200</strong>
+              <span>Línea directa para socios estratégicos</span>
+            </a>
+            <a href="mailto:hola@telvy.net?subject=Solicitud%20Programa%20de%20Partners%20Telvy" class="hp-channel-card">
+              <i class="lni lni-envelope"></i>
+              <strong>hola@telvy.net</strong>
+              <span>Envíanos tu ciudad, giro y portafolio</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <MarketingContact />
+  </main>
+</MarketingLayout>
+
+<style>
+  .hp-stage {
+    background: #ffffff;
+    color: var(--color-deep-slate);
+  }
+
+  .hp-hero {
+    min-height: 76vh;
+    display: flex;
+    align-items: center;
+    padding: clamp(120px, 16vh, 168px) 0 84px;
+    background:
+      linear-gradient(to right, rgba(15, 23, 42, 0.92) 35%, rgba(15, 23, 42, 0.55) 100%),
+      url('/images/ardo_partner_hero.png');
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
+  }
+
+  .hp-hero-inner {
+    max-width: 780px;
+  }
+
+  .hp-badge-light,
+  .hp-kicker-light {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 18px;
+  }
+
+  .hp-hero h1 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2.4rem, 5.2vw, 3.9rem);
+    line-height: 1.04;
+    color: #ffffff;
+    margin: 0 0 22px;
+  }
+
+  .hp-accent-light {
+    color: #c084fc;
+  }
+
+  .hp-hero-desc {
+    font-size: 1.18rem;
+    line-height: 1.68;
+    color: #e2e8f0;
+    margin: 0 0 32px;
+  }
+
+  .hp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .hp-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 28px;
+    border-radius: 9999px;
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .hp-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #e2e8f0;
+  }
+
+  .hp-why {
+    padding: 96px 0;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .hp-why-head {
+    margin-bottom: 48px;
+  }
+
+  .hp-why-head h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .hp-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 24px;
+  }
+
+  .hp-bento-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 36px;
+  }
+
+  .hp-span-8 {
+    grid-column: span 8;
+  }
+
+  .hp-span-4 {
+    grid-column: span 4;
+  }
+
+  .hp-span-6 {
+    grid-column: span 6;
+  }
+
+  .hp-bento-highlight {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, #4c1d95 100%);
+    border-color: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hp-card-icon {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 16px;
+  }
+
+  .hp-bento-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.55rem;
+    color: #ffffff;
+    margin: 0 0 12px;
+  }
+
+  .hp-bento-card p {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .hp-bento-highlight p {
+    color: #f3e8ff;
+  }
+
+  .hp-metrics {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 28px;
+  }
+
+  .hp-metric-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #c084fc;
+  }
+
+  .hp-metric-val {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.45rem;
+    color: #ffffff;
+  }
+
+  .hp-metric-sep {
+    width: 1px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .hp-card-foot {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hp-steps {
+    padding: 96px 0;
+    background: #ffffff;
+  }
+
+  .hp-steps-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .hp-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hp-steps h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.12;
+    margin: 0 0 16px;
+  }
+
+  .hp-steps-lead {
+    font-size: 1.06rem;
+    color: #64748b;
+    margin: 0 0 32px;
+  }
+
+  .hp-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .hp-step {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+
+  .hp-step-num {
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    border: 2px solid var(--color-purple-accent);
+    color: var(--color-purple-accent);
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hp-step h4 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.15rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 6px;
+  }
+
+  .hp-step p {
+    font-size: 0.96rem;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .hp-sla-card {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    border-radius: 28px;
+    padding: 56px 40px;
+    text-align: center;
+  }
+
+  .hp-sla-quote {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+    line-height: 1.25;
+    margin: 0 0 20px;
+  }
+
+  .hp-sla-sub {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin: 0;
+  }
+
+  .hp-apply {
+    padding: 88px 0 36px;
+    background: #fafafc;
+  }
+
+  .hp-apply-card {
+    max-width: 960px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 28px;
+    padding: 48px;
+    box-shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.1);
+  }
+
+  .hp-apply-head {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 36px;
+  }
+
+  .hp-apply-head h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    color: var(--color-midnight-ink);
+    margin: 0 0 12px;
+  }
+
+  .hp-apply-head p {
+    font-size: 1rem;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  .hp-channels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .hp-channel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 28px;
+    border-radius: 18px;
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+    color: var(--color-midnight-ink);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .hp-channel-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-purple-accent);
+  }
+
+  .hp-channel-card i {
+    font-size: 1.8rem;
+    color: var(--color-purple-accent);
+  }
+
+  .hp-channel-card strong {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.15rem;
+  }
+
+  .hp-channel-card span {
+    font-size: 0.88rem;
+    color: #64748b;
+  }
+
+  .hp-channel-wa {
+    background: var(--color-midnight-ink);
+    border-color: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .hp-channel-wa i {
+    color: #25d366;
+  }
+
+  .hp-channel-wa span {
+    color: #cbd5e1;
+  }
+
+  @media (max-width: 960px) {
+    .hp-span-8,
+    .hp-span-4,
+    .hp-span-6 {
+      grid-column: span 12;
+    }
+
+    .hp-steps-grid,
+    .hp-channels-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hp-apply-card {
+      padding: 32px 24px;
+    }
+  }
+</style>

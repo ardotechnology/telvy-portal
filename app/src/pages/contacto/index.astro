@@ -1,0 +1,332 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+---
+
+<MarketingLayout
+  title="Contacto | Telvy - Soluciones TI en Querétaro"
+  description="Contacte a Telvy. Estamos en Querétaro para ayudarle con telefonía VoIP, servicios cloud y consultoría estratégica de TI. Agende su asesoría hoy."
+  canonical="https://telvy.net/contacto/"
+  pathname="/contacto/"
+>
+  <main class="con-stage">
+    <!-- SECTION 1: HERO -->
+    <section class="con-hero">
+      <div class="container">
+        <div class="con-hero-head">
+          <span class="con-badge">CONTACTO</span>
+          <h1>
+            Estamos aquí <br /><span class="con-accent">para ayudar</span>.
+          </h1>
+
+          <div class="con-info-strip">
+            <div class="con-info-item">
+              <span class="con-info-label">Llámenos</span>
+              <a href="tel:4429803200" class="con-info-val">+52-442-980-3200</a>
+            </div>
+            <div class="con-info-divider" aria-hidden="true"></div>
+            <div class="con-info-item">
+              <span class="con-info-label">Escríbanos</span>
+              <a href="mailto:hola@telvy.net" class="con-info-val">hola@telvy.net</a>
+            </div>
+          </div>
+
+          <a
+            href="https://wa.me/524429803200?text=%C2%A1Hola%2C+me+gustar%C3%ADa+agendar+una+llamada+con+Telvy%21"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="con-cta-btn"
+          >
+            <span>Deseo agendar una consultoría</span>
+            <i class="lni lni-whatsapp"></i>
+          </a>
+        </div>
+
+        <div class="con-hero-photo">
+          <img src="/images/contacto.jpg" alt="Oficinas Telvy Querétaro" />
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: LOCALIZACIÓN -->
+    <section class="con-locations">
+      <div class="container">
+        <div class="con-loc-header">
+          <div>
+            <span class="con-badge">PRESENCIA GLOBAL</span>
+            <h2>Localización.</h2>
+          </div>
+          <p>
+            Tenemos oficinas en México y Estados Unidos; nos encantaría mostrártelas en algún momento. ¿No ves una
+            oficina en tu zona? Tenemos la capacidad de apoyar tu negocio, sin importar la ubicación.
+          </p>
+        </div>
+
+        <div class="con-loc-grid">
+          <div class="con-loc-card">
+            <h3>Florida</h3>
+            <h4>St. Petersburg</h4>
+            <p class="con-addr">
+              7901 4TH. ST. N STE. 300<br />St. Petersburg, FL, USA 33702
+            </p>
+            <a href="tel:+17865910022" class="con-phone">+1 (786) 591-0022</a>
+          </div>
+
+          <div class="con-loc-card">
+            <h3>Querétaro</h3>
+            <h4>Querétaro</h4>
+            <p class="con-addr">
+              Fray Junipero Serra 3101 Piso 6 Int. 19<br />Col. Santa Fe, Querétaro, Qro. 76100
+            </p>
+            <a href="tel:+524429803200" class="con-phone">+52 (442) 980-3200</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MAPA -->
+    <section class="con-map-section">
+      <div class="container">
+        <div class="con-map-frame">
+          <iframe
+            title="Ubicación Telvy Querétaro - BL Commcenter II"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-100.4670%2C20.6764%2C-100.4270%2C20.7064&layer=mapnik&marker=20.691402892016157%2C-100.44697225347993"
+            width="100%"
+            height="100%"
+            frameborder="0"
+            scrolling="no"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <p class="con-map-caption">
+          Telvy Querétaro — BL Commcenter II · Fray Junipero Serra 3101 Piso 6 Int. 19, Col. Santa Fe, Qro. 76100
+        </p>
+      </div>
+    </section>
+
+    <MarketingContact />
+  </main>
+</MarketingLayout>
+
+<style>
+  .con-stage {
+    background: #ffffff;
+    color: var(--color-deep-slate);
+  }
+
+  .con-accent {
+    color: var(--color-purple-accent);
+  }
+
+  .con-hero {
+    padding: clamp(112px, 14vh, 152px) 0 64px;
+    background: #ffffff;
+  }
+
+  .con-hero-head {
+    text-align: center;
+    max-width: 820px;
+    margin: 0 auto 48px;
+  }
+
+  .con-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .con-hero h1 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.08;
+    margin: 0 0 28px;
+  }
+
+  .con-info-strip {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 44px;
+    margin-bottom: 32px;
+  }
+
+  .con-info-item {
+    text-align: left;
+  }
+
+  .con-info-label {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .con-info-val {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+    text-decoration: none;
+  }
+
+  .con-info-divider {
+    width: 1px;
+    height: 48px;
+    background: rgba(15, 23, 42, 0.12);
+  }
+
+  .con-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 9999px;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .con-cta-btn:hover {
+    background: var(--color-purple-accent);
+  }
+
+  .con-hero-photo {
+    border-radius: 24px;
+    overflow: hidden;
+    height: 460px;
+    box-shadow: 0 24px 60px -20px rgba(15, 23, 42, 0.16);
+  }
+
+  .con-hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .con-locations {
+    padding: 88px 0;
+    background: #fafafc;
+  }
+
+  .con-loc-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: end;
+    margin-bottom: 48px;
+  }
+
+  .con-loc-header h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--color-midnight-ink);
+    margin: 0;
+  }
+
+  .con-loc-header p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #475569;
+    margin: 0;
+  }
+
+  .con-loc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .con-loc-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 36px;
+  }
+
+  .con-loc-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.55rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 6px;
+  }
+
+  .con-loc-card h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-purple-accent);
+    margin: 0 0 18px;
+  }
+
+  .con-addr {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: #475569;
+    margin: 0 0 16px;
+  }
+
+  .con-phone {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+    text-decoration: none;
+  }
+
+  .con-map-section {
+    padding: 64px 0 24px;
+    background: #ffffff;
+  }
+
+  .con-map-frame {
+    height: 440px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+  }
+
+  .con-map-caption {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  @media (max-width: 900px) {
+    .con-info-strip {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .con-info-divider {
+      display: none;
+    }
+
+    .con-info-item {
+      text-align: center;
+    }
+
+    .con-loc-header,
+    .con-loc-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .con-hero-photo {
+      height: 300px;
+    }
+  }
+</style>

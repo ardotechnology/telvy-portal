@@ -39,43 +39,34 @@ const {
         </ul>
       </div>
 
-      <!-- Col 3: Newsletter & Direct Action -->
+      <!-- Col 3: Direct Contact Channels (sin formulario muerto) -->
       <div class="footer-nav-col">
-        <p class="footer-newsletter-text">No te pierdas nuestras más recientes noticias</p>
-        <form
-          class="footer-newsletter-form"
-          action="#"
-          method="POST"
-          onsubmit="event.preventDefault(); alert('¡Gracias por suscribirte al boletín de Telvy!');"
-        >
-          <div style="margin-bottom: 1rem; position: relative;">
-            <input
-              type="email"
-              id="footer-email"
-              name="email"
-              autocomplete="email"
-              aria-label="Email institucional para boletín"
-              placeholder="Email institucional"
-              class="footer-newsletter-input"
-              required
-            />
-          </div>
-          <div class="footer-privacy-row">
-            <input type="checkbox" id="privacy-policy" name="privacy_policy" required checked />
-            <label for="privacy-policy">
-              Acepto la Política de Privacidad y doy mi consentimiento para que mis datos personales sean procesados
-              para los fines especificados en el Aviso de Privacidad.
-            </label>
-          </div>
-          <button type="submit" class="footer-btn-submit">
-            <span>Enviar</span>
-          </button>
-        </form>
+        <h3>Contacto Directo</h3>
+        <p class="footer-newsletter-text">
+          Habla directamente con un especialista en telefonía VoIP para tu empresa.
+        </p>
 
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="footer-btn-wa">
-          <span>Envíanos un Mensaje</span>
-          <i class="lni lni-whatsapp"></i>
-        </a>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;">
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="footer-btn-wa">
+            <span>Envíanos un Mensaje</span>
+            <i class="lni lni-whatsapp"></i>
+          </a>
+
+          <a
+            href="mailto:hola@telvy.net"
+            style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 9999px; border: 1px solid rgba(15, 23, 42, 0.16); color: var(--color-midnight-ink); font-size: 13px; font-weight: 700; text-decoration: none; background: #ffffff;"
+          >
+            <i class="lni lni-envelope"></i>
+            <span>hola@telvy.net</span>
+          </a>
+        </div>
+
+        <p style="font-size: 12.5px; color: #64748b; margin: 0; line-height: 1.5;">
+          Ventas Nacionales:{' '}
+          <a href="tel:8009530017" style="color: var(--color-midnight-ink); font-weight: 700; text-decoration: none;">
+            800-953-0017
+          </a>
+        </p>
       </div>
     </div>
 
