@@ -176,19 +176,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
-  // Rutas públicas que no requieren autenticación
-  const isPublicRoute =
-    pathname === '/login' ||
-    pathname === '/recuperar' ||
-    pathname === '/restablecer' ||
-    pathname === '/cuenta-no-vinculada' ||
-    pathname === '/paquetes' ||
-    pathname === '/alta-confirmada' ||
-    pathname === '/verificacion-identidad' ||
-    pathname.startsWith('/api/publico/') ||
-    pathname.startsWith('/_astro') ||
-    pathname.startsWith('/api/auth') ||
-    pathname === '/favicon.ico';
+  // Rutas protegidas del área de cliente (explícitas: lo que no existe devuelve 404 natural)
+  const isRutaProtegidaDelPortal =
+    pathname === '/' ||
+    pathname === '/cuenta' ||
+    pathname.startsWith('/cuenta/') ||
+    pathname.startsWith('/api/cuenta/');
 
   // AM3: las rutas de API públicas y /alta-confirmada nunca cargan ni operan sobre una sesión ajena
   if (
@@ -209,9 +202,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.user = user ?? null;
   context.locals.portalCuenta = null;
 
-  // 1. Sin sesión en ruta protegida -> redirigir a /login
+  // 1. Sin sesión en ruta protegida del portal -> redirigir a /login; lo que no existe -> 404 natural
   if (!user) {
-    if (!isPublicRoute) {
+    if (isRutaProtegidaDelPortal) {
       return context.redirect('/login');
     }
     return next();
@@ -232,7 +225,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.portalCuenta = cuenta ?? null;
 
   // 4. Si tiene sesión pero no está vinculado o estado != 'activa' -> /cuenta-no-vinculada
-  if (!isPublicRoute && pathname !== '/cuenta-no-vinculada') {
+  if (isRutaProtegidaDelPortal) {
     if (!cuenta || cuenta.estado !== 'activa') {
       return context.redirect('/cuenta-no-vinculada');
     }
