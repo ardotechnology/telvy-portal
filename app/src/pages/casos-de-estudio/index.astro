@@ -1,0 +1,269 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { CASOS_DE_ESTUDIO } from '../../data/casos';
+
+export const prerender = true;
+
+// Metadatos y contenido exactos de casos-de-estudio/index.php (re-vestido al sistema Vetric)
+const pageTitle = 'Casos de Estudio | Telvy';
+const pageDescription =
+  'Descubre cómo hemos ayudado a empresas a transformar sus comunicaciones y operaciones con nuestras soluciones tecnológicas.';
+---
+
+<MarketingLayout
+  title={pageTitle}
+  description={pageDescription}
+  pathname="/casos-de-estudio/"
+  canonical="https://telvy.net/casos-de-estudio/"
+  cityLinkPrefix="telefonia"
+>
+  <main>
+    <section class="casos-hero">
+      <div class="container">
+        <div class="casos-hero-inner">
+          <div class="casos-pill">
+            <span class="casos-pill-dot"></span>
+            <span>IMPLEMENTACIONES</span>
+          </div>
+          <h1 class="casos-title">
+            Casos de <span class="casos-accent">Estudio</span>.
+          </h1>
+          <p class="casos-desc">
+            Explora nuestros proyectos más destacados y conoce cómo nuestras soluciones de infraestructura, VOIP y
+            desarrollo de software generan resultados reales.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="casos-list-section">
+      <div class="container">
+        <div class="casos-grid">
+          {CASOS_DE_ESTUDIO.map((caso) => (
+            <article class="caso-card">
+              <a href={`/casos-de-estudio/${caso.slug}/`} class="caso-card-link">
+                <div class="caso-card-media">
+                  <img src={caso.image} alt={caso.title} class="caso-card-img" loading="lazy" />
+                  <div class="caso-card-badge">
+                    <span>{caso.category}</span>
+                  </div>
+                </div>
+
+                <div class="caso-card-body">
+                  <h2 class="caso-card-title">{caso.title}</h2>
+                  <p class="caso-card-desc">{caso.short_description}</p>
+
+                  <div class="caso-card-footer">
+                    {caso.features.length > 0 && (
+                      <ul class="caso-features-list">
+                        {caso.features.slice(0, 3).map((feature) => (
+                          <li>
+                            <i class="lni lni-checkmark-circle"></i>
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <span class="caso-card-cta">Ver Caso Completo</span>
+                  </div>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</MarketingLayout>
+
+<style>
+  .casos-hero {
+    position: relative;
+    padding: clamp(110px, 14vh, 150px) 0 56px;
+    background: var(--color-arctic-canvas);
+  }
+
+  .casos-hero-inner {
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .casos-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.06);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-purple-accent);
+    margin-bottom: 24px;
+  }
+
+  .casos-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-purple-accent);
+  }
+
+  .casos-title {
+    font-family: var(--font-serif);
+    color: var(--color-midnight-ink);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .casos-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .casos-desc {
+    color: var(--color-deep-slate);
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  .casos-list-section {
+    padding: 20px 0 96px;
+    background: var(--color-arctic-canvas);
+  }
+
+  .casos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+  }
+
+  .caso-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+  }
+
+  .caso-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.12);
+    border-color: rgba(126, 34, 206, 0.3);
+  }
+
+  .caso-card-link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .caso-card-media {
+    height: 240px;
+    overflow: hidden;
+    position: relative;
+    background: var(--color-misty-light);
+  }
+
+  .caso-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .caso-card-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--color-midnight-ink);
+  }
+
+  .caso-card-body {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .caso-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.85rem;
+  }
+
+  .caso-card-desc {
+    color: var(--color-deep-slate);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+  }
+
+  .caso-card-footer {
+    margin-top: auto;
+  }
+
+  .caso-features-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .caso-features-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-deep-slate);
+  }
+
+  .caso-features-list i {
+    color: var(--color-purple-accent);
+    font-size: 1rem;
+  }
+
+  .caso-card-cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0.8rem 1.25rem;
+    border-radius: 12px;
+    background: var(--color-midnight-ink);
+    color: var(--color-arctic-canvas);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+</style>
