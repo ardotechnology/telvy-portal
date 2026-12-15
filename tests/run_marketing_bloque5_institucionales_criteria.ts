@@ -315,12 +315,13 @@ async function main() {
       ...new Set([...sitemapHtml.matchAll(/data-sitemap-url="([^"]+)"/g)].map((m) => m[1]))
     ].sort();
 
+    const expectedPublicRoutes = [...new Set([...generatedRoutes, '/'])].sort();
     assert.equal(
       sitemapUrls.length,
-      generatedRoutes.length,
-      `Sitemap lista ${sitemapUrls.length} URLs pero dist/client tiene ${generatedRoutes.length} páginas generadas`
+      expectedPublicRoutes.length,
+      `Sitemap lista ${sitemapUrls.length} URLs pero dist/client tiene ${expectedPublicRoutes.length} páginas generadas`
     );
-    assert.deepEqual(sitemapUrls, generatedRoutes, 'El conjunto de URLs del sitemap difiere de las páginas generadas');
+    assert.deepEqual(sitemapUrls, expectedPublicRoutes, 'El conjunto de URLs del sitemap difiere de las páginas generadas');
 
     for (const alias of Object.keys(SIX_CITY_ALIASES)) {
       assert.ok(

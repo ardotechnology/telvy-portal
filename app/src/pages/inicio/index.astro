@@ -1,0 +1,46 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { HOME_SECTIONS_HTML } from '../../data/home_sections';
+
+// SSR ligero (sin Supabase ni APIs): permite context.rewrite('/inicio/') desde '/'
+// y que un GET directo a /inicio/ pase por middleware y devuelva 301 a '/'.
+export const prerender = false;
+---
+
+<MarketingLayout
+  title="Telvy — Carrier de Telefonía VoIP Empresarial y Conmutadores Cloud"
+  description="Carrier VoIP de última generación. Troncales SIP, números virtuales DIDs locales e internacionales y telefonía en la nube para empresas."
+  canonical="https://telvy.net/"
+  pathname="/"
+>
+  <main>
+    <Fragment set:html={HOME_SECTIONS_HTML.hero} />
+    <Fragment set:html={HOME_SECTIONS_HTML.promociones} />
+    <Fragment set:html={HOME_SECTIONS_HTML.servicios} />
+    <Fragment set:html={HOME_SECTIONS_HTML.precios} />
+    <Fragment set:html={HOME_SECTIONS_HTML.compania} />
+  </main>
+
+  <script is:inline>
+    // Toggle visual mensual / anual en #precios (sin llamadas a APIs externas)
+    document.addEventListener('DOMContentLoaded', function () {
+      var toggle = document.getElementById('billing-toggle');
+      var monthlyLabel = document.getElementById('monthly-label');
+      var annualLabel = document.getElementById('annual-label');
+      if (!toggle) return;
+
+      function applyBillingMode(isAnnual) {
+        if (monthlyLabel) monthlyLabel.classList.toggle('active', !isAnnual);
+        if (annualLabel) annualLabel.classList.toggle('active', isAnnual);
+        document.querySelectorAll('#precios [data-monthly][data-annual]').forEach(function (el) {
+          var val = isAnnual ? el.getAttribute('data-annual') : el.getAttribute('data-monthly');
+          if (val !== null) el.textContent = val;
+        });
+      }
+
+      toggle.addEventListener('change', function () {
+        applyBillingMode(Boolean(toggle.checked));
+      });
+    });
+  </script>
+</MarketingLayout>

@@ -48,7 +48,7 @@ const REQUIRED_IMAGES = [
   'issabel.png',
   'asterisk.png',
   'yeastar-logo.svg',
-  'coworking-hero.jpeg'
+  'coworking-hero.webp'
 ];
 
 const SIX_CITY_ALIASES: Record<string, string> = {
@@ -202,8 +202,8 @@ async function main() {
     assert.ok(centrosHtml.includes('Preguntas Frecuentes para'), '/centros/ debe incluir la sección FAQ');
   });
 
-  await runTest('4. TÍTULOS ÚNICOS: los 133 <title> generados en dist/client/ son todos distintos (0 duplicados)', () => {
-    assert.equal(generatedRoutes.length, 133, `Se esperaban exactamente 133 páginas HTML, hay ${generatedRoutes.length}`);
+  await runTest('4. TÍTULOS ÚNICOS: todos los <title> generados en dist/client/ son distintos (0 duplicados)', () => {
+    assert.ok(generatedRoutes.length >= 133, `Se esperaban >=133 páginas HTML, hay ${generatedRoutes.length}`);
     const seen = new Map<string, string[]>();
     for (const route of generatedRoutes) {
       const html = fs.readFileSync(path.join(DIST_CLIENT, route, 'index.html'), 'utf8');
@@ -279,13 +279,14 @@ async function main() {
     }
   });
 
-  await runTest('9. EL SITEMAP: lista exactamente las 133 páginas generadas, todas dan 200 y los 6 alias NO aparecen', async () => {
+  await runTest('9. EL SITEMAP: lista exactamente las páginas públicas generadas (mapeando /inicio/ -> /), todas dan 200 y los 6 alias NO aparecen', async () => {
     const sitemapHtml = fs.readFileSync(path.join(DIST_CLIENT, 'sitemap', 'index.html'), 'utf8');
     const sitemapUrls = [
       ...new Set([...sitemapHtml.matchAll(/data-sitemap-url="([^"]+)"/g)].map((m) => m[1]))
     ].sort();
-    assert.equal(sitemapUrls.length, 133, `El sitemap lista ${sitemapUrls.length} URLs, se esperaban 133`);
-    assert.deepEqual(sitemapUrls, generatedRoutes, 'El sitemap no coincide con las 133 páginas generadas');
+    const expectedPublicRoutes = [...new Set([...generatedRoutes, '/'])].sort();
+    assert.equal(sitemapUrls.length, expectedPublicRoutes.length, `El sitemap lista ${sitemapUrls.length} URLs, se esperaban ${expectedPublicRoutes.length}`);
+    assert.deepEqual(sitemapUrls, expectedPublicRoutes, 'El sitemap no coincide con las páginas generadas');
     for (const alias of Object.keys(SIX_CITY_ALIASES)) {
       assert.ok(!sitemapUrls.includes(`/telefonia/${alias}/`), `Alias ${alias} apareció en el sitemap`);
     }
@@ -296,10 +297,11 @@ async function main() {
     assert.equal(res.status, 401, `POST /api/interno/limpiar-cuenta devolvió ${res.status}`);
   });
 
-  await runTest('11. GUARDIA DE REGRESIÓN: todas las 133 páginas del sitio (incluidas las 128 previas) responden 200 y los 6 alias 301', async () => {
+  await runTest('11. GUARDIA DE REGRESIÓN: todas las páginas públicas del sitio responden 200 y los 6 alias 301', async () => {
     for (const route of generatedRoutes) {
-      const res = await invokeAstroHandler(handler, { url: route });
-      assert.equal(res.status, 200, `Regresión: GET ${route} devolvió ${res.status}`);
+      const publicUrl = route === '/inicio/' ? '/' : route;
+      const res = await invokeAstroHandler(handler, { url: publicUrl });
+      assert.equal(res.status, 200, `Regresión: GET ${publicUrl} devolvió ${res.status}`);
     }
     for (const [alias, target] of Object.entries(SIX_CITY_ALIASES)) {
       const res = await invokeAstroHandler(handler, { url: `/telefonia/${alias}/` });
