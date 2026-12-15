@@ -27,8 +27,29 @@ function esRutaAssetEstatico(pathname: string): boolean {
   return /\.(?:js|mjs|css|map|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|eot)$/i.test(pathname);
 }
 
+const TELEFONIA_CITY_ALIASES: Record<string, string> = {
+  lapaz: 'la-paz',
+  juarez: 'ciudad-juarez',
+  'guadalupe-victoria-durango': 'guadalupe-victoria',
+  sma: 'san-miguel-de-allende',
+  vallarta: 'puerto-vallarta',
+  loscabos: 'los-cabos'
+};
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
+
+  // 6 alias heredados de telefonia/index.php (líneas 26-33): 301 permanente con y sin barra final
+  const telefoniaAliasMatch = pathname.match(/^\/telefonia\/([a-z0-9-]+)\/?$/i);
+  if (telefoniaAliasMatch) {
+    const aliasTarget = TELEFONIA_CITY_ALIASES[telefoniaAliasMatch[1].toLowerCase()];
+    if (aliasTarget) {
+      return new Response(null, {
+        status: 301,
+        headers: { Location: `/telefonia/${aliasTarget}/` }
+      });
+    }
+  }
 
   // Nunca instanciar Supabase ni llamar a getUser()/refresco en assets estáticos
   // ni en páginas públicas de marketing (Fases 1, 2, 3 y Bloque 2 de servicios):

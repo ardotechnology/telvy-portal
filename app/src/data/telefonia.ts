@@ -7229,7 +7229,7 @@ export const TELEFONIA_CIUDADES: TelefoniaCiudad[] = [
     ]
   },
   {
-    "slug": "loscabos",
+    "slug": "los-cabos",
     "city": "Cabo San Lucas",
     "region": "Baja California Sur",
     "geo": "22.8905; -109.9167",
@@ -7243,14 +7243,14 @@ export const TELEFONIA_CIUDADES: TelefoniaCiudad[] = [
       "title": "PBX Cloud para Turismo de Lujo en Los Cabos | Telvy",
       "description": "Telefonía exclusiva para Cabo San Lucas y San José del Cabo. Conecta con el mercado High-End de USA. Soluciones para Real Estate y Hotelería VIP.",
       "keywords": "pbx los cabos, conmutador cabo san lucas, telefonia luxury, voip baja sur, telvy, numero 624, real estate",
-      "canonical": "https://telvy.net/telefonia/loscabos/"
+      "canonical": "https://telvy.net/telefonia/los-cabos/"
     },
     "og": {
       "type": "website",
       "title": "PBX Cloud en Los Cabos | Hoteles y Negocios",
       "description": "La telefonía para el destino más exclusivo de México. Atención bilingüe y números de California para tus clientes VIP.",
       "image": "https://telvy.net/images/banner.jpg",
-      "url": "https://telvy.net/telefonia/loscabos/"
+      "url": "https://telvy.net/telefonia/los-cabos/"
     },
     "geoMeta": {
       "region": "MX-BCS",
@@ -7277,9 +7277,9 @@ export const TELEFONIA_CIUDADES: TelefoniaCiudad[] = [
         "@context": "https://schema.org",
         "@type": "LocalBusiness",
         "name": "Telvy Los Cabos",
-        "image": "https://telvy.net/telefonia/loscabos/images/logo.png",
-        "@id": "https://telvy.net/telefonia/loscabos/",
-        "url": "https://telvy.net/telefonia/loscabos/",
+        "image": "https://telvy.net/telefonia/los-cabos/images/logo.png",
+        "@id": "https://telvy.net/telefonia/los-cabos/",
+        "url": "https://telvy.net/telefonia/los-cabos/",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "Cobertura en Cabo San Lucas",
@@ -7316,7 +7316,7 @@ export const TELEFONIA_CIUDADES: TelefoniaCiudad[] = [
         "@context": "https://schema.org/",
         "@type": "Product",
         "name": "PBX Cloud Telvy Luxury",
-        "image": "https://telvy.net/telefonia/loscabos/images/pbx-cloud.jpg",
+        "image": "https://telvy.net/telefonia/los-cabos/images/pbx-cloud.jpg",
         "description": "Servicios de comunicación premium para desarrollos inmobiliarios y hotelería de lujo en Los Cabos.",
         "brand": {
           "@type": "Brand",
@@ -7324,7 +7324,7 @@ export const TELEFONIA_CIUDADES: TelefoniaCiudad[] = [
         },
         "offers": {
           "@type": "Offer",
-          "url": "https://telvy.net/telefonia/loscabos/",
+          "url": "https://telvy.net/telefonia/los-cabos/",
           "priceValidUntil": "2026-12-31",
           "availability": "https://schema.org/InStock",
           "itemCondition": "https://schema.org/NewCondition"
@@ -7350,7 +7350,7 @@ export const TELEFONIA_CIUDADES: TelefoniaCiudad[] = [
             "@type": "ListItem",
             "position": 3,
             "name": "PBX Cloud en Cabo San Lucas",
-            "item": "https://telvy.net/telefonia/loscabos/"
+            "item": "https://telvy.net/telefonia/los-cabos/"
           }
         ]
       },

@@ -8,15 +8,25 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const APP_DIR = path.join(REPO_ROOT, 'app');
 const DIST_CLIENT = path.join(APP_DIR, 'dist', 'client');
 const DIST_SERVER_ENTRY = path.join(APP_DIR, 'dist', 'server', 'entry.mjs');
+const FIXTURE_PATH = path.join(import.meta.dirname, 'fixtures', 'telefonia_expected_titles.json');
 const PHP_DEFINITIONS_PATH = path.resolve(REPO_ROOT, '..', 'telvy', 'seo', 'definitions.json');
-const PHP_GEO_DATA_PATH = path.resolve(REPO_ROOT, '..', 'telvy', 'telefonia', 'geo_data.php');
+
+const CITY_ALIASES: Record<string, string> = {
+  lapaz: 'la-paz',
+  juarez: 'ciudad-juarez',
+  'guadalupe-victoria-durango': 'guadalupe-victoria',
+  sma: 'san-miguel-de-allende',
+  vallarta: 'puerto-vallarta',
+  loscabos: 'los-cabos'
+};
 
 const CONTROL_TITLES: Record<string, string> = {
   acapulco: 'PBX Cloud en Acapulco | Conmutadores Virtuales Telvy',
   queretaro: 'PBX Cloud en Querétaro | Conmutadores Virtuales Telvy',
   cdmx: 'PBX Cloud para Corporativos y Pymes en CDMX | Telvy',
   monterrey: 'Telefonía Monterrey | Centralita virtual y PBX en la nube | Telvy',
-  guadalajara: 'PBX Cloud en Guadalajara | Conmutadores Virtuales Telvy'
+  guadalajara: 'PBX Cloud en Guadalajara | Conmutadores Virtuales Telvy',
+  'los-cabos': 'PBX Cloud para Turismo de Lujo en Los Cabos | Telvy'
 };
 
 const REGRESSION_ROUTES = [
@@ -43,31 +53,34 @@ function decodeHtmlEntities(str: string): string {
     .replace(/&#x27;/g, "'");
 }
 
-function loadExpectedCities(): Array<{ slug: string; expectedTitle: string }> {
-  // Leer directamente de definitions.json + geo_data.php cuando están disponibles en el workspace
-  if (fs.existsSync(PHP_DEFINITIONS_PATH) && fs.existsSync(PHP_GEO_DATA_PATH)) {
-    const defs = JSON.parse(fs.readFileSync(PHP_DEFINITIONS_PATH, 'utf8'));
-    const pages = defs.pages || {};
-    const company = defs.globals?.company || 'Telvy';
-    const geoPhp = fs.readFileSync(PHP_GEO_DATA_PATH, 'utf8');
-    const slugs = [...geoPhp.matchAll(/"([a-z0-9-]+)"\s*=>\s*\[/g)].map((m) => m[1]);
-    return slugs.map((slug) => {
-      const entry = pages[`landing-${slug}`];
-      const city = entry?.city || slug;
-      const rawTitle = String(entry?.meta?.title || '');
-      const expectedTitle = rawTitle
-        .replace(/\{\{city\}\}/g, city)
-        .replace(/\{\{company\}\}/g, company);
-      return { slug, expectedTitle };
-    });
-  }
+function loadSelfContainedExpectedTitles(): Record<string, string> {
+  assert.ok(fs.existsSync(FIXTURE_PATH), `Falta fixture autocontenido de títulos: ${FIXTURE_PATH}`);
+  const parsed = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf8')) as Record<string, string>;
+  assert.equal(Object.keys(parsed).length, 94, `El fixture debe contener exactamente 94 ciudades`);
+  return parsed;
+}
 
-  // Fallback: leer del módulo telefonia.ts
-  const dataFile = path.join(APP_DIR, 'src', 'data', 'telefonia.ts');
-  const src = fs.readFileSync(dataFile, 'utf8');
-  const slugMatches = [...src.matchAll(/"slug":\s*"([a-z0-9-]+)"/g)].map((m) => m[1]);
-  const titleMatches = [...src.matchAll(/"title":\s*"([^"]+)"/g)].map((m) => m[1]);
-  return slugMatches.map((slug, idx) => ({ slug, expectedTitle: titleMatches[idx] || '' }));
+function readBuiltTitle(slug: string): string {
+  const htmlPath = path.join(DIST_CLIENT, 'telefonia', slug, 'index.html');
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const m = html.match(/<title>([^<]+)<\/title>/i);
+  assert.ok(m, `Falta <title> en /telefonia/${slug}/`);
+  return decodeHtmlEntities(m[1]).trim();
+}
+
+function assertTitlesMatchExpected(
+  expectedMap: Record<string, string>,
+  getActualTitle: (slug: string) => string
+): void {
+  for (const [slug, expectedTitle] of Object.entries(expectedMap)) {
+    const actualTitle = getActualTitle(slug);
+    assert.ok(!actualTitle.includes('{{'), `Quedó placeholder sin sustituir en /telefonia/${slug}/: ${actualTitle}`);
+    assert.equal(
+      actualTitle,
+      expectedTitle,
+      `Título distinto en /telefonia/${slug}/: "${actualTitle}" !== "${expectedTitle}"`
+    );
+  }
 }
 
 async function invokeAstroHandler(
@@ -139,10 +152,10 @@ async function runTest(name: string, fn: () => void | Promise<void>) {
 }
 
 async function main() {
-  const expectedCities = loadExpectedCities();
+  const expectedMap = loadSelfContainedExpectedTitles();
+  const expectedSlugs = Object.keys(expectedMap).sort();
 
-  await runTest('1. Se generan exactamente las 94 páginas en dist/client/telefonia/<ciudad>/index.html', () => {
-    assert.equal(expectedCities.length, 94, `Se esperaban 94 ciudades de referencia, hay ${expectedCities.length}`);
+  await runTest('1. Se generan exactamente las 94 páginas en dist/client/telefonia/<ciudad>/index.html (incluyendo los-cabos y NO loscabos)', () => {
     const telDir = path.join(DIST_CLIENT, 'telefonia');
     assert.ok(fs.existsSync(telDir), `No existe ${telDir}`);
     const dirs = fs
@@ -151,38 +164,51 @@ async function main() {
       .map((d) => d.name)
       .sort();
     assert.equal(dirs.length, 94, `Se esperaban 94 páginas prerenderizadas, se encontraron ${dirs.length}`);
-    for (const { slug } of expectedCities) {
+    assert.ok(dirs.includes('los-cabos'), 'Falta página prerenderizada /telefonia/los-cabos/');
+    assert.ok(!dirs.includes('loscabos'), '/telefonia/loscabos/ NO debe generarse como página estática (debe dar 301)');
+    for (const slug of expectedSlugs) {
       assert.ok(dirs.includes(slug), `Falta página prerenderizada para /telefonia/${slug}/`);
     }
   });
 
-  await runTest('2. GUARDIA FUERTE: los 94 <title> coinciden 1 a 1 con definitions.json (sin placeholders)', () => {
-    for (const { slug, expectedTitle } of expectedCities) {
-      const htmlPath = path.join(DIST_CLIENT, 'telefonia', slug, 'index.html');
-      const html = fs.readFileSync(htmlPath, 'utf8');
-      const m = html.match(/<title>([^<]+)<\/title>/i);
-      assert.ok(m, `Falta <title> en /telefonia/${slug}/`);
-      const actualTitle = decodeHtmlEntities(m[1]).trim();
-      assert.ok(!actualTitle.includes('{{'), `Quedó placeholder sin sustituir en /telefonia/${slug}/: ${actualTitle}`);
-      assert.equal(
-        actualTitle,
-        expectedTitle,
-        `Título distinto en /telefonia/${slug}/: "${actualTitle}" !== "${expectedTitle}"`
-      );
+  await runTest('2. GUARDIA FUERTE AUTOCONTENIDA: los 94 <title> coinciden 1 a 1 con el fixture (y cruce extra contra definitions.json si existe)', () => {
+    assertTitlesMatchExpected(expectedMap, readBuiltTitle);
+
+    if (fs.existsSync(PHP_DEFINITIONS_PATH)) {
+      const defs = JSON.parse(fs.readFileSync(PHP_DEFINITIONS_PATH, 'utf8'));
+      const pages = defs.pages || {};
+      const company = defs.globals?.company || 'Telvy';
+      for (const slug of expectedSlugs) {
+        const defKey = slug === 'los-cabos' ? 'landing-loscabos' : `landing-${slug}`;
+        const entry = pages[defKey];
+        assert.ok(entry, `Falta clave ${defKey} en definitions.json`);
+        const expectedFromDef = String(entry.meta?.title || '')
+          .replace(/\{\{city\}\}/g, entry.city || slug)
+          .replace(/\{\{company\}\}/g, company);
+        assert.equal(expectedMap[slug], expectedFromDef, `Fixture desfasado respecto a definitions.json en ${slug}`);
+      }
+    } else {
+      console.log('  [aviso] definitions.json externo no disponible; validado con el fixture autocontenido de 94 títulos.');
     }
   });
 
-  await runTest('3. Los 5 títulos de control en vivo coinciden exactamente', () => {
+  await runTest('3. CONTROL NEGATIVO de la guardia autocontenida: alterar un título esperado HACE FALLAR la guardia', () => {
+    const tampered = { ...expectedMap, acapulco: 'Título Alterado Inventado | Telvy' };
+    assert.throws(
+      () => assertTitlesMatchExpected(tampered, readBuiltTitle),
+      /Título distinto en \/telefonia\/acapulco\//,
+      'La guardia de títulos debía fallar al alterar un título esperado'
+    );
+  });
+
+  await runTest('4. Los 6 títulos de control en vivo (incluyendo /telefonia/los-cabos/) coinciden exactamente', () => {
     for (const [slug, expected] of Object.entries(CONTROL_TITLES)) {
-      const html = fs.readFileSync(path.join(DIST_CLIENT, 'telefonia', slug, 'index.html'), 'utf8');
-      const m = html.match(/<title>([^<]+)<\/title>/i);
-      assert.ok(m, `Falta <title> en /telefonia/${slug}/`);
-      assert.equal(decodeHtmlEntities(m[1]).trim(), expected);
+      assert.equal(readBuiltTitle(slug), expected);
     }
   });
 
-  await runTest('4. Para las 94 ciudades: canonical es https://telvy.net/telefonia/<ciudad>/ con barra final', () => {
-    for (const { slug } of expectedCities) {
+  await runTest('5. Para las 94 ciudades: canonical es https://telvy.net/telefonia/<ciudad>/ con barra final', () => {
+    for (const slug of expectedSlugs) {
       const html = fs.readFileSync(path.join(DIST_CLIENT, 'telefonia', slug, 'index.html'), 'utf8');
       const expectedCanonical = `https://telvy.net/telefonia/${slug}/`;
       assert.ok(
@@ -192,9 +218,9 @@ async function main() {
     }
   });
 
-  await runTest('5. GUARDIA NEGATIVA: ninguna URL /telefonia/<ciudad> en HTML/JSON-LD termina sin barra final', () => {
+  await runTest('6. GUARDIA NEGATIVA: ninguna URL /telefonia/<ciudad> en HTML/JSON-LD termina sin barra final', () => {
     const noSlashRe = /(?:https:\/\/telvy\.net)?\/telefonia\/[a-z0-9-]+(?=["'<\s},])/g;
-    for (const { slug } of expectedCities) {
+    for (const slug of expectedSlugs) {
       const html = fs.readFileSync(path.join(DIST_CLIENT, 'telefonia', slug, 'index.html'), 'utf8');
       const bad = html.match(noSlashRe);
       assert.equal(
@@ -205,8 +231,8 @@ async function main() {
     }
   });
 
-  await runTest('6. Cada una de las 94 páginas tiene FAQPage en JSON-LD (>=3 preguntas) y TODAS son visibles en el HTML', () => {
-    for (const { slug } of expectedCities) {
+  await runTest('7. Cada una de las 94 páginas tiene FAQPage en JSON-LD (>=3 preguntas) y TODAS son visibles en el HTML', () => {
+    for (const slug of expectedSlugs) {
       const html = fs.readFileSync(path.join(DIST_CLIENT, 'telefonia', slug, 'index.html'), 'utf8');
       const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
       assert.ok(ldMatch, `Falta JSON-LD en /telefonia/${slug}/`);
@@ -229,7 +255,7 @@ async function main() {
     }
   });
 
-  await runTest('7. Look Vetric: sin design_system.css, sin #00F0FF sólido, sin text-cyan, sin --ardo-*', () => {
+  await runTest('8. Look Vetric: sin design_system.css, sin #00F0FF sólido, sin text-cyan, sin --ardo-*', () => {
     for (const slug of Object.keys(CONTROL_TITLES)) {
       const html = fs.readFileSync(path.join(DIST_CLIENT, 'telefonia', slug, 'index.html'), 'utf8');
       assert.ok(!html.includes('design_system.css'), `design_system.css encontrado en /telefonia/${slug}/`);
@@ -253,14 +279,33 @@ async function main() {
   const entryMod = await import(pathToFileURL(DIST_SERVER_ENTRY).href);
   const handler = entryMod.handler as (req: any, res: any) => void;
 
-  await runTest('8. Runtime HTTP: los 5 puntos de control responden 200', async () => {
-    for (const slug of Object.keys(CONTROL_TITLES)) {
+  await runTest('9. Runtime HTTP: los 6 alias de ciudad dan 301 con destino exacto (con y sin barra final)', async () => {
+    for (const [alias, target] of Object.entries(CITY_ALIASES)) {
+      const expectedLocation = `/telefonia/${target}/`;
+      for (const reqPath of [`/telefonia/${alias}/`, `/telefonia/${alias}`]) {
+        const res = await invokeAstroHandler(handler, { url: reqPath });
+        assert.equal(
+          res.status,
+          301,
+          `GET ${reqPath} devolvió ${res.status} (location=${res.headers.location || ''}), se esperaba 301`
+        );
+        assert.equal(
+          res.headers.location,
+          expectedLocation,
+          `GET ${reqPath} redirigió a "${res.headers.location}", se esperaba "${expectedLocation}"`
+        );
+      }
+    }
+  });
+
+  await runTest('10. Runtime HTTP: las 94 páginas de ciudad (incluyendo /telefonia/los-cabos/) responden 200', async () => {
+    for (const slug of expectedSlugs) {
       const res = await invokeAstroHandler(handler, { url: `/telefonia/${slug}/` });
       assert.equal(res.status, 200, `GET /telefonia/${slug}/ devolvió ${res.status}`);
     }
   });
 
-  await runTest('9. Ciudad inexistente (/telefonia/inventada/) -> 404 REAL, no redirección', async () => {
+  await runTest('11. Ciudad inexistente (/telefonia/inventada/) -> 404 REAL, no redirección', async () => {
     const res = await invokeAstroHandler(handler, { url: '/telefonia/inventada/' });
     assert.equal(
       res.status,
@@ -269,12 +314,12 @@ async function main() {
     );
   });
 
-  await runTest('10. GUARDIA ANTI-301: POST /api/interno/limpiar-cuenta da 401, nunca 301', async () => {
+  await runTest('12. GUARDIA ANTI-301: POST /api/interno/limpiar-cuenta da 401, nunca 301', async () => {
     const res = await invokeAstroHandler(handler, { method: 'POST', url: '/api/interno/limpiar-cuenta' });
     assert.equal(res.status, 401, `POST /api/interno/limpiar-cuenta devolvió ${res.status}`);
   });
 
-  await runTest('11. GUARDIA DE REGRESIÓN: las 11 páginas ya migradas siguen respondiendo 200', async () => {
+  await runTest('13. GUARDIA DE REGRESIÓN: las 11 páginas ya migradas siguen respondiendo 200', async () => {
     for (const route of REGRESSION_ROUTES) {
       const res = await invokeAstroHandler(handler, { url: route });
       assert.equal(res.status, 200, `Regresión: GET ${route} devolvió ${res.status}`);
