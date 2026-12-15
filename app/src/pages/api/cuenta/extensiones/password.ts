@@ -3,6 +3,20 @@ import crypto from 'node:crypto';
 import { checkActionRateLimit } from '../../../../lib/rate_limiter';
 
 /**
+ * Construye una Idempotency-Key determinista para cambio de contraseña de extensión.
+ * NUNCA incluye el valor de la contraseña en la clave: solo identifica la operación (cliente + extensión + opcional operacionId).
+ */
+export function construirIdempotencyKeyPasswordExtension(params: {
+  cliente: string;
+  extension: string;
+  operacionId?: string | null;
+}): string {
+  const base = `password:${params.cliente.trim()}:${params.extension.trim()}`;
+  const op = String(params.operacionId || '').trim();
+  return op ? `${base}:${op}` : base;
+}
+
+/**
  * Validador estricto de contraseña de extensión:
  * Mínimo 12 caracteres, máximo 80 caracteres.
  * Al menos una letra mayúscula [A-Z].
@@ -121,7 +135,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const TELVY_GATE_URL = process.env.TELVY_GATE_URL || 'http://host.docker.internal:4100';
   const CLIENT_API_INTERNAL_KEY = process.env.CLIENT_API_INTERNAL_KEY || '';
-  const idempotencyKey = crypto.randomUUID();
+  const operacionId = String(body?.operacion_id || body?.intento_id || '').trim() || null;
+  const idempotencyKey = construirIdempotencyKeyPasswordExtension({
+    cliente,
+    extension,
+    operacionId
+  });
 
   try {
     // 5. Llamada al motor pasando el cliente de la SESIÓN y la extensión en la ruta

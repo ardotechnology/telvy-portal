@@ -1,6 +1,20 @@
 import type { APIRoute } from 'astro';
-import crypto from 'node:crypto';
 import { checkActionRateLimit } from '../../../lib/rate_limiter';
+
+/**
+ * Construye una Idempotency-Key determinista para cancelar cuenta (cliente + motivo + opcional operacionId),
+ * evitando UUIDs aleatorios por petición.
+ */
+export function construirIdempotencyKeyCancelar(params: {
+  cliente: string;
+  motivo?: string | null;
+  operacionId?: string | null;
+}): string {
+  const motivo = String(params.motivo || 'portal_cliente').trim().toLowerCase() || 'portal_cliente';
+  const base = `cancelar:${params.cliente.trim()}:${motivo}`;
+  const op = String(params.operacionId || '').trim();
+  return op ? `${base}:${op}` : base;
+}
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const user = locals.user;
@@ -39,7 +53,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const TELVY_GATE_URL = process.env.TELVY_GATE_URL || 'http://host.docker.internal:4100';
   const CLIENT_API_INTERNAL_KEY = process.env.CLIENT_API_INTERNAL_KEY || '';
-  const idempotencyKey = crypto.randomUUID();
+  const operacionId = String(body?.operacion_id || body?.intento_id || '').trim() || null;
+  const idempotencyKey = construirIdempotencyKeyCancelar({
+    cliente,
+    motivo: 'portal_cliente',
+    operacionId
+  });
 
   try {
     const res = await fetch(`${TELVY_GATE_URL}/v1/cliente/cuenta/cancelar`, {

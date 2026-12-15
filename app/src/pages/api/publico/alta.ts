@@ -1,4 +1,3 @@
-import crypto from 'node:crypto';
 import type { APIRoute } from 'astro';
 import {
   buildCorsHeaders,
@@ -9,6 +8,21 @@ import {
 } from '../../../lib/public_did_proxy';
 import { createSupabaseUserWithConfirmation, getPortalConfirmRedirectUrl } from '../../../lib/supabase_admin';
 import { cerrarSesionPortal } from '../../../lib/session_cleanup';
+
+/**
+ * Construye una Idempotency-Key determinista para alta pública usando la sesión anónima firmada y el correo
+ * (y opcional DID). NUNCA incluye la contraseña y evita UUIDs aleatorios ante reintentos.
+ */
+export function construirIdempotencyKeyAltaPublica(params: {
+  sessionId: string;
+  correo?: string | null;
+  did?: string | null;
+}): string {
+  const correoNorm = String(params.correo || 'sin-correo').trim().toLowerCase() || 'sin-correo';
+  const didNorm = String(params.did || '').trim();
+  const base = `alta-publica:${params.sessionId.trim()}:${correoNorm}`;
+  return didNorm ? `${base}:${didNorm}` : base;
+}
 
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { status: 204, headers: buildCorsHeaders(request) });
@@ -64,7 +78,11 @@ export const POST: APIRoute = async (ctx) => {
   const idempotencyKey =
     ctx.request.headers.get('idempotency-key')?.trim() ||
     String(body?.idempotency_key || '').trim() ||
-    crypto.randomUUID();
+    construirIdempotencyKeyAltaPublica({
+      sessionId,
+      correo,
+      did: body?.did || body?.numero || null
+    });
 
   // No reenviamos la contraseña al motor VoIP
   const { password: _pw, contrasena: _pw2, ...motorBody } = body;
