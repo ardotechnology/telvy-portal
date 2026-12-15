@@ -2,6 +2,8 @@ import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 
 export default defineConfig({
+  site: 'https://telvy.net',
+  trailingSlash: 'always',
   output: 'server',
   adapter: node({
     mode: 'standalone'

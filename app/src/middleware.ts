@@ -30,9 +30,16 @@ function esRutaAssetEstatico(pathname: string): boolean {
 export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
 
-  // Nunca instanciar Supabase ni llamar a getUser()/refresco en assets estáticos:
-  // evita refrescos concurrentes del mismo refresh token en paralelo al cargar/recargar páginas.
-  if (esRutaAssetEstatico(pathname)) {
+  // Nunca instanciar Supabase ni llamar a getUser()/refresco en assets estáticos
+  // ni en páginas públicas de marketing (Fase 1: /cobertura/, /conmutador/, /cobertura-mapa/):
+  if (
+    esRutaAssetEstatico(pathname) ||
+    pathname === '/cobertura' ||
+    pathname === '/cobertura/' ||
+    pathname.startsWith('/cobertura-mapa/') ||
+    pathname === '/conmutador' ||
+    pathname === '/conmutador/'
+  ) {
     return next();
   }
 

@@ -1,0 +1,166 @@
+---
+import { CITIES } from '../../data/cities';
+
+export interface Props {
+  cityLinkPrefix?: 'telefonia' | 'conmutador';
+  whatsappUrl?: string;
+}
+
+const {
+  cityLinkPrefix = 'telefonia',
+  whatsappUrl = 'https://wa.me/524429803200?text=Hola,%20me%20interesan%20sus%20servicios'
+} = Astro.props;
+---
+
+<footer class="footer-premium">
+  <div class="container">
+    <!-- Top Section: 3-column Navigation Grid -->
+    <div class="footer-nav-grid">
+      <!-- Col 1: Compañía -->
+      <div class="footer-nav-col">
+        <h3>Compañía</h3>
+        <ul class="footer-nav-list">
+          <li><a href="/nosotros/">Sobre Nosotros</a></li>
+          <li><a href="/contacto/">Contacto y Soporte</a></li>
+          <li><a href="/#faq">Preguntas Frecuentes</a></li>
+          <li><a href="/sitemap/">Mapa del Sitio</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 2: Legal y Cumplimiento -->
+      <div class="footer-nav-col">
+        <h3>Legal y Cumplimiento</h3>
+        <ul class="footer-nav-list">
+          <li><a href="/aviso-de-privacidad/">Aviso de Privacidad</a></li>
+          <li><a href="/tyc/">Términos y Condiciones</a></li>
+          <li><a href="/politica-de-uso-justo/">Políticas de Uso Justo (PUJ)</a></li>
+          <li><a href="/colaboracion-con-la-justicia/">Colaboración con la Justicia</a></li>
+          <li><a href="/#ift">Regulación IFT: UCS/AUT-COM-002/2023</a></li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Newsletter & Direct Action -->
+      <div class="footer-nav-col">
+        <p class="footer-newsletter-text">No te pierdas nuestras más recientes noticias</p>
+        <form
+          class="footer-newsletter-form"
+          action="#"
+          method="POST"
+          onsubmit="event.preventDefault(); alert('¡Gracias por suscribirte al boletín de Telvy!');"
+        >
+          <div style="margin-bottom: 1rem; position: relative;">
+            <input
+              type="email"
+              id="footer-email"
+              name="email"
+              autocomplete="email"
+              aria-label="Email institucional para boletín"
+              placeholder="Email institucional"
+              class="footer-newsletter-input"
+              required
+            />
+          </div>
+          <div class="footer-privacy-row">
+            <input type="checkbox" id="privacy-policy" name="privacy_policy" required checked />
+            <label for="privacy-policy">
+              Acepto la Política de Privacidad y doy mi consentimiento para que mis datos personales sean procesados
+              para los fines especificados en el Aviso de Privacidad.
+            </label>
+          </div>
+          <button type="submit" class="footer-btn-submit">
+            <span>Enviar</span>
+          </button>
+        </form>
+
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="footer-btn-wa">
+          <span>Envíanos un Mensaje</span>
+          <i class="lni lni-whatsapp"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Middle Section: Trust & Contact Strip -->
+    <div class="footer-trust-strip">
+      <div>
+        <span class="footer-company-legend">An ARDO Group Company.</span>
+      </div>
+
+      <div class="footer-contact-details">
+        <div class="footer-contact-item">
+          <p class="footer-contact-label">TELÉFONO</p>
+          <p class="footer-contact-val">
+            <a href="tel:8009530017">800-953-0017</a>
+          </p>
+        </div>
+        <div class="footer-contact-item">
+          <p class="footer-contact-label">UBICACIÓN</p>
+          <p class="footer-contact-address">
+            Fray Junípero Serra 3101 Piso 6 Int. 19<br />
+            Santa Fé, Juriquilla, Qro. México 76100
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-social-group">
+        <a
+          href="https://mx.linkedin.com/company/telvy.net"
+          class="footer-social-link"
+          aria-label="LinkedIn de Telvy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="lni lni-linkedin"></i>
+        </a>
+        <a
+          href="https://github.com/Telvy"
+          class="footer-social-link"
+          aria-label="GitHub de Telvy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="lni lni-github"></i>
+        </a>
+        <a
+          href="https://www.facebook.com/telvy.net"
+          class="footer-social-link"
+          aria-label="Facebook de Telvy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="lni lni-facebook"></i>
+        </a>
+        <a
+          href="https://youtube.com/@telvy.net"
+          class="footer-social-link"
+          aria-label="YouTube de Telvy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="lni lni-youtube"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- City Links Section: Presencia Nacional PBX Cloud (~94 ciudades de includes/city_links.php) -->
+    <div class="footer-cities-links-section">
+      <h3 class="footer-cities-heading">Presencia Nacional PBX Cloud</h3>
+      <div class="footer-cities-grid">
+        {CITIES.map((city) => <a href={`/${cityLinkPrefix}/${city.slug}/`}>{city.name}</a>)}
+      </div>
+    </div>
+
+    <!-- Bottom Section: Legal Footer -->
+    <div class="footer-legal-bar">
+      <p class="footer-copyright">
+        © 2026 ARDO DE MEXICO, S.A.P.I. DE C.V. TODOS LOS DERECHOS RESERVADOS.
+      </p>
+
+      <div class="footer-legal-links">
+        <a href="/aviso-de-privacidad/">AVISO DE PRIVACIDAD</a>
+        <a href="/tyc/">TÉRMINOS Y CONDICIONES</a>
+        <a href="/politica-de-uso-justo/">POLÍTICAS DE USO JUSTO</a>
+        <a href="/sitemap/">MAPA DEL SITIO</a>
+      </div>
+    </div>
+  </div>
+</footer>
