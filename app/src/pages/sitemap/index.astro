@@ -12,6 +12,7 @@ interface SitemapEntry {
 }
 
 const FRIENDLY_LABELS: Record<string, string> = {
+  '/': 'Inicio',
   '/centralita-virtual/': 'Centralita Virtual',
   '/pbx-en-la-nube/': 'PBX en la Nube',
   '/servidor-en-la-nube/': 'Servidor en la Nube',
@@ -39,13 +40,13 @@ const FRIENDLY_LABELS: Record<string, string> = {
 // Descubrimiento automático de TODAS las páginas prerenderizadas reales en src/pages/
 const pageModules = import.meta.glob<{ prerender?: boolean }>('../**/index.astro', { eager: true });
 
-const discoveredStaticUrls = new Set<string>(['/sitemap/']);
+const discoveredStaticUrls = new Set<string>(['/', '/sitemap/']);
 for (const [filePath, mod] of Object.entries(pageModules)) {
   if (!mod?.prerender) continue;
   // Ignorar plantillas dinámicas aquí (se expanden abajo con sus datos reales)
   if (filePath.includes('[')) continue;
   const rel = filePath.replace(/^\.\.\//, '').replace(/\/index\.astro$/, '');
-  if (!rel) continue;
+  if (!rel || rel === 'inicio') continue;
   discoveredStaticUrls.add(`/${rel}/`);
 }
 
@@ -57,6 +58,7 @@ const LEGAL_SET = new Set([
 ]);
 
 const COMPANY_SET = new Set([
+  '/',
   '/nosotros/',
   '/contacto/',
   '/soporte-tecnico/',

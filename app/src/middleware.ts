@@ -38,6 +38,24 @@ const TELEFONIA_CITY_ALIASES: Record<string, string> = {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
+  const hostname = context.url.hostname.toLowerCase();
+  const isPortalHost = hostname === 'portal.telvy.net';
+  const fromRootRewrite = Boolean((context.locals as Record<string, unknown>).__fromRootRewrite);
+
+  // Home de marketing: servida en / mediante context.rewrite('/inicio/') cuando el dominio NO es portal.telvy.net.
+  // El panel del cliente en index.astro no se toca y sigue sirviendo portal.telvy.net/.
+  if (pathname === '/' && !isPortalHost) {
+    (context.locals as Record<string, unknown>).__fromRootRewrite = true;
+    return context.rewrite('/inicio/');
+  }
+
+  // Evitar URL duplicada: una petición directa a /inicio/ redirige 301 a /
+  if ((pathname === '/inicio' || pathname === '/inicio/') && !fromRootRewrite) {
+    return new Response(null, {
+      status: 301,
+      headers: { Location: '/' }
+    });
+  }
 
   // 6 alias heredados de telefonia/index.php (líneas 26-33): 301 permanente con y sin barra final
   const telefoniaAliasMatch = pathname.match(/^\/telefonia\/([a-z0-9-]+)\/?$/i);
@@ -112,7 +130,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/linkwork' ||
     pathname === '/linkwork/' ||
     pathname === '/centros' ||
-    pathname === '/centros/';
+    pathname === '/centros/' ||
+    pathname === '/inicio' ||
+    pathname === '/inicio/';
 
   if (esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
     return next();
