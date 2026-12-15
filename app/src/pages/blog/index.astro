@@ -1,0 +1,226 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { BLOG_POSTS } from '../../data/posts';
+
+export const prerender = true;
+
+const pageTitle = 'Blog Telvy | Noticias y Tecnología';
+const pageDescription = 'Últimas noticias sobre telefonía VoIP, Cloud PBX y tecnología empresarial.';
+---
+
+<MarketingLayout
+  title={pageTitle}
+  description={pageDescription}
+  pathname="/blog/"
+  canonical="https://telvy.net/blog/"
+  cityLinkPrefix="telefonia"
+>
+  <main>
+    <section class="blog-hero">
+      <div class="container">
+        <div class="blog-hero-inner">
+          <div class="blog-pill">
+            <span class="blog-pill-dot"></span>
+            <span>CONOCIMIENTO Y TELECOMUNICACIONES</span>
+          </div>
+          <h1 class="blog-title">
+            Blog <span class="blog-accent">Telvy</span>.
+          </h1>
+          <p class="blog-desc">{pageDescription}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="blog-list-section">
+      <div class="container">
+        <div class="blog-grid">
+          {BLOG_POSTS.map((post) => (
+            <article class="blog-card">
+              <a href={`/blog/${post.slug}/`} class="blog-card-link">
+                <div class="blog-card-media">
+                  <img src={post.thumbnail} alt={post.title} class="blog-card-img" loading="lazy" />
+                  <span class="blog-card-cat">{post.category}</span>
+                </div>
+
+                <div class="blog-card-body">
+                  <div class="blog-card-meta">
+                    <time datetime={post.date}>{post.date}</time>
+                    <span>&middot;</span>
+                    <span>{post.author}</span>
+                  </div>
+                  <h2 class="blog-card-title">{post.title}</h2>
+                  <p class="blog-card-excerpt">{post.excerpt}</p>
+                  <span class="blog-card-cta">Leer artículo &rarr;</span>
+                </div>
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+</MarketingLayout>
+
+<style>
+  .blog-hero {
+    padding: clamp(110px, 14vh, 150px) 0 56px;
+    background: var(--color-arctic-canvas);
+  }
+
+  .blog-hero-inner {
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .blog-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.06);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-purple-accent);
+    margin-bottom: 24px;
+  }
+
+  .blog-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-purple-accent);
+  }
+
+  .blog-title {
+    font-family: var(--font-serif);
+    color: var(--color-midnight-ink);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin-bottom: 1.25rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .blog-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .blog-desc {
+    color: var(--color-deep-slate);
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  .blog-list-section {
+    padding: 20px 0 96px;
+    background: var(--color-arctic-canvas);
+  }
+
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+  }
+
+  .blog-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+  }
+
+  .blog-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.12);
+    border-color: rgba(126, 34, 206, 0.3);
+  }
+
+  .blog-card-link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .blog-card-media {
+    height: 220px;
+    overflow: hidden;
+    position: relative;
+    background: var(--color-misty-light);
+  }
+
+  .blog-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .blog-card-cat {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-midnight-ink);
+  }
+
+  .blog-card-body {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .blog-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-deep-slate);
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    line-height: 1.28;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.75rem;
+  }
+
+  .blog-card-excerpt {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+  }
+
+  .blog-card-cta {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-purple-accent);
+  }
+</style>
