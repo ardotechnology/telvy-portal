@@ -1,0 +1,197 @@
+---
+// Traducido de includes/partners.php al sistema Vetric (sin cian #00F0FF ni --ardo-*)
+const partners = [
+  { name: 'Oracle Cloud', url: 'https://telvy.net/images/oci-med.webp', height: '36px' },
+  { name: 'Yeastar', url: 'https://telvy.net/images/yeastar-768x308-1-300x120.webp', height: '32px' },
+  { name: 'Zoiper', url: 'https://telvy.net/images/Tested-with-Zoiper-300px.webp', height: '36px' }
+];
+---
+
+<section class="mk-partners-section">
+  <div class="container">
+    <div class="mk-partners-grid">
+      <div class="mk-partners-info">
+        <div>
+          <div class="mk-partners-logo-row">
+            <img src="https://ardo.technology/images/logo.svg" alt="ARDO Technology Logo" style="height: 36px; width: auto;" />
+          </div>
+          <p class="mk-eyebrow">RESPALDO DE INFRAESTRUCTURA</p>
+          <h2 class="mk-partners-title">
+            Una infraestructura robusta para que <span class="mk-accent">confíes al 100%</span>.
+          </h2>
+          <p class="mk-partners-copy">
+            Telvy es una marca respaldada directamente por <strong>ARDO Technology</strong>, una empresa con{' '}
+            <strong>más de 10 años de experiencia</strong> especializada en infraestructura tecnológica, servidores en
+            la nube, transitabilidad IP, fibra óptica dedicada (DIA), redes privadas (MPLS/SD-WAN) y centros de datos
+            redundantes con soporte técnico 24/7.
+          </p>
+        </div>
+
+        <div class="mk-ift-card">
+          <img
+            src="/images/Logo_del_IFT.webp"
+            alt="IFT - Instituto Federal de Telecomunicaciones"
+            style="height: 40px; width: auto; object-fit: contain; flex-shrink: 0;"
+          />
+          <div>
+            <p class="mk-ift-label">OPERADOR REGULADO ANTE EL IFT</p>
+            <p class="mk-ift-desc">
+              Operamos bajo la concesión y normativa del Instituto Federal de Telecomunicaciones para portabilidad y
+              numeración nacional.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mk-partners-right">
+        <div>
+          <div class="mk-oracle-frame">
+            <img
+              src="https://telvy.net/images/oracle.jpg"
+              alt="Oracle & Telvy Infrastructure Case Study"
+              style="width: 100%; display: block;"
+              loading="lazy"
+            />
+          </div>
+          <div style="margin-bottom: 0.75rem;">
+            <span class="mk-eyebrow" style="margin-bottom: 0.25rem; display: block;">ECOSISTEMA DE CONFIANZA</span>
+            <p style="font-size: 13px; color: var(--color-deep-slate); margin: 0;">
+              Aliados estratégicos en tecnología e infraestructura global:
+            </p>
+          </div>
+        </div>
+
+        <div class="mk-partner-logos">
+          {partners.map((partner) => (
+            <div class="mk-partner-logo-box">
+              <img
+                src={partner.url}
+                alt={partner.name}
+                style={`max-width: 85%; max-height: ${partner.height};`}
+                loading="lazy"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mk-partners-section {
+    padding: 88px 0;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .mk-partners-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 3.5rem;
+    align-items: stretch;
+  }
+
+  .mk-partners-info,
+  .mk-partners-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .mk-partners-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .mk-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-purple-accent);
+    margin-bottom: 0.85rem;
+  }
+
+  .mk-partners-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.12;
+    margin-bottom: 1.25rem;
+  }
+
+  .mk-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .mk-partners-copy {
+    color: var(--color-deep-slate);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .mk-ift-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .mk-ift-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #059669;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 4px;
+  }
+
+  .mk-ift-desc {
+    font-size: 12px;
+    color: var(--color-deep-slate);
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .mk-oracle-frame {
+    margin-bottom: 1.75rem;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.1);
+  }
+
+  .mk-partner-logos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .mk-partner-logo-box {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  @media (max-width: 960px) {
+    .mk-partners-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -31,9 +31,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
 
   // Nunca instanciar Supabase ni llamar a getUser()/refresco en assets estáticos
-  // ni en páginas públicas de marketing (Fases 1, 2 y 3):
-  if (
-    esRutaAssetEstatico(pathname) ||
+  // ni en páginas públicas de marketing (Fases 1, 2, 3 y Bloque 2 de servicios):
+  const isPublicMarketingRoute =
     pathname === '/cobertura' ||
     pathname === '/cobertura/' ||
     pathname.startsWith('/cobertura-mapa/') ||
@@ -44,8 +43,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname.startsWith('/casos-de-estudio/') ||
     pathname === '/blog' ||
     pathname === '/blog/' ||
-    pathname.startsWith('/blog/')
-  ) {
+    pathname.startsWith('/blog/') ||
+    pathname === '/centralita-virtual' ||
+    pathname === '/centralita-virtual/' ||
+    pathname === '/pbx-en-la-nube' ||
+    pathname === '/pbx-en-la-nube/' ||
+    pathname === '/servidor-en-la-nube' ||
+    pathname === '/servidor-en-la-nube/' ||
+    pathname === '/comunicaciones-unificadas' ||
+    pathname === '/comunicaciones-unificadas/' ||
+    pathname === '/numeros-virtuales' ||
+    pathname === '/numeros-virtuales/' ||
+    pathname === '/troncal-sip' ||
+    pathname === '/troncal-sip/' ||
+    pathname === '/conectividad-global' ||
+    pathname === '/conectividad-global/';
+
+  if (esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
     return next();
   }
 
