@@ -1,0 +1,316 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+
+export const prerender = true;
+---
+
+<MarketingLayout
+  title="Soporte Técnico | Telvy"
+  description="Centro de Soporte Técnico de Telvy."
+  canonical="https://telvy.net/soporte-tecnico/"
+  pathname="/soporte-tecnico/"
+>
+  <main class="st-stage">
+    <section class="st-hero">
+      <div class="container">
+        <span class="st-badge">CENTRO DE AYUDA</span>
+        <h1 class="st-title">
+          Soporte <span class="st-accent">Técnico</span>.
+        </h1>
+        <p class="st-lead">
+          Nos esforzamos por hacer que el soporte sea lo más ágil y organizado posible. Utilice los siguientes canales
+          exclusivamente para incidencias técnicas.
+        </p>
+
+        <div class="st-bento-grid">
+          <div class="st-bento-card">
+            <i class="lni lni-phone st-icon"></i>
+            <h3>Línea Directa</h3>
+            <a href="tel:4429803200" class="st-link">+52 442 980 3200</a>
+          </div>
+
+          <div class="st-bento-card">
+            <i class="lni lni-envelope st-icon"></i>
+            <h3>Correo Electrónico</h3>
+            <a href="mailto:soporte@telvy.net" class="st-link st-link-email">soporte@telvy.net</a>
+          </div>
+
+          <div class="st-bento-card st-bento-card-dark">
+            <i class="lni lni-whatsapp st-icon-light"></i>
+            <h3>Chat 24/7</h3>
+            <a
+              href="https://wa.me/524429803200"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="st-link-light"
+            >
+              Iniciar Chat <i class="lni lni-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="st-ticket-section">
+      <div class="container">
+        <div class="st-ticket-panel">
+          <div class="st-ticket-form-col">
+            <span class="st-kicker">TICKETS</span>
+            <h2>Abrir Solicitud</h2>
+            <iframe
+              title="Formulario de tickets de Soporte Técnico Telvy"
+              src="https://aoi.telvy.net/forms/ticket"
+              frameborder="0"
+              allowfullscreen
+              class="st-ticket-iframe"
+            ></iframe>
+          </div>
+
+          <aside class="st-stats-col">
+            <div class="st-legend">
+              <p>AN ARDO GROUP COMPANY.</p>
+            </div>
+
+            <div class="st-stats-list">
+              <div class="st-stat-item">
+                <span class="st-stat-num">8<span>+</span></span>
+                <span class="st-stat-label">Años de Experiencia</span>
+              </div>
+              <div class="st-stat-item">
+                <span class="st-stat-num">99<span>%</span></span>
+                <span class="st-stat-label">Satisfacción (CSAT)</span>
+              </div>
+              <div class="st-stat-item">
+                <span class="st-stat-num">7<span>+</span></span>
+                <span class="st-stat-label">Países Operando</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+</MarketingLayout>
+
+<style>
+  .st-stage {
+    background: #ffffff;
+    color: var(--color-deep-slate);
+  }
+
+  .st-accent {
+    color: var(--color-purple-accent);
+  }
+
+  .st-hero {
+    padding: clamp(112px, 14vh, 152px) 0 64px;
+    text-align: center;
+    background: #ffffff;
+  }
+
+  .st-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .st-title {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2.6rem, 5.5vw, 4.5rem);
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+    line-height: 1.05;
+    margin: 0 0 20px;
+  }
+
+  .st-lead {
+    font-size: 1.2rem;
+    color: #64748b;
+    max-width: 760px;
+    margin: 0 auto 48px;
+    line-height: 1.65;
+  }
+
+  .st-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .st-bento-card {
+    text-align: left;
+    padding: 32px;
+    border-radius: 20px;
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .st-bento-card-dark {
+    background: var(--color-midnight-ink);
+    border-color: var(--color-midnight-ink);
+  }
+
+  .st-icon {
+    display: block;
+    font-size: 2rem;
+    color: var(--color-purple-accent);
+    margin-bottom: 16px;
+  }
+
+  .st-icon-light {
+    display: block;
+    font-size: 2rem;
+    color: #ffffff;
+    margin-bottom: 16px;
+  }
+
+  .st-bento-card h3 {
+    font-size: 12px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 8px;
+  }
+
+  .st-bento-card-dark h3 {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .st-link {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--color-midnight-ink);
+    text-decoration: none;
+  }
+
+  .st-link-email {
+    font-size: 1.2rem;
+  }
+
+  .st-link-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .st-ticket-section {
+    padding: 0 0 96px;
+    background: #ffffff;
+  }
+
+  .st-ticket-panel {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 24px 54px -20px rgba(15, 23, 42, 0.12);
+    background: #fafafc;
+  }
+
+  .st-ticket-form-col {
+    padding: 40px;
+    background: #ffffff;
+  }
+
+  .st-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-purple-accent);
+    margin-bottom: 10px;
+  }
+
+  .st-ticket-form-col h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 2rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 24px;
+  }
+
+  .st-ticket-iframe {
+    width: 100%;
+    height: 800px;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .st-stats-col {
+    padding: 40px;
+    border-left: 1px solid rgba(15, 23, 42, 0.08);
+    background: #fafafc;
+  }
+
+  .st-legend {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+
+  .st-legend p {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--color-midnight-ink);
+    margin: 0;
+  }
+
+  .st-stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .st-stat-num {
+    display: block;
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 3.2rem;
+    font-weight: 800;
+    color: var(--color-midnight-ink);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .st-stat-num span {
+    font-size: 1.5rem;
+    color: var(--color-purple-accent);
+  }
+
+  .st-stat-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  @media (max-width: 960px) {
+    .st-bento-grid,
+    .st-ticket-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .st-stats-col {
+      border-left: none;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+    }
+  }
+</style>

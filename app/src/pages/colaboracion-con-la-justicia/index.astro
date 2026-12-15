@@ -1,0 +1,10 @@
+---
+import LegalDocumentPage from '../../components/marketing/LegalDocumentPage.astro';
+import { LEGALES_BY_SLUG } from '../../data/legales';
+
+export const prerender = true;
+
+const doc = LEGALES_BY_SLUG['colaboracion-con-la-justicia'];
+---
+
+<LegalDocumentPage doc={doc} />
