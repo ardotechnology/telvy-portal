@@ -250,12 +250,35 @@ export async function obtenerCatalogoRecargasSentinel(opts?: SentinelClientOptio
   }
 }
 
+/**
+ * #43: Construye una Idempotency-Key determinista para venta de recarga:
+ * clienteId + denominacionId (+ precio si aplica) + intentoId opcional para distinguir
+ * dos compras legítimas idénticas de la misma denominación.
+ */
+export function construirIdempotencyKeyRecarga(params: {
+  clienteId: string;
+  denominacionId: string;
+  precioPlanCatalogo?: number | null;
+  intentoId?: string | null;
+}): string {
+  const base = `recarga:${params.clienteId.trim()}:${params.denominacionId.trim()}`;
+  const precio =
+    params.precioPlanCatalogo !== undefined &&
+    params.precioPlanCatalogo !== null &&
+    Number.isFinite(Number(params.precioPlanCatalogo))
+      ? `:${Number(params.precioPlanCatalogo).toFixed(2)}`
+      : '';
+  const intento = String(params.intentoId || '').trim();
+  return intento ? `${base}${precio}:${intento}` : `${base}${precio}`;
+}
+
 export async function venderRecargaSentinel(
   params: {
     clienteId: string;
     denominacionId: string;
     precioPlanCatalogo?: number | null;
     volverA?: string | null;
+    idempotencyKey?: string | null;
   },
   opts?: SentinelClientOptions
 ): Promise<{
@@ -269,12 +292,20 @@ export async function venderRecargaSentinel(
   error?: string;
 }> {
   const { url, key, doFetch } = getSentinelBase(opts);
+  const idempotencyKey =
+    String(params.idempotencyKey || '').trim() ||
+    construirIdempotencyKeyRecarga({
+      clienteId: params.clienteId,
+      denominacionId: params.denominacionId,
+      precioPlanCatalogo: params.precioPlanCatalogo
+    });
   try {
     const res = await doFetch(`${url}/api/recargas/vender`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`
+        Authorization: `Bearer ${key}`,
+        'Idempotency-Key': idempotencyKey
       },
       body: JSON.stringify({
         cliente_id: params.clienteId,
