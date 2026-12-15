@@ -80,7 +80,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/conectividad-global' ||
     pathname === '/conectividad-global/' ||
     pathname === '/telefonia' ||
-    pathname.startsWith('/telefonia/');
+    pathname.startsWith('/telefonia/') ||
+    pathname === '/aviso-de-privacidad' ||
+    pathname === '/aviso-de-privacidad/' ||
+    pathname === '/tyc' ||
+    pathname === '/tyc/' ||
+    pathname === '/politica-de-uso-justo' ||
+    pathname === '/politica-de-uso-justo/' ||
+    pathname === '/colaboracion-con-la-justicia' ||
+    pathname === '/colaboracion-con-la-justicia/' ||
+    pathname === '/responsabilidad-social' ||
+    pathname === '/responsabilidad-social/' ||
+    pathname === '/soporte-tecnico' ||
+    pathname === '/soporte-tecnico/';
 
   if (esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
     return next();
