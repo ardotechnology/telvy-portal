@@ -1,0 +1,290 @@
+---
+// Traducido de includes/contact.php al sistema Vetric (sin cian #00F0FF ni --ardo-*)
+export interface Props {
+  whatsappMessage?: string;
+}
+
+const {
+  whatsappMessage = 'Hola, me gustaría recibir una asesoría para profesionalizar las comunicaciones de mi empresa con Telvy.'
+} = Astro.props;
+
+const waHref = `https://wa.me/524429803200?text=${encodeURIComponent(whatsappMessage)}`;
+---
+
+<section class="mk-contact-section" id="contacto">
+  <div class="container">
+    <div class="mk-contact-grid">
+      <div>
+        <p class="mk-contact-eyebrow">HABLEMOS DE TU NEGOCIO</p>
+        <h2 class="mk-contact-title">
+          Impulsa tu <br />
+          <span class="mk-contact-accent">Crecimiento</span>
+        </h2>
+        <p class="mk-contact-lead">
+          Permítenos ayudarte a profesionalizar tus comunicaciones con soluciones simples, potentes y accesibles.
+        </p>
+
+        <div class="mk-methodology-card">
+          <h3 class="mk-methodology-heading">NUESTRA METODOLOGÍA</h3>
+          <div class="mk-steps">
+            <div class="mk-step">
+              <div class="mk-step-num">01</div>
+              <div>
+                <p class="mk-step-title">Charla Amigable</p>
+                <p class="mk-step-desc">Conocemos las necesidades específicas de tu PyME.</p>
+              </div>
+            </div>
+            <div class="mk-step">
+              <div class="mk-step-num">02</div>
+              <div>
+                <p class="mk-step-title">Diagnóstico Rápido</p>
+                <p class="mk-step-desc">Identificamos cómo ahorrar y mejorar tu imagen.</p>
+              </div>
+            </div>
+            <div class="mk-step">
+              <div class="mk-step-num">03</div>
+              <div>
+                <p class="mk-step-title">Propuesta Justa</p>
+                <p class="mk-step-desc">Recibes un plan a tu medida, sin plazos forzosos.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mk-quick-links">
+          <div>
+            <p class="mk-ql-label">CENTRAL LOCAL</p>
+            <a href="tel:4429803200" class="mk-ql-val">+52 442 980 3200</a>
+          </div>
+          <div>
+            <p class="mk-ql-label">LADA SIN COSTO</p>
+            <a href="tel:8009530017" class="mk-ql-val">800-953-0017</a>
+          </div>
+          <div>
+            <p class="mk-ql-label">CORREO</p>
+            <a href="mailto:soporte@telvy.net" class="mk-ql-val">soporte@telvy.net</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mk-contact-card">
+        <span class="mk-contact-badge">ATENCIÓN DIRECTA CON INGENIEROS</span>
+        <h3 class="mk-contact-card-title">Solicita tu cotización o demo en minutos</h3>
+        <p class="mk-contact-card-desc">
+          Un arquitecto VoIP de nuestro equipo en México revisará tu operación actual, líneas a portar y número de
+          extensiones para enviarte una propuesta clara sin contratos forzosos.
+        </p>
+
+        <div class="mk-contact-actions">
+          <a href={waHref} target="_blank" rel="noopener noreferrer" class="mk-contact-wa-btn">
+            <i class="lni lni-whatsapp"></i>
+            <span>Hablar por WhatsApp</span>
+          </a>
+          <a href="tel:8009530017" class="mk-contact-call-btn">
+            <i class="lni lni-phone"></i>
+            <span>Llamar al 800-953-0017</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mk-contact-section {
+    padding: 88px 0;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .mk-contact-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .mk-contact-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-purple-accent);
+    margin-bottom: 0.85rem;
+  }
+
+  .mk-contact-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    line-height: 1.05;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .mk-contact-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .mk-contact-lead {
+    color: var(--color-deep-slate);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    max-width: 560px;
+  }
+
+  .mk-methodology-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .mk-methodology-heading {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-midnight-ink);
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .mk-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mk-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .mk-step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mk-step-title {
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+    font-size: 0.95rem;
+    margin: 0 0 2px;
+  }
+
+  .mk-step-desc {
+    color: var(--color-deep-slate);
+    font-size: 0.88rem;
+    margin: 0;
+  }
+
+  .mk-quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .mk-ql-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--color-deep-slate);
+    margin: 0 0 4px;
+  }
+
+  .mk-ql-val {
+    color: var(--color-midnight-ink);
+    font-weight: 700;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+
+  .mk-contact-card {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+  }
+
+  .mk-contact-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.28);
+    color: #e9d5ff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 1.25rem;
+  }
+
+  .mk-contact-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    color: #ffffff;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .mk-contact-card-desc {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    margin-bottom: 2rem;
+  }
+
+  .mk-contact-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .mk-contact-wa-btn,
+  .mk-contact-call-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .mk-contact-wa-btn {
+    background: var(--color-purple-accent);
+    color: #ffffff;
+  }
+
+  .mk-contact-call-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  @media (max-width: 960px) {
+    .mk-contact-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .mk-quick-links {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,809 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingPartners from '../../components/marketing/MarketingPartners.astro';
+import MarketingPartnersCta from '../../components/marketing/MarketingPartnersCta.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+
+const city = 'México';
+const pageTitle = 'Renta de Servidores Cloud Administrados en México | Telvy';
+const pageDescription =
+  'Renta de servidores cloud dedicados y administrados para empresas en México. Recursos 100% exclusivos, almacenamiento SSD empresarial, soporte 24/7 y facturación CFDI.';
+const pageKeywords =
+  'servidores en la nube, renta de servidores cloud mexico, servidor vps administrado, hosting empresarial vps';
+
+const heroImage = 'https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg';
+const waUrl = `https://wa.me/524429803200?text=${encodeURIComponent(
+  `Hola, deseo solicitar información sobre Renta de Servidores Cloud Administrados para mi empresa en ${city}`
+)}`;
+---
+
+<MarketingLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  pathname="/servidor-en-la-nube/"
+  canonical="https://telvy.net/servidor-en-la-nube/"
+  cityLinkPrefix="telefonia"
+  whatsappUrl={waUrl}
+>
+  <main>
+    <!-- Hero -->
+    <section class="srv-cloud-hero">
+      <div class="container">
+        <div class="srv-cloud-hero-grid">
+          <div>
+            <div class="sc-pill">
+              <span class="sc-pill-dot"></span>
+              <span>SERVIDORES CLOUD MÉXICO | ALTA DISPONIBILIDAD</span>
+            </div>
+
+            <h1 class="sc-hero-title">
+              Servidores Cloud Administrados <span class="sc-accent">para cualquier proyecto o aplicación</span> en{' '}
+              {city}.
+            </h1>
+
+            <p class="sc-hero-desc">
+              Olvídate de la complejidad técnica y los costos desmedidos de mantener infraestructura física. Equipamos a
+              tu empresa en <strong>{city}</strong> con <strong>Servidores Cloud 100% dedicados</strong> de alta
+              velocidad. Despliega tus sistemas, portales web, bases de datos o aplicativos de negocio con tarifa plana
+              predecible y soporte técnico 24/7.
+            </p>
+
+            <div class="sc-chips-grid">
+              <div class="sc-chip"><i class="lni lni-credit-cards"></i> Tarjetas Crédito / Débito (Visa, MC, AMEX)</div>
+              <div class="sc-chip">
+                <img src="/images/logo-oxxo-pay.png" alt="OXXO Pay" style="height: 15px; width: auto;" /> OXXO Pay
+              </div>
+              <div class="sc-chip"><i class="lni lni-cog"></i> Recursos 100% Dedicados (CPU/RAM)</div>
+              <div class="sc-chip"><i class="lni lni-unlock"></i> Soporte 24/7 Sin Contratos Forzosos</div>
+            </div>
+
+            <div class="sc-cta-row">
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" class="sc-btn-dark">
+                <span>COTIZAR SERVIDOR CLOUD</span>
+                <i class="lni lni-whatsapp"></i>
+              </a>
+              <a href="#oferta-detalle" class="sc-btn-outline">VER PERFILES DE CÓMPUTO</a>
+            </div>
+          </div>
+
+          <div class="sc-hero-visual">
+            <img src={heroImage} alt="Servidor Cloud Administrado para empresas en México | Telvy" class="sc-hero-img" />
+            <div class="sc-floating-card">
+              <div class="sc-fc-top">
+                <span>COBERTURA CLOUD // MÉXICO</span>
+                <span class="sc-uptime-pill">UPTIME 99.99%</span>
+              </div>
+              <div class="sc-fc-bottom">
+                <div>
+                  <strong>RECURSOS EXCLUSIVOS</strong>
+                  <p>Almacenamiento Cloud SSD + Alta Disponibilidad</p>
+                </div>
+                <div style="text-align: right;">
+                  <span style="color: #059669; font-weight: 800; font-size: 11px;">SOPORTE 24/7</span>
+                  <p style="font-weight: 700; color: var(--color-midnight-ink);">&lt; 15 min respuesta</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Perfiles de Cómputo -->
+    <section id="oferta-detalle" class="sc-section sc-section-alt">
+      <div class="container">
+        <div class="sc-head-center">
+          <span class="sc-eyebrow">ARQUITECTURA DE CÓMPUTO A LA MEDIDA</span>
+          <h2 class="sc-section-title">
+            Perfiles de Servidor Cloud para <span class="sc-accent">{city}</span>
+          </h2>
+          <p class="sc-section-desc">
+            Cada proyecto requiere recursos de cómputo específicos. Elige el perfil base que mejor se adapte a tus
+            operaciones o solicita un dimensionamiento personalizado sin costo.
+          </p>
+        </div>
+
+        <div class="sc-grid-3">
+          <div class="sc-profile-card">
+            <div>
+              <span class="sc-profile-tag">PERFIL STARTUP / WEB</span>
+              <h3>Cloud Pyme</h3>
+              <div class="sc-spec-box">
+                <strong>2 vCPU &bull; 4 GB RAM</strong>
+                <span>50 GB SSD Cloud | Ancho de Banda Ilimitado</span>
+              </div>
+              <p class="sc-profile-desc">
+                Ideal para sitios web institucionales, tiendas en línea de tráfico medio, portales de clientes o
+                servidores de correo iniciales.
+              </p>
+              <ul class="sc-list">
+                <li><i class="lni lni-checkmark-circle"></i> Recursos 100% Exclusivos</li>
+                <li><i class="lni lni-checkmark-circle"></i> Uptime SLA 99.99% Garantizado</li>
+                <li><i class="lni lni-checkmark-circle"></i> Soporte 24/7 Nivel Infraestructura</li>
+              </ul>
+            </div>
+            <a
+              href={`https://wa.me/524429803200?text=${encodeURIComponent('Hola, me interesa COTIZAR el Servidor Cloud Pyme (2 vCPU / 4GB RAM / 50GB SSD) para mi empresa en México')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sc-profile-btn"
+            >
+              COTIZAR PLAN PYME
+            </a>
+          </div>
+
+          <div class="sc-profile-card sc-profile-featured">
+            <span class="sc-popular-pill">MÁS SOLICITADO</span>
+            <div>
+              <span class="sc-profile-tag sc-tag-light">PERFIL SISTEMAS &amp; ERP</span>
+              <h3>Cloud Empresarial</h3>
+              <div class="sc-spec-box sc-spec-dark">
+                <strong>4 vCPU &bull; 8 GB RAM</strong>
+                <span>200 GB SSD Cloud | Ancho de Banda Ilimitado</span>
+              </div>
+              <p class="sc-profile-desc">
+                Diseñado para ejecutar sistemas ERP (SAP, Odoo, Perfex), CRM, bases de datos de alto rendimiento y
+                software de producción.
+              </p>
+              <ul class="sc-list">
+                <li><i class="lni lni-checkmark-circle"></i> Recursos 100% Exclusivos</li>
+                <li><i class="lni lni-checkmark-circle"></i> Respaldos Automáticos Diarios</li>
+                <li><i class="lni lni-checkmark-circle"></i> Monitoreo Activo &amp; Soporte 24/7</li>
+              </ul>
+            </div>
+            <a
+              href={`https://wa.me/524429803200?text=${encodeURIComponent('Hola, me interesa COTIZAR el Servidor Cloud Empresarial (4 vCPU / 8GB RAM / 200GB SSD) para mi empresa en México')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sc-profile-btn sc-btn-purple"
+            >
+              COTIZAR PLAN EMPRESARIAL
+            </a>
+          </div>
+
+          <div class="sc-profile-card">
+            <div>
+              <span class="sc-profile-tag">PERFIL ALTA CARGA / CRÍTICO</span>
+              <h3>Cloud Enterprise</h3>
+              <div class="sc-spec-box">
+                <strong>8+ vCPU &bull; 16+ GB RAM</strong>
+                <span>Hasta 200 GB SSD Cloud | Almacenamiento a la Medida</span>
+              </div>
+              <p class="sc-profile-desc">
+                Para aplicaciones de alta concurrencia, bases de datos masivas, entornos multinodo o clústeres
+                corporativos.
+              </p>
+              <ul class="sc-list">
+                <li><i class="lni lni-checkmark-circle"></i> Arquitectura Personalizada</li>
+                <li><i class="lni lni-checkmark-circle"></i> SLA de Disponibilidad 99.99%</li>
+                <li><i class="lni lni-checkmark-circle"></i> Ingeniero de Cuenta Dedicado</li>
+              </ul>
+            </div>
+            <a
+              href={`https://wa.me/524429803200?text=${encodeURIComponent('Hola, deseo COTIZAR un Servidor Cloud Enterprise a la medida (8+ vCPU / 16GB+ RAM) en México')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sc-profile-btn"
+            >
+              COTIZAR PLAN ENTERPRISE
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Funcionalidades -->
+    <section class="sc-section sc-section-dark">
+      <div class="container">
+        <div class="sc-head-center">
+          <span class="sc-eyebrow sc-eyebrow-light">INFRAESTRUCTURA DE ALTO RENDIMIENTO</span>
+          <h2 class="sc-section-title" style="color: #ffffff;">
+            Todo el potencial de la nube <span class="sc-accent-light">al servicio de tu empresa</span>
+          </h2>
+        </div>
+
+        <div class="sc-grid-3">
+          {[
+            ['Recursos 100% Exclusivos', 'Procesador y memoria RAM asignados en su totalidad a tu empresa. Sin sobreventa ni vecinos ruidosos consumiendo tu capacidad de cómputo.', 'CPU & RAM Garantizados'],
+            ['Almacenamiento Cloud SSD', 'Almacenamiento en disco de estado sólido empresarial para acelerar la lectura de bases de datos, transferencia de archivos y tiempos de carga.', 'Almacenamiento de Alta Velocidad'],
+            ['Compatibilidad y Control Total', 'Ejecuta cualquier entorno o stack tecnológico: Linux, Windows Server, Docker, Node.js, Python, PHP, Java, bases de datos o paneles de control.', 'Flexibilidad de Stack Tecnológico'],
+            ['Escalabilidad Flexible', 'Amplía los recursos de tu servidor (núcleos de CPU, memoria RAM o espacio en disco) a medida que crecen las operaciones de tu empresa.', 'Crecimiento a la Medida'],
+            ['Respaldos Diarios Automatizados', 'Protege la información crítica de tu servidor con copias de seguridad periódicas guardadas en almacenamiento redundante.', 'Backup Automatizado Diario'],
+            ['Monitoreo 24/7 e Ingenieros Certificados', 'Nuestros ingenieros vigilan constantemente el estado de la infraestructura cloud y responden a tus consultas o reportes en menos de 15 minutos.', 'Soporte Técnico Directo']
+          ].map(([title, desc, badge]) => (
+            <div class="sc-dark-card">
+              <div>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </div>
+              <span class="sc-dark-badge">{badge}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparativa Técnica con vps.jpg -->
+    <section class="sc-section">
+      <div class="container">
+        <div class="sc-split-2">
+          <div>
+            <span class="sc-eyebrow">COMPARATIVA TÉCNICA DE VALOR</span>
+            <h2 class="sc-section-title">
+              La Diferencia entre Hospedaje Compartido y un <span class="sc-accent">Servidor Cloud Administrado</span>.
+            </h2>
+            <p class="sc-section-desc" style="margin-bottom: 1.5rem;">
+              En el hospedaje tradicional compartido las empresas comparten recursos con miles de sitios desconocidos,
+              lo que provoca lentitud, bloqueos de puertos y caídas inesperadas por consumo de terceros.
+            </p>
+            <div class="sc-compare-stack">
+              <div class="sc-compare-good">
+                <strong>Servidores Cloud Telvy Administrados</strong>
+                <p>
+                  Recursos de procesador, memoria RAM y almacenamiento 100% aislados para tu empresa. Atención técnica
+                  humana directa sin intermediarios.
+                </p>
+              </div>
+              <div class="sc-compare-bad">
+                <strong>Hospedaje Compartido Tradicional</strong>
+                <p>
+                  Recursos sobrevendidos, restricciones para instalar software personalizado y lentitud ocasionada por
+                  vecinos ruidosos.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-vps-frame">
+            <img src="/images/vps.jpg" alt="Infraestructura Servidor Cloud Telvy" loading="lazy" />
+            <div class="sc-vps-badge">
+              <span>Red Privada y Aislamiento Total</span>
+              <strong>Recurso 100% Exclusivo</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="sc-section sc-section-alt">
+      <div class="container" style="max-width: 900px;">
+        <div class="sc-head-center">
+          <span class="sc-eyebrow">PREGUNTAS FRECUENTES</span>
+          <h2 class="sc-section-title">
+            Preguntas Frecuentes <span class="sc-accent">sobre Servidores Cloud</span>
+          </h2>
+        </div>
+
+        <div class="sc-faq-stack">
+          <div class="sc-faq-item">
+            <h3>1. ¿Para qué tipo de proyectos o aplicaciones puedo rentar un Servidor Cloud?</h3>
+            <p>
+              El servidor se entrega con acceso y libertad de uso para lo que tu empresa requiera: portales web, tiendas
+              en línea, sistemas ERP/CRM, bases de datos, microservicios, entornos de desarrollo o aplicaciones
+              corporativas.
+            </p>
+          </div>
+          <div class="sc-faq-item">
+            <h3>2. ¿El servicio incluye la migración de mis sistemas o información previa?</h3>
+            <p>
+              Nuestra tarifa incluye la renta y administración del servidor cloud a nivel infraestructura. La migración,
+              transferencias de archivos o instalación de aplicaciones particulares no van incluidas en el paquete base,
+              aunque entregamos el servidor listo para que tú o tu equipo desplieguen sus sistemas inmediatamente.
+            </p>
+          </div>
+          <div class="sc-faq-item">
+            <h3>3. ¿Cómo garantizan la disponibilidad y rendimiento del servidor?</h3>
+            <p>
+              Alojamientos sobre centros de datos cloud de grado empresarial con redundancia de red, alimentación
+              eléctrica y almacenamiento de alto rendimiento SSD. Ofrecemos una garantía SLA de 99.99% uptime.
+            </p>
+          </div>
+          <div class="sc-faq-item">
+            <h3>4. ¿Puedo incrementar los recursos del servidor si mi empresa crece?</h3>
+            <p>
+              Sí. La infraestructura Telvy es escalable. Puedes solicitar incrementos en procesador (vCPU), memoria RAM o
+              almacenamiento en cualquier momento sin perder tus datos ni tener que cambiar de servidor.
+            </p>
+          </div>
+          <div class="sc-faq-item">
+            <h3>5. ¿Cómo se determina el costo de renta de mi servidor cloud?</h3>
+            <p>
+              El costo de renta se calcula en función exacta de los recursos de cómputo (núcleos vCPU, memoria RAM y
+              almacenamiento SSD) que tu proyecto realmente requiera. Te ofrecemos una tarifa plana mensual fija sin
+              sorpresas por consumo de datos o ancho de banda.
+            </p>
+          </div>
+          <div class="sc-faq-item">
+            <h3>6. ¿Qué métodos de pago aceptan y cómo obtengo mi factura CFDI?</h3>
+            <p>
+              Aceptamos Tarjetas de Crédito y Débito (Visa, Mastercard, AMEX), pagos directos en efectivo a través de
+              OXXO Pay y transferencias bancarias. Al procesarse la mensualidad, se emite automáticamente la factura
+              fiscal CFDI 100% deducible de impuestos para tu empresa.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <MarketingPartners />
+  <MarketingPartnersCta />
+  <MarketingContact />
+</MarketingLayout>
+
+<style>
+  .srv-cloud-hero {
+    padding: clamp(112px, 14vh, 152px) 0 76px;
+    background: var(--color-arctic-canvas);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .srv-cloud-hero-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .sc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.06);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--color-purple-accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .sc-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-purple-accent);
+  }
+
+  .sc-hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+    line-height: 1.08;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .sc-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sc-accent-light {
+    background: linear-gradient(135deg, #c084fc 0%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sc-hero-desc {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--color-deep-slate);
+    margin-bottom: 1.75rem;
+  }
+
+  .sc-chips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+
+  .sc-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-midnight-ink);
+  }
+
+  .sc-chip i {
+    color: var(--color-purple-accent);
+  }
+
+  .sc-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .sc-btn-dark,
+  .sc-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .sc-btn-dark {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .sc-btn-outline {
+    background: var(--color-arctic-canvas);
+    color: var(--color-midnight-ink);
+    border: 1.5px solid var(--color-cloud-gray);
+  }
+
+  .sc-hero-visual {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.14);
+  }
+
+  .sc-hero-img {
+    width: 100%;
+    height: 460px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sc-floating-card {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    padding: 1.15rem 1.35rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+  }
+
+  .sc-fc-top,
+  .sc-fc-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sc-fc-top {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--color-deep-slate);
+    margin-bottom: 8px;
+  }
+
+  .sc-uptime-pill {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+  }
+
+  .sc-fc-bottom p {
+    font-size: 12px;
+    color: var(--color-deep-slate);
+    margin: 2px 0 0;
+  }
+
+  .sc-section {
+    padding: 88px 0;
+    background: var(--color-arctic-canvas);
+  }
+
+  .sc-section-alt {
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .sc-section-dark {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .sc-head-center {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .sc-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-purple-accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .sc-eyebrow-light {
+    color: #e9d5ff;
+  }
+
+  .sc-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.3vw, 2.85rem);
+    line-height: 1.14;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1rem;
+  }
+
+  .sc-section-desc {
+    color: var(--color-deep-slate);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .sc-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+  }
+
+  .sc-profile-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .sc-profile-featured {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    border: 2px solid var(--color-purple-accent);
+  }
+
+  .sc-profile-featured h3 {
+    color: #ffffff;
+  }
+
+  .sc-profile-featured .sc-profile-desc,
+  .sc-profile-featured .sc-list {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .sc-popular-pill {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .sc-profile-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-deep-slate);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .sc-tag-light {
+    color: #e9d5ff;
+  }
+
+  .sc-profile-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1rem;
+  }
+
+  .sc-spec-box {
+    background: #f8fafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .sc-spec-dark {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .sc-profile-desc {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+    margin-bottom: 1.25rem;
+  }
+
+  .sc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .sc-list i {
+    color: var(--color-purple-accent);
+  }
+
+  .sc-profile-btn {
+    display: block;
+    text-align: center;
+    padding: 13px;
+    border-radius: 12px;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .sc-btn-purple {
+    background: var(--color-purple-accent);
+  }
+
+  .sc-dark-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 240px;
+  }
+
+  .sc-dark-card h3 {
+    font-family: var(--font-serif);
+    color: #ffffff;
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .sc-dark-card p {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .sc-dark-badge {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #c084fc;
+    margin-top: 1.25rem;
+  }
+
+  .sc-split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .sc-compare-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sc-compare-good,
+  .sc-compare-bad {
+    padding: 1.25rem;
+    border-radius: 14px;
+    font-size: 0.92rem;
+  }
+
+  .sc-compare-good {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+  }
+
+  .sc-compare-bad {
+    background: rgba(239, 68, 68, 0.06);
+    border: 1px solid rgba(239, 68, 68, 0.22);
+  }
+
+  .sc-compare-good p,
+  .sc-compare-bad p {
+    margin: 0.35rem 0 0;
+    color: var(--color-deep-slate);
+  }
+
+  .sc-vps-frame {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    height: 420px;
+  }
+
+  .sc-vps-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sc-vps-badge {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    padding: 1rem 1.25rem;
+    border-radius: 14px;
+    background: rgba(11, 15, 25, 0.85);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .sc-faq-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sc-faq-item {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+
+  .sc-faq-item h3 {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.55rem;
+  }
+
+  .sc-faq-item p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .srv-cloud-hero-grid,
+    .sc-grid-3,
+    .sc-split-2,
+    .sc-chips-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

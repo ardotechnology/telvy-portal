@@ -1,0 +1,720 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+
+const pageTitle = 'Centralita Virtual Telefónica para Empresas en México | Telvy';
+const pageDescription =
+  'Conecta a tu equipo con la Centralita Virtual en la nube de Telvy. Lada local en todo México, extensiones ilimitadas, contestadora IVR y llamadas HD sin contratos forzosos. Cotiza en 2 min.';
+const pageKeywords =
+  'centralita virtual, centralita virtual telefónica, centrales telefonicas virtuales, conmutador virtual mexico, cloud pbx, pbx en la nube, telefonia empresarial voip';
+
+const waUrl =
+  'https://wa.me/524429803200?text=Hola,%20quiero%20cotizar%20la%20Centralita%20Virtual%20Telvy%20para%20mi%20empresa.';
+---
+
+<MarketingLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  pathname="/centralita-virtual/"
+  canonical="https://telvy.net/centralita-virtual/"
+  cityLinkPrefix="telefonia"
+  whatsappUrl={waUrl}
+>
+  <main>
+    <!-- Hero -->
+    <section class="cv-hero">
+      <div class="container">
+        <div class="cv-hero-grid">
+          <div>
+            <div class="cv-pill">
+              <span class="cv-pill-dot"></span>
+              <span>CLOUD PBX &amp; CENTRALITA VIRTUAL EN MÉXICO</span>
+            </div>
+
+            <h1 class="cv-hero-title">
+              La <span class="cv-accent">Centralita Virtual</span> que hace crecer tu negocio.
+            </h1>
+
+            <p class="cv-hero-desc">
+              Olvídate de conmutadores físicos caros y contratos forzosos con operadoras tradicionales. Conecta a todo
+              tu equipo con extensiones móviles, contestadora inteligente (IVR), grabación de llamadas y soporte técnico
+              humano en minutos.
+            </p>
+
+            <div class="cv-cta-row">
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" class="cv-btn-primary">
+                <span>Cotizar por WhatsApp</span>
+                <i class="lni lni-whatsapp"></i>
+              </a>
+              <a href="#contacto" class="cv-btn-secondary">Solicitar Asesoría</a>
+            </div>
+
+            <div class="cv-trust-row">
+              <span><i class="lni lni-checkmark-circle"></i> Alta en 24 Horas</span>
+              <span><i class="lni lni-checkmark-circle"></i> Sin Plazos Forzosos</span>
+              <span><i class="lni lni-checkmark-circle"></i> Ladas en 94 Ciudades</span>
+            </div>
+          </div>
+
+          <div class="cv-panel-card">
+            <div class="cv-panel-head">
+              <div>
+                <span class="cv-panel-eyebrow">PANEL DE CONTROL</span>
+                <h2 class="cv-panel-title">Centralita Cloud Activa</h2>
+              </div>
+              <span class="cv-panel-sla">SLA 99.99%</span>
+            </div>
+
+            <div class="cv-metrics">
+              <div class="cv-metric-item">
+                <div class="cv-metric-left">
+                  <i class="lni lni-phone"></i>
+                  <div>
+                    <p class="cv-metric-name">Llamadas Simultáneas</p>
+                    <p class="cv-metric-sub">Sin límite de canales</p>
+                  </div>
+                </div>
+                <span class="cv-metric-tag">EN LÍNEA</span>
+              </div>
+
+              <div class="cv-metric-item">
+                <div class="cv-metric-left">
+                  <i class="lni lni-users"></i>
+                  <div>
+                    <p class="cv-metric-name">Extensiones Conectadas</p>
+                    <p class="cv-metric-sub">Móvil + PC + Teléfonos IP</p>
+                  </div>
+                </div>
+                <span class="cv-metric-tag">ILIMITADAS</span>
+              </div>
+
+              <div class="cv-metric-item">
+                <div class="cv-metric-left">
+                  <i class="lni lni-shield"></i>
+                  <div>
+                    <p class="cv-metric-name">Infraestructura Core</p>
+                    <p class="cv-metric-sub">Oracle Cloud Infrastructure</p>
+                  </div>
+                </div>
+                <span class="cv-metric-tag">OCI CDMX</span>
+              </div>
+            </div>
+
+            <a
+              href="https://wa.me/524429803200?text=Hola,%20busco%20cotizar%20la%20Centralita%20Virtual%20Telvy"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cv-panel-btn"
+            >
+              Ver Demostración en Vivo
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fórmula PAS -->
+    <section class="cv-section">
+      <div class="container">
+        <div class="cv-head-center">
+          <span class="cv-eyebrow">TRANSFORMACIÓN DIGITAL DE VOZ</span>
+          <h2 class="cv-section-title">
+            ¿Por qué las empresas están <span class="cv-accent">apagando sus conmutadores físicos</span>?
+          </h2>
+          <p class="cv-section-desc">
+            Mantener equipo telefónico tradicional en tu oficina implica tarjetas electrónicas costosas, visitas
+            técnicas tardadas y colaboradores amarrados a un escritorio.
+          </p>
+        </div>
+
+        <div class="cv-grid-3">
+          <div class="cv-card">
+            <div class="cv-icon-box"><i class="lni lni-cross-circle"></i></div>
+            <h3>El Problema Tradicional</h3>
+            <p>
+              Conmutadores locales obsoletos, líneas analógicas saturadas y contratos forzosos a 24 o 36 meses con
+              operadoras burocráticas que tardan semanas en dar soporte.
+            </p>
+          </div>
+
+          <div class="cv-card">
+            <div class="cv-icon-box"><i class="lni lni-warning"></i></div>
+            <h3>El Costo Oculto</h3>
+            <p>
+              Llamadas de prospectos perdidas por falta de contestadora inteligente, imposibilidad de hacer home office
+              y facturas mensuales con cargos imprevistos.
+            </p>
+          </div>
+
+          <div class="cv-card cv-card-featured">
+            <div class="cv-icon-box cv-icon-dark"><i class="lni lni-checkmark-circle"></i></div>
+            <h3>La Solución Telvy</h3>
+            <p>
+              Centralita virtual en la nube lista en 24h. Tus agentes contestan en smartphone, laptop o teléfono IP.
+              Ahorra hasta 60% en telefonía con soporte técnico prioritario en México.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabla Comparativa -->
+    <section class="cv-section cv-section-alt">
+      <div class="container">
+        <div class="cv-head-center">
+          <span class="cv-eyebrow">EVALUACIÓN DE ALTERNATIVAS</span>
+          <h2 class="cv-section-title">
+            Comparativa: <span class="cv-accent">Telvy vs. Carriers Tradicionales</span>
+          </h2>
+          <p class="cv-section-desc">
+            Compara objetivamente por qué más de 200 empresas han migrado su conmutador con nosotros.
+          </p>
+        </div>
+
+        <div class="cv-table-wrap">
+          <table class="cv-comp-table">
+            <thead>
+              <tr>
+                <th>Característica</th>
+                <th>Conmutador Físico</th>
+                <th>Cloud PBX Telmex / Carriers</th>
+                <th class="cv-th-telvy">Telvy Centralita Virtual</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Inversión Inicial (Hardware)</strong></td>
+                <td>$15,000 - $60,000 MXN</td>
+                <td>Media / Forzosa</td>
+                <td class="cv-td-telvy">$0 MXN (100% Nube)</td>
+              </tr>
+              <tr>
+                <td><strong>Plazo Forzoso de Contrato</strong></td>
+                <td>No aplica (Compra de equipo)</td>
+                <td>24 a 36 meses</td>
+                <td class="cv-td-telvy">Sin Plazos Forzosos</td>
+              </tr>
+              <tr>
+                <td><strong>Extensiones Móviles (App iOS/Android)</strong></td>
+                <td>Requiere licencias y servidores</td>
+                <td>Limitadas / Costo extra</td>
+                <td class="cv-td-telvy">Incluidas Ilimitadas</td>
+              </tr>
+              <tr>
+                <td><strong>Soporte Técnico Especializado</strong></td>
+                <td>Pólizas externas costosas</td>
+                <td>Call center / Tickets lentos</td>
+                <td class="cv-td-telvy">Ingenieros Directos &amp; En Sitio</td>
+              </tr>
+              <tr>
+                <td><strong>Integración con WhatsApp Business</strong></td>
+                <td>No compatible</td>
+                <td>No disponible</td>
+                <td class="cv-td-telvy">Integración Oficial</td>
+              </tr>
+              <tr>
+                <td><strong>Portabilidad Numérica de tus Líneas</strong></td>
+                <td>Líneas fijas amarradas al cable</td>
+                <td>Trámite burocrático</td>
+                <td class="cv-td-telvy">Gratis y sin cortes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Casos de Uso por Industria -->
+    <section class="cv-section">
+      <div class="container">
+        <div class="cv-head-center">
+          <span class="cv-eyebrow">ADAPTABILIDAD SECTORIAL</span>
+          <h2 class="cv-section-title">
+            Diseñada para el ritmo de <span class="cv-accent">tu industria</span>
+          </h2>
+          <p class="cv-section-desc">
+            Configuraciones optimizadas para las necesidades reales de empresas en México.
+          </p>
+        </div>
+
+        <div class="cv-grid-3">
+          <div class="cv-card">
+            <div class="cv-icon-box"><i class="lni lni-briefcase"></i></div>
+            <h3>PyMEs y Despachos Profesionales</h3>
+            <p>
+              Proyecta una imagen corporativa impecable con menú de bienvenida automático (IVR), desvío inteligente a
+              celular de socios y buzón de voz que llega a tu correo electrónico.
+            </p>
+            <ul class="cv-list">
+              <li><i class="lni lni-checkmark"></i> Contestadora automática</li>
+              <li><i class="lni lni-checkmark"></i> Horarios diurno/nocturno</li>
+            </ul>
+          </div>
+
+          <div class="cv-card">
+            <div class="cv-icon-box"><i class="lni lni-headphone-alt"></i></div>
+            <h3>Call Centers y Equipos de Ventas</h3>
+            <p>
+              Colas de espera inteligentes, distribución equitativa de llamadas, grabación de llamadas para auditoría de
+              calidad y monitoreo de agentes en tiempo real.
+            </p>
+            <ul class="cv-list">
+              <li><i class="lni lni-checkmark"></i> Grabación de audio en la nube</li>
+              <li><i class="lni lni-checkmark"></i> Reportes de métricas y SLA</li>
+            </ul>
+          </div>
+
+          <div class="cv-card">
+            <div class="cv-icon-box"><i class="lni lni-network"></i></div>
+            <h3>Empresas Multi-Sucursales</h3>
+            <p>
+              Conecta sucursales en Monterrey, CDMX, Guadalajara o cualquier ciudad bajo un solo conmutador. Transfiere
+              llamadas entre ciudades sin costo adicional por extensión.
+            </p>
+            <ul class="cv-list">
+              <li><i class="lni lni-checkmark"></i> Llamadas internas gratuitas</li>
+              <li><i class="lni lni-checkmark"></i> Administración centralizada</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="cv-section cv-section-alt">
+      <div class="container" style="max-width: 900px;">
+        <div class="cv-head-center">
+          <span class="cv-eyebrow">PREGUNTAS FRECUENTES</span>
+          <h2 class="cv-section-title">
+            Todo lo que necesitas saber sobre la <span class="cv-accent">Centralita Virtual</span>
+          </h2>
+        </div>
+
+        <div class="cv-faq-stack">
+          <div class="cv-faq-item">
+            <h3>¿Qué es una centralita virtual telefónica y cómo funciona?</h3>
+            <p>
+              Una centralita virtual (o Cloud PBX) es un sistema telefónico alojado en la nube que gestiona todas las
+              llamadas entrantes y salientes de una empresa a través de Internet (VoIP). No requiere servidores físicos
+              en tu oficina y se gestiona desde un panel web intuitivo.
+            </p>
+          </div>
+
+          <div class="cv-faq-item">
+            <h3>¿Puedo migrar desde Cloud PBX Telmex o mi proveedor actual sin perder mis números?</h3>
+            <p>
+              Sí. Gestionamos el proceso de portabilidad numérica de tus líneas telefónicas actuales de Telmex,
+              Totalplay, Izzi o cualquier carrier hacia Telvy sin costo y sin que tus clientes experimenten cortes de
+              servicio.
+            </p>
+          </div>
+
+          <div class="cv-faq-item">
+            <h3>¿Qué dispositivos pueden usar mis empleados para contestar llamadas?</h3>
+            <p>
+              Tus colaboradores pueden usar smartphones (iOS y Android), computadoras portátiles o de escritorio con
+              nuestra aplicación softphone o teléfonos IP físicos (Yealink, Grandstream, Cisco).
+            </p>
+          </div>
+
+          <div class="cv-faq-item">
+            <h3>¿Existe un contrato forzoso o plazos mínimos de contratación?</h3>
+            <p>
+              No. En Telvy creemos en la libertad de nuestros clientes. Nuestros servicios operan mes a mes, con la
+              flexibilidad de aumentar o disminuir extensiones según el crecimiento de tu empresa.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <MarketingContact whatsappMessage="Hola, quiero cotizar la Centralita Virtual Telvy para mi empresa." />
+</MarketingLayout>
+
+<style>
+  .cv-hero {
+    padding: clamp(112px, 14vh, 152px) 0 76px;
+    background: var(--color-arctic-canvas);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .cv-hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .cv-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.06);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--color-purple-accent);
+    margin-bottom: 1.5rem;
+  }
+
+  .cv-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-purple-accent);
+  }
+
+  .cv-hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 4.6vw, 3.8rem);
+    line-height: 1.08;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .cv-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cv-hero-desc {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--color-deep-slate);
+    margin-bottom: 2rem;
+    max-width: 620px;
+  }
+
+  .cv-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .cv-btn-primary,
+  .cv-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .cv-btn-primary {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .cv-btn-secondary {
+    background: var(--color-arctic-canvas);
+    color: var(--color-midnight-ink);
+    border: 1.5px solid var(--color-cloud-gray);
+  }
+
+  .cv-trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-cloud-gray);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+  }
+
+  .cv-trust-row i {
+    color: var(--color-purple-accent);
+  }
+
+  .cv-panel-card {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    padding: 2.25rem;
+    border-radius: 24px;
+    box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.25);
+  }
+
+  .cv-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .cv-panel-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #e9d5ff;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .cv-panel-title {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .cv-panel-sla {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.35);
+    color: #e9d5ff;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .cv-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .cv-metric-item {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 0.95rem 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cv-metric-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .cv-metric-left i {
+    font-size: 1.3rem;
+    color: #c084fc;
+  }
+
+  .cv-metric-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+  }
+
+  .cv-metric-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.65);
+    margin: 2px 0 0;
+  }
+
+  .cv-metric-tag {
+    font-size: 11px;
+    font-weight: 800;
+    color: #c084fc;
+  }
+
+  .cv-panel-btn {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .cv-section {
+    padding: 88px 0;
+    background: var(--color-arctic-canvas);
+  }
+
+  .cv-section-alt {
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .cv-head-center {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .cv-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-purple-accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .cv-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+    line-height: 1.14;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1rem;
+  }
+
+  .cv-section-desc {
+    color: var(--color-deep-slate);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .cv-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+  }
+
+  .cv-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+
+  .cv-card-featured {
+    border: 2px solid var(--color-purple-accent);
+    box-shadow: 0 18px 40px -12px rgba(126, 34, 206, 0.18);
+  }
+
+  .cv-icon-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 1.25rem;
+  }
+
+  .cv-icon-dark {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .cv-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.75rem;
+  }
+
+  .cv-card p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+  }
+
+  .cv-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+  }
+
+  .cv-list i {
+    color: var(--color-purple-accent);
+  }
+
+  .cv-table-wrap {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    overflow-x: auto;
+  }
+
+  .cv-comp-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .cv-comp-table th,
+  .cv-comp-table td {
+    padding: 1.15rem 1.35rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    text-align: left;
+    font-size: 0.92rem;
+  }
+
+  .cv-comp-table th {
+    background: #f8fafc;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-midnight-ink);
+  }
+
+  .cv-th-telvy {
+    background: var(--color-midnight-ink) !important;
+    color: #ffffff !important;
+  }
+
+  .cv-td-telvy {
+    font-weight: 700;
+    color: var(--color-purple-accent);
+  }
+
+  .cv-faq-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .cv-faq-item {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 1.65rem;
+  }
+
+  .cv-faq-item h3 {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.6rem;
+  }
+
+  .cv-faq-item p {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--color-deep-slate);
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .cv-hero-grid,
+    .cv-grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

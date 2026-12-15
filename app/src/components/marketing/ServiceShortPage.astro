@@ -1,0 +1,468 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingPartners from './MarketingPartners.astro';
+import MarketingPartnersCta from './MarketingPartnersCta.astro';
+import MarketingContact from './MarketingContact.astro';
+
+export interface ShortServiceFeature {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+export interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  keywords?: string;
+  videoSrc: string;
+  videoPoster?: string;
+  heroEyebrow: string;
+  heroTitleStart: string;
+  heroTitleHighlight: string;
+  heroTitleEnd?: string;
+  heroDescHtml: string;
+  heroCtaText: string;
+  heroCtaHref: string;
+  heroCtaIcon?: string;
+  splitEyebrow: string;
+  splitTitleStart: string;
+  splitTitleHighlight: string;
+  splitTitleEnd?: string;
+  splitParagraphsHtml: string[];
+  splitHighlights: Array<{ icon: string; title: string; description: string }>;
+  splitImage: string;
+  splitImageAlt: string;
+  splitStatusLabel: string;
+  splitStatusValue: string;
+  supportTitleStart: string;
+  supportTitleHighlight: string;
+  supportTitleEnd?: string;
+  supportParagraphHtml: string;
+  supportImageAlt: string;
+  capEyebrow: string;
+  capTitleStart: string;
+  capTitleHighlight: string;
+  capTitleEnd?: string;
+  capSubtitle: string;
+  capabilities: ShortServiceFeature[];
+}
+
+const props = Astro.props;
+const canonical = `https://telvy.net/${props.slug}/`;
+---
+
+<MarketingLayout
+  title={props.title}
+  description={props.description}
+  keywords={props.keywords}
+  pathname={`/${props.slug}/`}
+  canonical={canonical}
+  cityLinkPrefix="telefonia"
+  whatsappUrl={props.heroCtaHref}
+>
+  <main>
+    <!-- Hero con vídeo de fondo (re-vestido al sistema Vetric) -->
+    <section class="srv-video-hero">
+      <video autoplay muted loop playsinline poster={props.videoPoster} class="srv-video-bg">
+        <source src={props.videoSrc} type="video/mp4" />
+      </video>
+      <div class="srv-video-scrim" aria-hidden="true"></div>
+
+      <div class="container srv-hero-container">
+        <div class="srv-hero-panel">
+          <p class="srv-hero-eyebrow">{props.heroEyebrow}</p>
+          <h1 class="srv-hero-title">
+            {props.heroTitleStart}{' '}
+            <span class="srv-hero-accent">{props.heroTitleHighlight}</span>
+            {props.heroTitleEnd ? ` ${props.heroTitleEnd}` : ''}
+          </h1>
+          <p class="srv-hero-desc" set:html={props.heroDescHtml} />
+          <a href={props.heroCtaHref} target="_blank" rel="noopener noreferrer" class="srv-hero-cta">
+            <span>{props.heroCtaText}</span>
+            <i class={`lni ${props.heroCtaIcon || 'lni-whatsapp'}`}></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split Content -->
+    <section class="srv-split-section">
+      <div class="container">
+        <div class="srv-split-grid">
+          <div>
+            <p class="srv-eyebrow">{props.splitEyebrow}</p>
+            <h2 class="srv-section-title">
+              {props.splitTitleStart}{' '}
+              <span class="srv-accent">{props.splitTitleHighlight}</span>
+              {props.splitTitleEnd ? `${props.splitTitleEnd}` : ''}
+            </h2>
+            <div class="srv-prose">
+              {props.splitParagraphsHtml.map((p) => <p set:html={p} />)}
+            </div>
+
+            <div class="srv-mini-grid">
+              {props.splitHighlights.map((item) => (
+                <div class="srv-mini-card">
+                  <i class={`lni ${item.icon}`}></i>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="srv-visual-card">
+            <img src={props.splitImage} alt={props.splitImageAlt} class="srv-visual-img" loading="lazy" />
+            <div class="srv-visual-badge">
+              <span>{props.splitStatusLabel}</span>
+              <strong>{props.splitStatusValue}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Support -->
+    <section class="srv-support-section">
+      <div class="container">
+        <div class="srv-split-grid">
+          <div class="srv-support-media">
+            <img src="/images/team-support.png" alt={props.supportImageAlt} class="srv-support-img" loading="lazy" />
+          </div>
+          <div>
+            <h2 class="srv-section-title">
+              {props.supportTitleStart}{' '}
+              <span class="srv-accent">{props.supportTitleHighlight}</span>
+              {props.supportTitleEnd ? `${props.supportTitleEnd}` : ''}
+            </h2>
+            <p class="srv-support-desc" set:html={props.supportParagraphHtml} />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities 6-Card Grid -->
+    <section class="srv-cap-section">
+      <div class="container">
+        <div class="srv-cap-head">
+          <p class="srv-eyebrow">{props.capEyebrow}</p>
+          <h2 class="srv-section-title">
+            {props.capTitleStart}{' '}
+            <span class="srv-accent">{props.capTitleHighlight}</span>
+            {props.capTitleEnd ? `${props.capTitleEnd}` : ''}
+          </h2>
+          <p class="srv-cap-subtitle">{props.capSubtitle}</p>
+        </div>
+
+        <div class="srv-cap-grid">
+          {props.capabilities.map((cap) => (
+            <div class="srv-cap-card">
+              <div class="srv-cap-icon">
+                <i class={`lni ${cap.icon}`}></i>
+              </div>
+              <h3>{cap.title}</h3>
+              <p>{cap.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <MarketingPartners />
+  <MarketingPartnersCta />
+  <MarketingContact />
+</MarketingLayout>
+
+<style>
+  .srv-video-hero {
+    position: relative;
+    min-height: 540px;
+    padding: clamp(120px, 16vh, 160px) 0 76px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--color-midnight-ink);
+  }
+
+  .srv-video-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+  }
+
+  .srv-video-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.78) 0%, rgba(126, 34, 206, 0.35) 100%);
+  }
+
+  .srv-hero-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .srv-hero-panel {
+    max-width: 880px;
+    padding: clamp(2rem, 4vw, 3.25rem);
+    border-radius: 24px;
+    background: rgba(11, 15, 25, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    color: #ffffff;
+  }
+
+  .srv-hero-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #e9d5ff;
+    margin-bottom: 1rem;
+  }
+
+  .srv-hero-title {
+    font-family: var(--font-serif);
+    color: #ffffff;
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+
+  .srv-hero-accent {
+    background: linear-gradient(135deg, #c084fc 0%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .srv-hero-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.08rem;
+    line-height: 1.65;
+    max-width: 720px;
+    margin-bottom: 2rem;
+  }
+
+  .srv-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: var(--radius-pill);
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .srv-split-section {
+    padding: 96px 0;
+    background: var(--color-arctic-canvas);
+  }
+
+  .srv-split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .srv-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-purple-accent);
+    margin-bottom: 0.85rem;
+  }
+
+  .srv-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.3vw, 2.9rem);
+    line-height: 1.12;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .srv-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .srv-prose :global(p) {
+    color: var(--color-deep-slate);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    margin-bottom: 1.25rem;
+  }
+
+  .srv-prose :global(a) {
+    color: var(--color-purple-accent);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .srv-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .srv-mini-card {
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 1.35rem;
+  }
+
+  .srv-mini-card i {
+    color: var(--color-purple-accent);
+    font-size: 1.35rem;
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .srv-mini-card h3 {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.45rem;
+  }
+
+  .srv-mini-card p {
+    font-size: 13px;
+    color: var(--color-deep-slate);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .srv-visual-card {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    height: 480px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 22px 44px -14px rgba(15, 23, 42, 0.14);
+  }
+
+  .srv-visual-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .srv-visual-badge {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    padding: 1rem 1.35rem;
+    border-radius: 14px;
+    background: rgba(11, 15, 25, 0.82);
+    backdrop-filter: blur(10px);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .srv-support-section {
+    padding: 88px 0;
+    background: var(--color-arctic-canvas);
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .srv-support-img {
+    width: 100%;
+    border-radius: 24px;
+    display: block;
+  }
+
+  .srv-support-desc {
+    color: var(--color-deep-slate);
+    font-size: 1.08rem;
+    line-height: 1.75;
+  }
+
+  .srv-cap-section {
+    padding: 88px 0;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .srv-cap-head {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .srv-cap-subtitle {
+    color: var(--color-deep-slate);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .srv-cap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+  }
+
+  .srv-cap-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+  }
+
+  .srv-cap-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 1.25rem;
+  }
+
+  .srv-cap-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.65rem;
+  }
+
+  .srv-cap-card p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .srv-split-grid,
+    .srv-cap-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .srv-mini-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

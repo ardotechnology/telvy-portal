@@ -1,0 +1,810 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingPartners from '../../components/marketing/MarketingPartners.astro';
+import MarketingPartnersCta from '../../components/marketing/MarketingPartnersCta.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+
+const pageTitle = 'PBX en la Nube y Conmutador Virtual en México | Telvy';
+const pageDescription =
+  'Cotiza tu PBX en la Nube con Telvy en 2 min. Conmutador virtual con extensiones ilimitadas, contestadora IVR, Lada local y ahorro de hasta 60% sin contratos forzosos.';
+const pageKeywords =
+  'pbx en la nube, conmutador en la nube, pbx cloud mexico, conmutador virtual empresarial, telefonia ip pyme, centralita virtual, voip para empresas, cloud pbx telmex alternativa';
+
+const waUrl =
+  'https://wa.me/524429803200?text=Hola,%20quiero%20cotizar%20el%20servicio%20de%20PBX%20en%20la%20Nube%20para%20mi%20empresa.';
+---
+
+<MarketingLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  pathname="/pbx-en-la-nube/"
+  canonical="https://telvy.net/pbx-en-la-nube/"
+  cityLinkPrefix="telefonia"
+  whatsappUrl={waUrl}
+>
+  <main>
+    <!-- Hero con vídeo Pexels -->
+    <section class="pbx-hero">
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        poster="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&h=900&fit=crop"
+        class="pbx-hero-video"
+      >
+        <source src="https://www.pexels.com/download/video/7140928/" type="video/mp4" />
+      </video>
+      <div class="pbx-hero-scrim" aria-hidden="true"></div>
+
+      <div class="container pbx-hero-container">
+        <div class="pbx-hero-panel">
+          <p class="pbx-hero-eyebrow">TELEFONÍA INTELIGENTE &amp; COMMERCE VOIP</p>
+          <h1 class="pbx-hero-title">
+            El <span class="pbx-hero-accent">PBX en la Nube</span> que ayuda a tu equipo a vender más y atender mejor.
+          </h1>
+          <p class="pbx-hero-desc">
+            Cada llamada no contestada en tu negocio es una oportunidad que aprovecha la competencia. Conecta a todo tu
+            equipo en un solo conmutador virtual sencillo, rápido y sin atarse a contratos complicados ni equipos caros.
+          </p>
+          <div class="pbx-hero-ctas">
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" class="pbx-btn-purple">
+              <span>Cotizar PBX en la Nube</span>
+              <i class="lni lni-arrow-right"></i>
+            </a>
+            <a href="#precios" class="pbx-btn-outline-light">
+              <span>Ver Planes y Precios</span>
+              <i class="lni lni-chevron-down"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beneficios Directos -->
+    <section class="pbx-section">
+      <div class="container">
+        <div class="pbx-head-center">
+          <span class="pbx-eyebrow">¿POR QUÉ MIGRAR HOY A LA NUBE?</span>
+          <h2 class="pbx-section-title">
+            La libertad operativa que tu <span class="pbx-accent">equipo necesita</span>.
+          </h2>
+          <p class="pbx-section-desc">
+            Los conmutadores físicos tradicionales amarran a tus colaboradores a un escritorio, generan altos costos de
+            mantenimiento y colapsan cuando tu volumen de llamadas aumenta. Con <strong>Telvy PBX en la Nube</strong>,
+            conviertes tu telefonía en un activo ágil y escalable.
+          </p>
+        </div>
+
+        <div class="pbx-grid-3">
+          <div class="pbx-card">
+            <i class="lni lni-coin pbx-card-icon"></i>
+            <h3>Ahorro de hasta 60% en Costos</h3>
+            <p>
+              Elimina la compra de líneas físicas fijas, plantas telefónicas costosas y mantenimiento presencial. Paga
+              únicamente por los usuarios y canales que tu empresa realmente requiere.
+            </p>
+          </div>
+          <div class="pbx-card">
+            <i class="lni lni-mobile pbx-card-icon"></i>
+            <h3>Movilidad y Home Office Total</h3>
+            <p>
+              Tus colaboradores contestan llamadas corporativas desde su smartphone (iOS/Android), laptop o teléfono IP
+              de escritorio, sin importar si trabajan desde la oficina, casa o viajando.
+            </p>
+          </div>
+          <div class="pbx-card">
+            <i class="lni lni-bolt-alt pbx-card-icon"></i>
+            <h3>Despliegue e Instalación Inmediata</h3>
+            <p>
+              Activa tu PBX en cuestión de horas. Realizamos la portabilidad de tus números actuales de forma
+              transparente sin cortar jamás la comunicación con tus clientes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planes -->
+    <section id="precios" class="pbx-section pbx-section-alt">
+      <div class="container">
+        <div class="pbx-head-center">
+          <span class="pbx-eyebrow">PLANES A TU MEDIDA</span>
+          <h2 class="pbx-section-title">
+            Planes de <span class="pbx-accent">PBX en la Nube</span>.
+          </h2>
+          <p class="pbx-section-desc">Sin sorpresas en tu factura. Elige la escala exacta que requiere tu operación.</p>
+        </div>
+
+        <div class="pbx-grid-3">
+          <div class="pbx-plan-card">
+            <div>
+              <span class="pbx-plan-tag">EMPRESAS EN CRECIMIENTO</span>
+              <h3>PBX Pro Business</h3>
+              <p class="pbx-plan-price">$1,499 <span>MXN / mes</span></p>
+              <p class="pbx-plan-sub">La solución óptima para PyMEs con equipos de ventas y atención telefónica continua.</p>
+              <ul class="pbx-plan-list">
+                <li><i class="lni lni-checkmark-circle"></i> Hasta 25 Usuarios / Extensiones</li>
+                <li><i class="lni lni-checkmark-circle"></i> Llamadas Crystal Clear HD</li>
+                <li><i class="lni lni-checkmark-circle"></i> 2 Números Virtuales Incluidos</li>
+                <li><i class="lni lni-checkmark-circle"></i> Menú IVR de Bienvenida</li>
+                <li><i class="lni lni-checkmark-circle"></i> Portabilidad de Número Gratis</li>
+                <li><i class="lni lni-checkmark-circle"></i> Soporte Prioritario 24/7</li>
+              </ul>
+            </div>
+            <a
+              href="https://wa.me/524429803200?text=Hola,%20quiero%20informaci%C3%B3n%20para%20contratar%20el%20plan%20PBX%20Pro%20Business."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pbx-plan-btn"
+            >
+              Solicitar Plan Pro
+            </a>
+          </div>
+
+          <div class="pbx-plan-card pbx-plan-featured">
+            <span class="pbx-popular-pill">MÁS SOLICITADO</span>
+            <div>
+              <span class="pbx-plan-tag pbx-plan-tag-light">EQUIPOS PEQUEÑOS Y PYMES</span>
+              <h3>PBX Start</h3>
+              <p class="pbx-plan-price">$669 <span>MXN / mes</span></p>
+              <p class="pbx-plan-sub">Ideal para startups y micronegocios que necesitan presencia telefónica profesional inmediata.</p>
+              <ul class="pbx-plan-list">
+                <li><i class="lni lni-checkmark-circle"></i> Hasta 10 Usuarios / Extensiones</li>
+                <li><i class="lni lni-checkmark-circle"></i> 1 Número Virtual Local Incluido</li>
+                <li><i class="lni lni-checkmark-circle"></i> Menú IVR de Bienvenida</li>
+                <li><i class="lni lni-checkmark-circle"></i> Apps Móviles iOS y Android</li>
+                <li><i class="lni lni-checkmark-circle"></i> Portabilidad de Número Gratis</li>
+              </ul>
+            </div>
+            <a
+              href="https://wa.me/524429803200?text=Hola,%20me%20interesa%20contratar%20el%20plan%20PBX%20Start%20de%20$669/mes."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pbx-plan-btn pbx-plan-btn-purple"
+            >
+              Contratar Plan Start
+            </a>
+          </div>
+
+          <div class="pbx-plan-card">
+            <div>
+              <span class="pbx-plan-tag">CORPORATIVOS &amp; CALL CENTERS</span>
+              <h3>PBX Enterprise</h3>
+              <p class="pbx-plan-price">A Medida</p>
+              <p class="pbx-plan-sub">Para organizaciones con altos volúmenes de tráfico, enlaces E1/SIP dedicados y SLA garantizado.</p>
+              <ul class="pbx-plan-list">
+                <li><i class="lni lni-checkmark-circle"></i> Usuarios Ilimitados</li>
+                <li><i class="lni lni-checkmark-circle"></i> Servidor Cloud Dedicado (VPS/OCI)</li>
+                <li><i class="lni lni-checkmark-circle"></i> Enlace Trunk SIP directo</li>
+                <li><i class="lni lni-checkmark-circle"></i> VPN Site-to-Site y Máxima Seguridad</li>
+                <li><i class="lni lni-checkmark-circle"></i> Ingeniero de Soporte Dedicado</li>
+              </ul>
+            </div>
+            <a
+              href="https://wa.me/524429803200?text=Hola,%20requiero%20una%20propuesta%20personalizada%20del%20plan%20PBX%20Enterprise."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pbx-plan-btn"
+            >
+              Hablar con un Arquitecto
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Casos de uso + Imagen de soporte -->
+    <section class="pbx-section">
+      <div class="container">
+        <div class="pbx-split-2">
+          <div>
+            <span class="pbx-eyebrow">CASOS DE USO COMPROBADOS</span>
+            <h2 class="pbx-section-title">
+              Para negocios que <span class="pbx-accent">exigen respuesta rápida</span>.
+            </h2>
+            <p class="pbx-section-desc" style="margin-bottom: 1.75rem;">
+              No importa si administras despachos contables, agencias inmobiliarias, clínicas médicas o empresas de
+              logística. Un <strong>PBX en la nube</strong> unifica las sedes de tu negocio bajo una sola plataforma
+              transparente para tus clientes.
+            </p>
+            <div class="pbx-mini-grid">
+              <div class="pbx-mini-box">
+                <h4>Despachos y Servicios</h4>
+                <p>Transfiere llamadas entre especialistas al instante sin importar su ubicación.</p>
+              </div>
+              <div class="pbx-mini-box">
+                <h4>Salud y Clínicas</h4>
+                <p>Gestiona citas de pacientes mediante un menú IVR sin saturar a recepción.</p>
+              </div>
+              <div class="pbx-mini-box">
+                <h4>E-Commerce y Ventas</h4>
+                <p>Atiende dudas de compras y rastreo de envíos centralizando tus métricas.</p>
+              </div>
+              <div class="pbx-mini-box">
+                <h4>Logística y Transporte</h4>
+                <p>Mantén comunicados a choferes y ejecutivos de tráfico 24/7 sin fallas.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pbx-support-frame">
+            <img src="/images/team-support.png" alt="Soporte PBX en la Nube Telvy" loading="lazy" />
+            <div class="pbx-support-overlay">
+              <span>SOPORTE HUMANO Y TÉCNICO</span>
+              <p>Acompañamiento especializado de nuestros arquitectos VoIP durante todo el proceso de onboarding.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Funcionalidades + Banner migración + FAQ -->
+    <section class="pbx-section pbx-section-alt">
+      <div class="container">
+        <div class="pbx-head-center">
+          <span class="pbx-eyebrow">FUNCIONALIDADES EMPRESARIALES</span>
+          <h2 class="pbx-section-title">
+            Todo lo que incluye tu <span class="pbx-accent">PBX en la Nube</span>.
+          </h2>
+        </div>
+
+        <div class="pbx-features-box">
+          {[
+            ['IVR y Conmutadora Operadora', 'Menú de voz automatizado ("Marque 1 para Ventas...") con locución profesional para tu empresa.'],
+            ['Grabación de Llamadas', 'Almacenamiento seguro de audio para auditar calidad de atención y respaldo legal.'],
+            ['Grupos de Timbrado y Colas', 'Distribución equitativa o en cascada de llamadas para reducir tiempos de espera.'],
+            ['Reportes y Métricas en Vivo', 'Panel analítico en tiempo real con volumen de llamadas y desempeño por extensión.'],
+            ['Números Virtuales y DIDs', 'Asigna números locales con lada de más de 300 ciudades en México e internacionales.'],
+            ['Alta Disponibilidad SLA 99.99%', 'Infraestructura en servidores cloud redundantes con encriptación TLS/SRTP.']
+          ].map(([title, desc]) => (
+            <div class="pbx-feature-row">
+              <i class="lni lni-checkmark-circle"></i>
+              <div>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="pbx-migration-banner">
+          <div>
+            <span class="pbx-migration-eyebrow">¿TIENES LÍNEAS CON TELMEX U OTRA OPERADORA?</span>
+            <h3>Migra tu Conmutador sin Perder tus Números</h3>
+            <p>
+              Realizamos la portabilidad numérica IFT en segundo plano. Lee nuestra comparativa completa de{' '}
+              <a href="/blog/cloud-pbx-telmex-vs-telvy-migracion-pymes/">Cloud PBX Telmex vs Telvy para PyMEs</a>.
+            </p>
+          </div>
+          <a
+            href="https://wa.me/524429803200?text=Hola,%20busco%20migrar%20mi%20conmutador%20hacia%20Telvy"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pbx-btn-purple"
+          >
+            <span>Consultar Migración</span>
+            <i class="lni lni-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="pbx-faq-wrap">
+          <h2 class="pbx-section-title" style="text-align: center; margin-bottom: 2rem;">
+            Preguntas Frecuentes sobre <span class="pbx-accent">PBX en la Nube</span>.
+          </h2>
+          <div class="pbx-faq-stack">
+            <div class="pbx-faq-item">
+              <h3>¿Qué es un PBX en la Nube y en qué se diferencia de una centralita virtual?</h3>
+              <p>
+                PBX en la Nube y Centralita Virtual son términos equivalentes para referirse a un conmutador telefónico
+                alojado en servidores seguros en internet. Te permite gestionar llamadas corporativas, IVR, desvíos y
+                extensiones en cualquier dispositivo sin equipo físico en tu oficina.
+              </p>
+            </div>
+            <div class="pbx-faq-item">
+              <h3>¿Puedo conservar mi número telefónico actual?</h3>
+              <p>
+                Sí. En Telvy gestionamos la portabilidad numérica gratuita de tus líneas fijas existentes de cualquier
+                compañía (Telmex, Totalplay, Izzi). El trámite se realiza en segundo plano sin interrumpir tu servicio
+                en ningún momento.
+              </p>
+            </div>
+            <div class="pbx-faq-item">
+              <h3>¿Qué requerimientos de internet necesita mi empresa?</h3>
+              <p>
+                Solo se requiere una conexión a internet convencional. Cada llamada en HD consume aproximadamente 80
+                kbps. Con una conexión estándar de banda ancha puedes operar decenas de extensiones simultáneas con
+                total claridad.
+              </p>
+            </div>
+            <div class="pbx-faq-item">
+              <h3>¿Cuánto tiempo toma la instalación y configuración?</h3>
+              <p>
+                Tu PBX en la Nube puede estar totalmente configurado y listo para operar en menos de 24 horas
+                laborables. Nuestro equipo se encarga de crear el IVR, configurar las extensiones y brindarte acceso al
+                panel administrativo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <MarketingPartners />
+  <MarketingPartnersCta />
+  <MarketingContact />
+</MarketingLayout>
+
+<style>
+  .pbx-hero {
+    position: relative;
+    min-height: 560px;
+    padding: clamp(120px, 16vh, 160px) 0 76px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--color-midnight-ink);
+  }
+
+  .pbx-hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+  }
+
+  .pbx-hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(126, 34, 206, 0.35) 100%);
+  }
+
+  .pbx-hero-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .pbx-hero-panel {
+    max-width: 900px;
+    padding: clamp(2rem, 4vw, 3.25rem);
+    border-radius: 24px;
+    background: rgba(11, 15, 25, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    color: #ffffff;
+  }
+
+  .pbx-hero-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #e9d5ff;
+    margin-bottom: 1rem;
+  }
+
+  .pbx-hero-title {
+    font-family: var(--font-serif);
+    color: #ffffff;
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+  }
+
+  .pbx-hero-accent {
+    background: linear-gradient(135deg, #c084fc 0%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pbx-hero-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.1rem;
+    line-height: 1.65;
+    margin-bottom: 2rem;
+  }
+
+  .pbx-hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .pbx-btn-purple,
+  .pbx-btn-outline-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .pbx-btn-purple {
+    background: var(--color-purple-accent);
+    color: #ffffff;
+  }
+
+  .pbx-btn-outline-light {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  .pbx-section {
+    padding: 88px 0;
+    background: var(--color-arctic-canvas);
+  }
+
+  .pbx-section-alt {
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .pbx-head-center {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 3.5rem;
+  }
+
+  .pbx-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-purple-accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .pbx-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.3vw, 2.85rem);
+    line-height: 1.14;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1rem;
+  }
+
+  .pbx-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pbx-section-desc {
+    color: var(--color-deep-slate);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .pbx-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem;
+  }
+
+  .pbx-card,
+  .pbx-plan-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+
+  .pbx-card-icon {
+    font-size: 2rem;
+    color: var(--color-purple-accent);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .pbx-card h3,
+  .pbx-plan-card h3 {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.75rem;
+  }
+
+  .pbx-card p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+  }
+
+  .pbx-plan-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .pbx-plan-featured {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    border: 2px solid var(--color-purple-accent);
+    box-shadow: 0 22px 44px -12px rgba(126, 34, 206, 0.28);
+  }
+
+  .pbx-plan-featured h3,
+  .pbx-plan-featured .pbx-plan-price {
+    color: #ffffff;
+  }
+
+  .pbx-plan-featured .pbx-plan-sub,
+  .pbx-plan-featured .pbx-plan-list {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .pbx-popular-pill {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .pbx-plan-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--color-deep-slate);
+    display: block;
+    margin-bottom: 0.45rem;
+  }
+
+  .pbx-plan-tag-light {
+    color: #e9d5ff;
+  }
+
+  .pbx-plan-price {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: var(--color-midnight-ink);
+    margin: 0.5rem 0 1rem;
+  }
+
+  .pbx-plan-price span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+
+  .pbx-plan-sub {
+    font-size: 0.92rem;
+    color: var(--color-deep-slate);
+    margin-bottom: 1.5rem;
+  }
+
+  .pbx-plan-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.92rem;
+    color: var(--color-midnight-ink);
+  }
+
+  .pbx-plan-list i {
+    color: var(--color-purple-accent);
+  }
+
+  .pbx-plan-btn {
+    display: block;
+    text-align: center;
+    padding: 13px;
+    border-radius: 12px;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pbx-plan-btn-purple {
+    background: var(--color-purple-accent);
+  }
+
+  .pbx-split-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+
+  .pbx-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .pbx-mini-box {
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    padding: 1.15rem;
+  }
+
+  .pbx-mini-box h4 {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.35rem;
+  }
+
+  .pbx-mini-box p {
+    font-size: 0.85rem;
+    color: var(--color-deep-slate);
+    margin: 0;
+  }
+
+  .pbx-support-frame {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    height: 460px;
+  }
+
+  .pbx-support-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pbx-support-overlay {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    padding: 1.25rem;
+    border-radius: 14px;
+    background: rgba(11, 15, 25, 0.86);
+    color: #ffffff;
+  }
+
+  .pbx-support-overlay span {
+    font-size: 11px;
+    font-weight: 800;
+    color: #c084fc;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .pbx-support-overlay p {
+    font-size: 0.92rem;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .pbx-features-box {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 2.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem 2.5rem;
+  }
+
+  .pbx-feature-row {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .pbx-feature-row i {
+    color: var(--color-purple-accent);
+    font-size: 1.25rem;
+    margin-top: 2px;
+  }
+
+  .pbx-feature-row h3 {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.3rem;
+  }
+
+  .pbx-feature-row p {
+    font-size: 0.9rem;
+    color: var(--color-deep-slate);
+    margin: 0;
+  }
+
+  .pbx-migration-banner {
+    margin-top: 3rem;
+    padding: 2.25rem;
+    border-radius: 20px;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pbx-migration-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    color: #e9d5ff;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  .pbx-migration-banner h3 {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+  }
+
+  .pbx-migration-banner p {
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+    max-width: 640px;
+  }
+
+  .pbx-migration-banner a:not(.pbx-btn-purple) {
+    color: #c084fc;
+    text-decoration: underline;
+    font-weight: 700;
+  }
+
+  .pbx-faq-wrap {
+    max-width: 880px;
+    margin: 4rem auto 0;
+  }
+
+  .pbx-faq-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .pbx-faq-item {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+
+  .pbx-faq-item h3 {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.55rem;
+  }
+
+  .pbx-faq-item p {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--color-deep-slate);
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .pbx-grid-3,
+    .pbx-split-2,
+    .pbx-features-box,
+    .pbx-mini-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
