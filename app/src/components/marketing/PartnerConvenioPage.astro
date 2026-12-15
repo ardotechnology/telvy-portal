@@ -1,0 +1,881 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingContact from './MarketingContact.astro';
+import type { PartnerConvenioData } from '../../data/partners_convenio';
+
+export interface Props {
+  partner: PartnerConvenioData;
+}
+
+const { partner } = Astro.props;
+const waUrl = `https://wa.me/524429803200?text=${encodeURIComponent(partner.hero.whatsappMessage)}`;
+---
+
+<MarketingLayout
+  title={partner.seo.title}
+  description={partner.seo.description}
+  keywords={partner.seo.keywords}
+  canonical={partner.seo.canonical}
+  pathname={`/${partner.slug}/`}
+  whatsappUrl={waUrl}
+>
+  <main class="conv-stage">
+    <!-- 1. HERO SECTION -->
+    <section class="hero-internal conv-hero">
+      <div class="container">
+        <div class="conv-hero-grid">
+          <div>
+            <div class="conv-pill">
+              <span class="conv-dot"></span>
+              <span>{partner.hero.badge}</span>
+            </div>
+
+            <h1 class="conv-title">
+              {partner.hero.titleLine1}<br />
+              <span class="conv-accent">{partner.hero.titleHighlight}</span><br />
+              {partner.hero.titleLine3}
+            </h1>
+
+            <p class="conv-lead" set:html={partner.hero.descriptionHtml} />
+
+            <div class="conv-cta-row">
+              {partner.hero.showSecondaryPlanCta && (
+                <a href="#contacto" class="conv-btn-primary">
+                  <span>Solicitar Plan</span>
+                  <i class="lni lni-arrow-right"></i>
+                </a>
+              )}
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class={partner.hero.showSecondaryPlanCta ? 'conv-btn-outline' : 'conv-btn-primary'}
+              >
+                <i class="lni lni-whatsapp"></i>
+                <span>Escríbenos por WhatsApp</span>
+              </a>
+            </div>
+
+            <div class="conv-locations">
+              <div class="conv-loc-head">
+                <span class="conv-dot-sm"></span>
+                <span>{partner.hero.locationsHeading}</span>
+              </div>
+              <p>{partner.hero.locationsText}</p>
+            </div>
+          </div>
+
+          <div class="conv-cobrand-card">
+            <div class="conv-cobrand-logos">
+              <img src="/images/logo.svg" alt="Telvy" class="conv-telvy-logo" />
+              <span class="conv-times" aria-hidden="true">×</span>
+              <span class="conv-partner-mark">
+                {partner.brandPrefix}<span>{partner.brandHighlight}</span>
+              </span>
+            </div>
+
+            <span class="conv-card-kicker">{partner.hero.cardKicker}</span>
+            <div class="conv-card-price">
+              $669<span>/mes</span>
+            </div>
+
+            <ul class="conv-card-list">
+              {partner.hero.cardFeatures.map((feat) => (
+                <li>
+                  <i class="lni lni-checkmark-circle"></i>
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. OMNICHANNEL INTEGRATION SECTION -->
+    <section class="omnicanal-integration-section conv-dark-section">
+      <div class="container">
+        <div class="conv-section-head conv-head-light">
+          <span class="conv-kicker-light">{partner.omnichannel.kicker}</span>
+          <h2>
+            {partner.omnichannel.titlePrefix}
+            <span class="conv-accent-light">{partner.omnichannel.titleHighlight}</span>.
+          </h2>
+          <p>{partner.omnichannel.subtitle}</p>
+        </div>
+
+        <div class="conv-channels-grid">
+          <div class="conv-channel-card">
+            <div class="conv-ch-icon conv-ch-wa">
+              <i class="lni lni-whatsapp"></i>
+            </div>
+            <h3>WhatsApp Business</h3>
+            <p>{partner.omnichannel.whatsappDesc}</p>
+          </div>
+
+          <div class="conv-channel-card">
+            <div class="conv-ch-icon conv-ch-msg">
+              <i class="lni lni-comments"></i>
+            </div>
+            <h3>Facebook Messenger</h3>
+            <p>{partner.omnichannel.messengerDesc}</p>
+          </div>
+
+          <div class="conv-channel-card">
+            <div class="conv-ch-icon conv-ch-web">
+              <i class="lni lni-wechat"></i>
+            </div>
+            <h3>Web Chat</h3>
+            <p>{partner.omnichannel.webchatDesc}</p>
+          </div>
+
+          <div class="conv-channel-card">
+            <div class="conv-ch-icon conv-ch-phone">
+              <i class="lni lni-phone"></i>
+            </div>
+            <h3>Llamadas Telefónicas</h3>
+            <p>{partner.omnichannel.phoneDesc}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PLAN DETAILS SECTION -->
+    <section class="plan-details-section conv-plan-section">
+      <div class="container">
+        <div class="conv-section-head">
+          <span class="conv-badge">{partner.plan.kicker}</span>
+          <h2>
+            {partner.plan.compareOldPrice ? (
+              <>
+                {partner.plan.headingPrefix}
+                <span class="conv-old-price">{partner.plan.compareOldPrice}</span> por solo{' '}
+                <span class="conv-accent">{partner.plan.headingHighlight}</span>.
+              </>
+            ) : (
+              <>
+                {partner.plan.headingPrefix}
+                <span class="conv-accent">{partner.plan.headingHighlight}</span>.
+              </>
+            )}
+          </h2>
+          <p>{partner.plan.subtitle}</p>
+        </div>
+
+        <div class="conv-bento-grid">
+          <div class="conv-bento-card conv-bento-wide">
+            <div>
+              <div class="conv-b-icon"><i class="lni lni-dollar"></i></div>
+              <h3>{partner.plan.featuredTitle}</h3>
+              <p>{partner.plan.featuredDesc}</p>
+            </div>
+            <div class="conv-bento-price">
+              <strong>$669</strong>
+              <span>MXN / mes</span>
+            </div>
+          </div>
+
+          <div class="conv-bento-card">
+            <div class="conv-b-icon"><i class="lni lni-users"></i></div>
+            <h3>{partner.plan.usersTitle}</h3>
+            <p>{partner.plan.usersDesc}</p>
+            <span class="conv-chip">{partner.plan.usersBadge}</span>
+          </div>
+
+          <div class="conv-bento-card">
+            <div class="conv-b-icon"><i class="lni lni-mobile"></i></div>
+            <h3>{partner.plan.appsTitle}</h3>
+            <p>{partner.plan.appsDesc}</p>
+            <div class="conv-chips-row">
+              <span class="conv-chip">APP STORE</span>
+              <span class="conv-chip">GOOGLE PLAY</span>
+            </div>
+          </div>
+
+          <div class="conv-bento-card">
+            <div class="conv-b-icon"><i class="lni lni-phone"></i></div>
+            <h3>{partner.plan.minutesTitle}</h3>
+            <p>{partner.plan.minutesDesc}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FISCAL BENEFIT SECTION -->
+    <section class="fiscal-benefit-section conv-dark-section conv-fiscal-section">
+      <div class="container">
+        <div class="conv-fiscal-grid">
+          <div>
+            <span class="conv-kicker-light">{partner.fiscal.badge}</span>
+            <h2>
+              {partner.fiscal.titleLine1} <br />
+              <span class="conv-accent-light">{partner.fiscal.titleHighlight}</span>.
+            </h2>
+            {partner.fiscal.paragraphsHtml.map((html) => (
+              <p class="conv-fiscal-p" set:html={html} />
+            ))}
+          </div>
+
+          <div class="conv-invoice-card">
+            <div class="conv-invoice-top">
+              <i class="lni lni-files"></i>
+              <span class="conv-valid-pill">VALIDEZ OFICIAL</span>
+            </div>
+            <div class="conv-invoice-rows">
+              <div>
+                <span>Emisor</span>
+                <strong>{partner.fiscal.emitter}</strong>
+              </div>
+              <div>
+                <span>Domicilio Fiscal</span>
+                <strong>{partner.fiscal.domicile}</strong>
+              </div>
+              <div>
+                <span>Uso CFDI</span>
+                <strong>G03 - Gastos en general</strong>
+              </div>
+              <div>
+                <span>CFDI v4.0</span>
+                <strong class="conv-accent-light">Vigente y Timbrado</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PLATFORM SECTION (3CX) -->
+    <section class="platform-section conv-platform-section">
+      <div class="container">
+        <div class="conv-platform-grid">
+          <div>
+            <span class="conv-badge">{partner.platform.kicker}</span>
+            <h2>
+              Desarrollado sobre <span class="conv-accent">3CX</span>.
+            </h2>
+            <p class="conv-platform-desc" set:html={partner.platform.descriptionHtml} />
+
+            <div class="conv-platform-feats">
+              <div>
+                <h4>{partner.platform.feature1Title}</h4>
+                <p>{partner.platform.feature1Desc}</p>
+              </div>
+              <div>
+                <h4>{partner.platform.feature2Title}</h4>
+                <p>{partner.platform.feature2Desc}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="conv-platform-visual">
+            <img
+              src="/images/Slider-Banner-Home-Page-NO-AI-Recep-Feature-1014x540-px.webp"
+              alt="3CX Features and Console Layout"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <MarketingContact whatsappMessage={partner.hero.whatsappMessage} />
+  </main>
+</MarketingLayout>
+
+<style>
+  .conv-stage {
+    background: #ffffff;
+    color: var(--color-deep-slate);
+  }
+
+  .conv-accent {
+    color: var(--color-purple-accent);
+  }
+
+  .conv-accent-light {
+    color: #c084fc;
+  }
+
+  .conv-hero {
+    padding: clamp(112px, 14vh, 152px) 0 84px;
+    background: #ffffff;
+  }
+
+  .conv-hero-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .conv-pill,
+  .conv-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .conv-dot,
+  .conv-dot-sm {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--color-purple-accent);
+  }
+
+  .conv-dot-sm {
+    width: 6px;
+    height: 6px;
+  }
+
+  .conv-title {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.08;
+    margin: 0 0 18px;
+  }
+
+  .conv-lead {
+    font-size: 1.12rem;
+    line-height: 1.68;
+    color: #475569;
+    max-width: 600px;
+    margin: 0 0 28px;
+  }
+
+  .conv-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .conv-btn-primary,
+  .conv-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .conv-btn-primary {
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+  }
+
+  .conv-btn-primary:hover {
+    background: var(--color-purple-accent);
+  }
+
+  .conv-btn-outline {
+    background: #ffffff;
+    color: var(--color-midnight-ink);
+    border: 1px solid rgba(15, 23, 42, 0.16);
+  }
+
+  .conv-locations {
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    padding-top: 16px;
+    max-width: 560px;
+  }
+
+  .conv-loc-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-midnight-ink);
+    margin-bottom: 6px;
+  }
+
+  .conv-locations p {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .conv-cobrand-card {
+    background: linear-gradient(145deg, var(--color-midnight-ink) 0%, #1e1b4b 100%);
+    color: #ffffff;
+    border-radius: 28px;
+    padding: 40px;
+    box-shadow: 0 24px 54px -20px rgba(15, 23, 42, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .conv-cobrand-logos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .conv-telvy-logo {
+    height: 26px;
+    width: auto;
+    filter: brightness(0) invert(1);
+  }
+
+  .conv-times {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 20px;
+  }
+
+  .conv-partner-mark {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .conv-partner-mark span {
+    color: #c084fc;
+  }
+
+  .conv-card-kicker {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 8px;
+  }
+
+  .conv-card-price {
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: clamp(2.8rem, 4vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 24px;
+  }
+
+  .conv-card-price span {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #c084fc;
+  }
+
+  .conv-card-list {
+    list-style: none;
+    padding: 20px 0 0;
+    margin: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .conv-card-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #e2e8f0;
+  }
+
+  .conv-card-list i {
+    color: #c084fc;
+  }
+
+  .conv-dark-section {
+    padding: 96px 0;
+    background: linear-gradient(145deg, var(--color-midnight-ink) 0%, #1e1b4b 100%);
+    color: #ffffff;
+  }
+
+  .conv-section-head {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 52px;
+  }
+
+  .conv-section-head h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.12;
+    margin: 0 0 14px;
+  }
+
+  .conv-head-light h2 {
+    color: #ffffff;
+  }
+
+  .conv-section-head p {
+    font-size: 1.08rem;
+    color: #64748b;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .conv-head-light p {
+    color: #cbd5e1;
+  }
+
+  .conv-kicker-light {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 14px;
+  }
+
+  .conv-channels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .conv-channel-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+
+  .conv-ch-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+
+  .conv-ch-wa {
+    background: rgba(37, 211, 102, 0.14);
+    color: #25d366;
+  }
+
+  .conv-ch-msg {
+    background: rgba(59, 130, 246, 0.14);
+    color: #60a5fa;
+  }
+
+  .conv-ch-web {
+    background: rgba(192, 132, 252, 0.16);
+    color: #c084fc;
+  }
+
+  .conv-ch-phone {
+    background: rgba(99, 102, 241, 0.16);
+    color: #a5b4fc;
+  }
+
+  .conv-channel-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.2rem;
+    color: #ffffff;
+    margin: 0 0 10px;
+  }
+
+  .conv-channel-card p {
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .conv-plan-section {
+    padding: 96px 0;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .conv-old-price {
+    color: #94a3b8;
+    text-decoration: line-through;
+    font-weight: 400;
+  }
+
+  .conv-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .conv-bento-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 32px;
+  }
+
+  .conv-bento-wide {
+    grid-column: span 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .conv-b-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+  }
+
+  .conv-bento-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.25rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 10px;
+  }
+
+  .conv-bento-card p {
+    font-size: 0.95rem;
+    line-height: 1.62;
+    color: #475569;
+    margin: 0;
+  }
+
+  .conv-bento-price {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .conv-bento-price strong {
+    display: block;
+    font-family: 'Space Grotesk', var(--font-sans);
+    font-size: clamp(2.8rem, 4.5vw, 4rem);
+    color: var(--color-midnight-ink);
+    line-height: 1;
+  }
+
+  .conv-bento-price span {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .conv-chips-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .conv-chip {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+  }
+
+  .conv-chips-row .conv-chip {
+    margin-top: 0;
+  }
+
+  .conv-fiscal-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .conv-fiscal-section h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: #ffffff;
+    line-height: 1.12;
+    margin: 0 0 18px;
+  }
+
+  .conv-fiscal-p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #cbd5e1;
+    margin: 0 0 16px;
+  }
+
+  .conv-invoice-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 36px;
+  }
+
+  .conv-invoice-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .conv-invoice-top i {
+    font-size: 36px;
+    color: #c084fc;
+  }
+
+  .conv-valid-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(52, 211, 153, 0.1);
+    padding: 5px 12px;
+    border-radius: 9999px;
+  }
+
+  .conv-invoice-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .conv-invoice-rows > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13.5px;
+  }
+
+  .conv-invoice-rows > div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .conv-invoice-rows span {
+    color: #94a3b8;
+  }
+
+  .conv-platform-section {
+    padding: 96px 0;
+    background: #ffffff;
+  }
+
+  .conv-platform-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .conv-platform-section h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--color-midnight-ink);
+    margin: 0 0 18px;
+  }
+
+  .conv-platform-desc {
+    font-size: 1.08rem;
+    line-height: 1.7;
+    color: #475569;
+    margin: 0 0 28px;
+  }
+
+  .conv-platform-feats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .conv-platform-feats h4 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 6px;
+  }
+
+  .conv-platform-feats p {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .conv-platform-visual {
+    background: #414342;
+    border-radius: 24px;
+    padding: 10px;
+    box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.2);
+  }
+
+  .conv-platform-visual img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+  }
+
+  @media (max-width: 1024px) {
+    .conv-hero-grid,
+    .conv-fiscal-grid,
+    .conv-platform-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .conv-channels-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .conv-bento-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .conv-bento-wide {
+      grid-column: span 1;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .conv-bento-price {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .conv-channels-grid,
+    .conv-platform-feats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

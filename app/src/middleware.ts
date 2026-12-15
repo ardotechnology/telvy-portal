@@ -102,7 +102,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/hazte-partner' ||
     pathname === '/hazte-partner/' ||
     pathname === '/soluciones-pyme' ||
-    pathname === '/soluciones-pyme/';
+    pathname === '/soluciones-pyme/' ||
+    pathname === '/gpd' ||
+    pathname === '/gpd/' ||
+    pathname === '/punto180' ||
+    pathname === '/punto180/' ||
+    pathname === '/sap-office' ||
+    pathname === '/sap-office/' ||
+    pathname === '/linkwork' ||
+    pathname === '/linkwork/' ||
+    pathname === '/centros' ||
+    pathname === '/centros/';
 
   if (esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
     return next();

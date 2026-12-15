@@ -1,0 +1,8 @@
+---
+import PartnerConvenioPage from '../../components/marketing/PartnerConvenioPage.astro';
+import { PARTNERS_CONVENIO } from '../../data/partners_convenio';
+
+export const prerender = true;
+---
+
+<PartnerConvenioPage partner={PARTNERS_CONVENIO.linkwork} />

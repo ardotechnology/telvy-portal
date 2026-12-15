@@ -1,0 +1,914 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import MarketingContact from '../../components/marketing/MarketingContact.astro';
+
+export const prerender = true;
+
+const waCotizar =
+  'https://wa.me/524429803200?text=' +
+  encodeURIComponent(
+    'Hola, me interesa COTIZAR la solución de telefonía y redes para mi Centro de Negocios / Coworking desde la sección /centros/'
+  );
+const waEspecialista =
+  'https://wa.me/524429803200?text=' +
+  encodeURIComponent(
+    'Hola, deseo HABLAR CON UN ESPECIALISTA en telecomunicaciones para Coworkings y Oficinas Virtuales desde /centros/'
+  );
+
+const faqs = [
+  {
+    q: '1. ¿Cómo ayuda Telvy a evitar pérdidas financieras en el consumo telefónico de mis inquilinos?',
+    a: 'Implementamos software administrativo multi-tenant con esquemas de prepago o pospago supervisado. Puedes asignar bolsas de minutos o límites de crédito por cada oficina o cuenta virtual, evitando sorpresas al cierre de mes y eliminando el riesgo de cobranza vencida.'
+  },
+  {
+    q: '2. ¿Los recibos telefónicos timbrados por el SAT ayudan a comercializar Membresías de Oficina Virtual?',
+    a: 'Definitivamente. El recibo telefónico oficial CFDI 4.0 con dirección del centro es un documento muy valorado por las empresas para integrar sus expedientes corporativos y bancarios. Poder facilitarlo convierte a tu centro en la opción preferida frente a coworkings que no emiten facturación timbrada.'
+  },
+  {
+    q: '3. ¿Qué sucede si mi centro ya cuenta con conmutadores o equipos de red instalados?',
+    a: 'No requieres reemplazar tu infraestructura. Somos agnósticos en la tecnología: nos integramos y brindamos soporte sobre plataformas existentes (como 3CX, FreePBX, Issabel, Yeastar o Asterisk), optimizando la capa de troncales SIP y la distribución de red sin tirar tu inversión previa.'
+  },
+  {
+    q: '4. ¿Qué tan rápido puedo aprovisionar una nueva línea para un inquilino nuevo?',
+    a: 'El alta de extensiones virtuales y números DID locales se realiza en cuestión de minutos desde el panel de control. Si el cliente solicita traer sus números existentes desde otro proveedor, ejecutamos la portabilidad en un lapso de 24 a 48 horas de forma totalmente transparente.'
+  }
+];
+---
+
+<MarketingLayout
+  title="Telecomunicaciones para Centros de Negocios y Coworkings | Telvy"
+  description="Más de 10 años de experiencia diseñando soluciones de telefonía, redes y administración de cuentas para centros de negocios y coworkings con validez fiscal."
+  canonical="https://telvy.net/centros/"
+  pathname="/centros/"
+  whatsappUrl={waCotizar}
+>
+  <main class="cen-stage">
+    <!-- 1. HERO SECTION -->
+    <section class="hero-internal cen-hero">
+      <div class="container">
+        <div class="cen-hero-inner">
+          <div class="cen-pill-light">
+            <span class="cen-dot-light"></span>
+            <span>ESPECIALISTAS EN CENTROS DE NEGOCIOS Y COWORKINGS</span>
+          </div>
+
+          <h1>
+            Un internet que se cae o una llamada perdida <br />
+            <span class="cen-accent-light">te cuesta la cancelación de tus inquilinos.</span>
+          </h1>
+
+          <p class="cen-hero-lead">
+            Convierte la conectividad de tu coworking u oficina virtual en tu mayor activo de venta. Diseñamos redes
+            redundantes de alta velocidad, conmutadores cloud multi-tenant y recibos telefónicos timbrados por el SAT
+            que permiten a tus miembros acreditar domicilio fiscal. Cero fugas de cobranza y 100% de continuidad
+            operativa.
+          </p>
+
+          <div class="cen-cta-row">
+            <a href={waCotizar} target="_blank" rel="noopener noreferrer" class="cen-btn-purple">
+              <span>COTIZAR PARA MI CENTRO</span>
+              <i class="lni lni-whatsapp"></i>
+            </a>
+            <a href={waEspecialista} target="_blank" rel="noopener noreferrer" class="cen-btn-glass">
+              <span>HABLAR CON UN ESPECIALISTA</span>
+              <i class="lni lni-whatsapp"></i>
+            </a>
+          </div>
+
+          <div class="cen-hero-foot">
+            <strong>MÁS DE 10 AÑOS DE EXPERIENCIA EN EL SECTOR</strong>
+            <p>Redes de Alta Velocidad • Numeración Nacional • Recibo Fiscal Timbrado • PBX Cloud Redundante</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXPERIENCE SECTION -->
+    <section class="experience-section cen-exp-section">
+      <div class="container">
+        <div class="cen-exp-grid">
+          <div>
+            <span class="cen-badge">ESPECIALISTAS EN ESPACIOS FLEXIBLES</span>
+            <h2>
+              Eliminamos el caos tecnológico para que te enfoques en <span class="cen-accent">rentar más m²</span>.
+            </h2>
+            <p class="cen-p">
+              Administrar la telefonía y red de decenas de empresas en un mismo inmueble sin las herramientas correctas
+              es una pesadilla operativa. Con <strong>Telvy</strong>, automatizas la asignación de extensiones por
+              oficina, controlas el consumo por usuario en tiempo real y abres nuevas fuentes de ingresos sin carga de
+              soporte para tu personal.
+            </p>
+            <p class="cen-p">
+              Con más de 10 años respaldando centros de negocios en México, construimos la arquitectura tecnológica que
+              hace que tu coworking destaque frente a la competencia y retenga inquilinos por años.
+            </p>
+          </div>
+
+          <div class="cen-exp-cards">
+            <div class="cen-card">
+              <div class="cen-icon"><i class="lni lni-network"></i></div>
+              <h4>Redes Redundantes</h4>
+              <p>
+                Conexión simétrica estructurada y segmentada para que el consumo de un inquilino no afecte a los demás.
+              </p>
+            </div>
+            <div class="cen-card">
+              <div class="cen-icon"><i class="lni lni-code"></i></div>
+              <h4>Control de Cobranza</h4>
+              <p>
+                Software multi-tenant que asigna límites de crédito y saldos prepago para evitar fugas financieras.
+              </p>
+            </div>
+            <div class="cen-card">
+              <div class="cen-icon"><i class="lni lni-phone"></i></div>
+              <h4>Portabilidad Rápida</h4>
+              <p>Migramos las líneas fijas de tus nuevos inquilinos en 24h sin interrumpir sus ventas.</p>
+            </div>
+            <div class="cen-card">
+              <div class="cen-icon"><i class="lni lni-cloud"></i></div>
+              <h4>PBX Cloud Administrado</h4>
+              <p>Aprovisiona extensiones de forma instantánea al firmar nuevos contratos de oficina.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. OMNICHANNEL SECTION -->
+    <section class="omnicanal-integration-section cen-dark-section">
+      <div class="container">
+        <div class="cen-head cen-head-light">
+          <span class="cen-kicker-light">DIFERENCIADOR COMERCIAL DE ALTO IMPACTO</span>
+          <h2>
+            Multiplica el valor de tus membresías agregando <span class="cen-accent-light">Omnicanalidad &amp; WhatsApp</span>.
+          </h2>
+          <p>
+            No solo les rentes un escritorio. Ofrece a tus inquilinos una plataforma unificada donde puedan atender sus
+            llamadas corporativas, mensajes de WhatsApp Business y chat de su sitio web en un solo lugar. Tu centro se
+            vuelve indispensable para sus ventas.
+          </p>
+        </div>
+
+        <div class="cen-channels-grid">
+          <div class="cen-channel-card">
+            <div class="cen-ch-icon cen-ch-wa"><i class="lni lni-whatsapp"></i></div>
+            <h3>WhatsApp Business</h3>
+            <p>
+              Sus miembros podrán responder mensajes, compartir catálogos y automatizar respuestas de su cuenta de
+              WhatsApp Business directamente en el conmutador, asignando chats a múltiples agentes.
+            </p>
+          </div>
+          <div class="cen-channel-card">
+            <div class="cen-ch-icon cen-ch-msg"><i class="lni lni-comments"></i></div>
+            <h3>Facebook Messenger</h3>
+            <p>
+              Centraliza las consultas de la página de Facebook de cada empresa. Los agentes podrán responder mensajes
+              de forma rápida y eficiente en el mismo tablero.
+            </p>
+          </div>
+          <div class="cen-channel-card">
+            <div class="cen-ch-icon cen-ch-web"><i class="lni lni-wechat"></i></div>
+            <h3>Web Chat</h3>
+            <p>
+              Convierte visitantes en clientes. Instala el widget de chat en vivo en tu sitio web y atiende consultas al
+              instante, transfiriendo chats a llamadas con un solo clic.
+            </p>
+          </div>
+          <div class="cen-channel-card">
+            <div class="cen-ch-icon cen-ch-phone"><i class="lni lni-phone"></i></div>
+            <h3>Llamadas Telefónicas</h3>
+            <p>
+              Telefonía IP con Voz HD. Sus miembros podrán realizar y recibir llamadas corporativas desde extensiones de
+              oficina, computadoras o teléfonos móviles con seguridad encriptada.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PLAN / MANAGEMENT SECTION -->
+    <section class="plan-details-section cen-plan-section">
+      <div class="container">
+        <div class="cen-head">
+          <span class="cen-badge">HERRAMIENTAS DE GESTIÓN</span>
+          <h2>
+            Control y Transparencia <span class="cen-accent">Absolutos</span>.
+          </h2>
+          <p>
+            Simplifique el control operativo de su centro y ofrezca a sus clientes finales herramientas modernas de
+            autogestión y pago.
+          </p>
+        </div>
+
+        <div class="cen-bento-grid">
+          <div class="cen-card cen-bento-wide">
+            <div class="cen-wide-copy">
+              <div class="cen-icon"><i class="lni lni-layers"></i></div>
+              <h3>Gestión de Cuentas para el Centro</h3>
+              <p>
+                Nuestras herramientas administrativas le permiten saber en todo momento qué servicios tiene contratados
+                el centro, qué tarifas aplican y qué cliente tiene asignada cada línea o extensión. Elimine errores
+                administrativos y fugas de cobranza con un inventario en tiempo real.
+              </p>
+            </div>
+            <div class="cen-resource-box">
+              <span class="cen-resource-label">ASIGNACIÓN DE RECURSOS</span>
+              <div><span>Oficina 104 - Empresa A</span><strong>Ext. 1001, 1002</strong></div>
+              <div><span>Oficina 108 - Empresa B</span><strong>Ext. 1005</strong></div>
+              <div><span>Virtual 22 - Empresa C</span><strong>Línea Local DID</strong></div>
+            </div>
+          </div>
+
+          <div class="cen-card">
+            <div class="cen-icon"><i class="lni lni-stats-up"></i></div>
+            <h3>Portal del Cliente</h3>
+            <p>
+              El cliente final tiene acceso inmediato a su propio panel de autogestión, donde puede consultar consumos y
+              ver el detalle de llamadas entrantes y salientes en tiempo real.
+            </p>
+          </div>
+
+          <div class="cen-card">
+            <div class="cen-icon"><i class="lni lni-wallet"></i></div>
+            <h3>Prepago / Pospago</h3>
+            <p>
+              Flexibilidad financiera total. Podemos habilitar esquemas de prepago para controlar el consumo sin
+              riesgos, o pospago con límites de crédito asignados por cuenta.
+            </p>
+          </div>
+
+          <div class="cen-card">
+            <div class="cen-icon"><i class="lni lni-credit-cards"></i></div>
+            <h3>Cobranza Nacional</h3>
+            <p>
+              Los clientes pueden pagar su consumo telefónico directamente en cualquier tienda OXXO de la república,
+              Walmart, Sam's Club, Farmacias Guadalajara, o vía tarjetas bancarias.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FISCAL BENEFIT SECTION -->
+    <section class="fiscal-benefit-section cen-dark-section">
+      <div class="container">
+        <div class="cen-fiscal-grid">
+          <div>
+            <span class="cen-kicker-light">HERRAMIENTA CLAVE PARA OFICINAS VIRTUALES</span>
+            <h2>
+              El impulso comercial que necesita tu servicio de <br />
+              <span class="cen-accent-light">Oficina Virtual</span>.
+            </h2>
+            <p class="cen-fiscal-p">
+              Tus clientes virtuales necesitan acreditar su domicilio fiscal ante bancos e instituciones fiscales de
+              forma 100% transparente. En <strong>Telvy</strong> expedimos cada mes un recibo telefónico oficial CFDI
+              4.0 debidamente timbrado por los servicios de conectividad contratados en tu centro.
+            </p>
+            <p class="cen-fiscal-p">
+              Facilita a tus inquilinos un comprobante de servicio oficial que fortalece su expediente corporativo,
+              permitiéndote cerrar más contratos de oficina virtual con la mayor certeza operativa del mercado.
+            </p>
+          </div>
+
+          <div class="cen-invoice-card">
+            <div class="cen-invoice-top">
+              <i class="lni lni-files"></i>
+              <span class="cen-valid-pill">VALIDEZ FISCAL CFDI</span>
+            </div>
+            <div class="cen-invoice-rows">
+              <div><span>Servicio</span><strong>Telecomunicaciones</strong></div>
+              <div><span>Uso de Factura</span><strong>Gastos de Operación</strong></div>
+              <div><span>Timbrado SAT</span><strong class="cen-accent-light">CFDI 4.0 Válido</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PLATFORM SECTION -->
+    <section class="platform-section cen-platform-section">
+      <div class="container">
+        <div class="cen-platform-grid">
+          <div>
+            <span class="cen-badge">TECNOLOGÍA A LA MEDIDA</span>
+            <h2>
+              Diseño e <span class="cen-accent">Integración</span>.
+            </h2>
+            <p class="cen-p">
+              Cada centro de negocios es único. Por eso, <strong>somos agnósticos en la tecnología</strong>: no le
+              imponemos una plataforma cerrada. Diseñamos e implementamos la solución técnica que su centro o coworking
+              requiere, integrando y dando soporte a las marcas líderes y sistemas de código abierto más estables de la
+              industria.
+            </p>
+            <p class="cen-p">
+              Hemos construido redes complejas para múltiples sedes, desarrollado software administrativo a la medida y
+              apoyado a administradores en la gestión de cableado, telefonía, numeración, troncales SIP y PBX Cloud
+              sobre plataformas como 3CX, FreePBX, Issabel, Yeastar, VitalPBX y Asterisk.
+            </p>
+            <div class="cen-plat-feats">
+              <div>
+                <h4>Gestión Tecnológica</h4>
+                <p>Nos hacemos cargo del soporte, troncales y PBX para que usted se enfoque en rentar oficinas.</p>
+              </div>
+              <div>
+                <h4>Aprovisionamiento Rápido</h4>
+                <p>Sus clientes configuran su conmutador virtual de forma inmediata y automática.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="cen-tech-box">
+            <span class="cen-tech-label">TECNOLOGÍAS QUE INTEGRAMOS</span>
+            <div class="cen-tech-grid">
+              <div class="cen-tech-item"><img src="/images/3CX-Logo.wine_.png" alt="3CX" /></div>
+              <div class="cen-tech-item">
+                <img src="/images/Sangoma_FreePBX_Logo_RGB_hori-pos-e1588854523908.png" alt="FreePBX" />
+              </div>
+              <div class="cen-tech-item"><img src="/images/issabel.png" alt="Issabel" /></div>
+              <div class="cen-tech-item"><img src="/images/yeastar-logo.svg" alt="Yeastar" /></div>
+              <div class="cen-tech-item"><img src="/images/asterisk.png" alt="Asterisk" /></div>
+              <div class="cen-tech-item cen-tech-dark">
+                <img src="/images/vitalpbx-logo-white-variant.png" alt="VitalPBX" />
+              </div>
+            </div>
+            <span class="cen-tech-foot">Y MÁS SOLUCIONES DE COMUNICACIÓN</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FAQ SECTION -->
+    <section class="faq-section cen-faq-section">
+      <div class="container">
+        <div class="cen-head">
+          <span class="cen-badge">RESPUESTAS DIRECTAS</span>
+          <h2>
+            Preguntas Frecuentes para <span class="cen-accent">Administradores</span>
+          </h2>
+        </div>
+
+        <div class="cen-faq-list">
+          {faqs.map((item) => (
+            <div class="cen-faq-card">
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <MarketingContact whatsappMessage="Hola, me interesa cotizar la solución de telefonía y redes para mi Centro de Negocios / Coworking." />
+  </main>
+</MarketingLayout>
+
+<style>
+  .cen-stage {
+    background: #ffffff;
+    color: var(--color-deep-slate);
+  }
+
+  .cen-accent {
+    color: var(--color-purple-accent);
+  }
+
+  .cen-accent-light {
+    color: #c084fc;
+  }
+
+  .cen-hero {
+    min-height: 76vh;
+    display: flex;
+    align-items: center;
+    padding: clamp(120px, 16vh, 168px) 0 88px;
+    background:
+      linear-gradient(to right, rgba(15, 23, 42, 0.92) 32%, rgba(15, 23, 42, 0.56) 100%),
+      url('/images/coworking-hero.jpeg') no-repeat center center;
+    background-size: cover;
+    color: #ffffff;
+  }
+
+  .cen-hero-inner {
+    max-width: 780px;
+  }
+
+  .cen-pill-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(192, 132, 252, 0.14);
+    border: 1px solid rgba(192, 132, 252, 0.35);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #ffffff;
+    margin-bottom: 20px;
+  }
+
+  .cen-dot-light {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #c084fc;
+  }
+
+  .cen-hero h1 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 1.1;
+    color: #ffffff;
+    margin: 0 0 18px;
+  }
+
+  .cen-hero-lead {
+    font-size: 1.12rem;
+    line-height: 1.68;
+    color: #e2e8f0;
+    margin: 0 0 28px;
+  }
+
+  .cen-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .cen-btn-purple,
+  .cen-btn-glass {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .cen-btn-purple {
+    background: var(--color-purple-accent);
+    color: #ffffff;
+  }
+
+  .cen-btn-glass {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
+
+  .cen-hero-foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 16px;
+  }
+
+  .cen-hero-foot strong {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+
+  .cen-hero-foot p {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .cen-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: rgba(126, 34, 206, 0.07);
+    border: 1px solid rgba(126, 34, 206, 0.16);
+    color: var(--color-purple-accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .cen-kicker-light {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 14px;
+  }
+
+  .cen-exp-section,
+  .cen-faq-section {
+    padding: 96px 0;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .cen-exp-grid,
+  .cen-fiscal-grid,
+  .cen-platform-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .cen-exp-section h2,
+  .cen-platform-section h2,
+  .cen-head h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--color-midnight-ink);
+    line-height: 1.12;
+    margin: 0 0 18px;
+  }
+
+  .cen-p {
+    font-size: 1.05rem;
+    line-height: 1.72;
+    color: #475569;
+    margin: 0 0 16px;
+  }
+
+  .cen-exp-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .cen-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 28px;
+  }
+
+  .cen-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .cen-card h3,
+  .cen-card h4 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.15rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 8px;
+  }
+
+  .cen-card p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .cen-dark-section {
+    padding: 96px 0;
+    background: linear-gradient(145deg, var(--color-midnight-ink) 0%, #1e1b4b 100%);
+    color: #ffffff;
+  }
+
+  .cen-dark-section h2 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: #ffffff;
+    line-height: 1.12;
+    margin: 0 0 16px;
+  }
+
+  .cen-head {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 48px;
+  }
+
+  .cen-head p {
+    font-size: 1.05rem;
+    color: #64748b;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .cen-head-light p {
+    color: #cbd5e1;
+  }
+
+  .cen-channels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .cen-channel-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px 22px;
+    text-align: center;
+  }
+
+  .cen-ch-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+
+  .cen-ch-wa {
+    background: rgba(37, 211, 102, 0.14);
+    color: #25d366;
+  }
+
+  .cen-ch-msg {
+    background: rgba(59, 130, 246, 0.14);
+    color: #60a5fa;
+  }
+
+  .cen-ch-web {
+    background: rgba(192, 132, 252, 0.16);
+    color: #c084fc;
+  }
+
+  .cen-ch-phone {
+    background: rgba(99, 102, 241, 0.16);
+    color: #a5b4fc;
+  }
+
+  .cen-channel-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.15rem;
+    color: #ffffff;
+    margin: 0 0 10px;
+  }
+
+  .cen-channel-card p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin: 0;
+  }
+
+  .cen-plan-section,
+  .cen-platform-section {
+    padding: 96px 0;
+    background: #ffffff;
+  }
+
+  .cen-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .cen-bento-wide {
+    grid-column: span 3;
+    background: #fafafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .cen-wide-copy {
+    flex: 1.2;
+  }
+
+  .cen-resource-box {
+    flex: 0.8;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cen-resource-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: #64748b;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .cen-resource-box > div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+
+  .cen-resource-box strong {
+    color: var(--color-purple-accent);
+  }
+
+  .cen-fiscal-p {
+    font-size: 1.05rem;
+    line-height: 1.72;
+    color: #cbd5e1;
+    margin: 0 0 16px;
+  }
+
+  .cen-invoice-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 36px;
+  }
+
+  .cen-invoice-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .cen-invoice-top i {
+    font-size: 36px;
+    color: #c084fc;
+  }
+
+  .cen-valid-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: #34d399;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(52, 211, 153, 0.1);
+    padding: 5px 12px;
+    border-radius: 9999px;
+  }
+
+  .cen-invoice-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cen-invoice-rows > div {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 13.5px;
+  }
+
+  .cen-invoice-rows > div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .cen-invoice-rows span {
+    color: #94a3b8;
+  }
+
+  .cen-plat-feats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .cen-plat-feats h4 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 6px;
+  }
+
+  .cen-plat-feats p {
+    font-size: 0.9rem;
+    color: #64748b;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .cen-tech-box {
+    background: #fafafc;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 24px;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .cen-tech-label,
+  .cen-tech-foot {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #64748b;
+  }
+
+  .cen-tech-label {
+    margin-bottom: 20px;
+  }
+
+  .cen-tech-foot {
+    margin-top: 20px;
+  }
+
+  .cen-tech-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .cen-tech-item {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    height: 70px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cen-tech-dark {
+    background: var(--color-midnight-ink);
+    border-color: var(--color-midnight-ink);
+  }
+
+  .cen-tech-item img {
+    max-height: 36px;
+    max-width: 90%;
+    object-fit: contain;
+  }
+
+  .cen-faq-list {
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cen-faq-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+    padding: 28px;
+  }
+
+  .cen-faq-card h3 {
+    font-family: 'Offside', var(--font-serif), sans-serif;
+    font-size: 1.12rem;
+    color: var(--color-midnight-ink);
+    margin: 0 0 10px;
+  }
+
+  .cen-faq-card p {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: #475569;
+    margin: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .cen-exp-grid,
+    .cen-fiscal-grid,
+    .cen-platform-grid,
+    .cen-bento-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cen-bento-wide {
+      grid-column: span 1;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .cen-channels-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .cen-exp-cards,
+    .cen-channels-grid,
+    .cen-plat-feats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
