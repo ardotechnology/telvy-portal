@@ -1,5 +1,19 @@
+import crypto from 'node:crypto';
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { defineMiddleware } from 'astro:middleware';
+
+function validarClaveIntegracionInterna(authorizationHeader: string | null): boolean {
+  const expected = (process.env.SENTINEL_INTEGRACION_KEY || '').trim();
+  if (!expected || !authorizationHeader) return false;
+  const match = authorizationHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) return false;
+  const provided = match[1].trim();
+  if (!provided) return false;
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  const providedBuf = Buffer.from(provided, 'utf8');
+  if (expectedBuf.length !== providedBuf.length) return false;
+  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+}
 
 function esRutaAssetEstatico(pathname: string): boolean {
   if (
@@ -47,6 +61,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   });
 
+  // #44: /api/interno/* NO es ruta pública — guardia explícita por SENTINEL_INTEGRACION_KEY (defensa en profundidad)
+  if (pathname.startsWith('/api/interno/')) {
+    if (!validarClaveIntegracionInterna(context.request.headers.get('Authorization'))) {
+      return new Response(
+        JSON.stringify({ ok: false, error: 'No autorizado' }),
+        { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+      );
+    }
+    context.locals.user = null;
+    context.locals.portalCuenta = null;
+    return next();
+  }
+
   // Rutas públicas que no requieren autenticación
   const isPublicRoute =
     pathname === '/login' ||
@@ -57,15 +84,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/alta-confirmada' ||
     pathname === '/verificacion-identidad' ||
     pathname.startsWith('/api/publico/') ||
-    pathname.startsWith('/api/interno/') ||
     pathname.startsWith('/_astro') ||
     pathname.startsWith('/api/auth') ||
     pathname === '/favicon.ico';
 
-  // AM3: las rutas de API públicas, internas server-to-server y /alta-confirmada nunca cargan ni operan sobre una sesión ajena
+  // AM3: las rutas de API públicas y /alta-confirmada nunca cargan ni operan sobre una sesión ajena
   if (
     pathname.startsWith('/api/publico/') ||
-    pathname.startsWith('/api/interno/') ||
     pathname === '/alta-confirmada' ||
     pathname === '/verificacion-identidad'
   ) {

@@ -4,6 +4,7 @@ import {
   resolverServidorClienteMotor
 } from '../../../../lib/sentinel_fiscales.ts';
 import {
+  construirIdempotencyKeyRecarga,
   obtenerCatalogoRecargasSentinel,
   obtenerMisRecargasSentinel,
   venderRecargaSentinel
@@ -97,14 +98,33 @@ export const POST: APIRoute = async ({ request, locals }) => {
     .replace(/\/+$/, '');
   const volverA = `${portalPublicOrigin}/cuenta/recargas`;
 
+  const precioPlanCatalogo =
+    body.precio_plan_catalogo !== undefined && body.precio_plan_catalogo !== null
+      ? Number(body.precio_plan_catalogo)
+      : null;
+  // #43: Clave determinista derivada de la operación (cliente + denominación + intento_id opcional)
+  const intentoId =
+    String(
+      body.intento_id ||
+        body.intentoId ||
+        body.idempotency_key ||
+        body.idempotencyKey ||
+        request.headers.get('Idempotency-Key') ||
+        ''
+    ).trim() || null;
+  const idempotencyKey = construirIdempotencyKeyRecarga({
+    clienteId,
+    denominacionId,
+    precioPlanCatalogo,
+    intentoId
+  });
+
   const res = await venderRecargaSentinel({
     clienteId,
     denominacionId,
-    precioPlanCatalogo:
-      body.precio_plan_catalogo !== undefined && body.precio_plan_catalogo !== null
-        ? Number(body.precio_plan_catalogo)
-        : null,
-    volverA
+    precioPlanCatalogo,
+    volverA,
+    idempotencyKey
   });
 
   return new Response(JSON.stringify(res), {

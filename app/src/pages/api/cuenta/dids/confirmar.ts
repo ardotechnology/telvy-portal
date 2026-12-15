@@ -1,6 +1,21 @@
 import type { APIRoute } from 'astro';
-import crypto from 'node:crypto';
 import { checkActionRateLimit } from '../../../../lib/rate_limiter';
+
+/**
+ * #22: Construye una Idempotency-Key determinista para confirmar compra de DID
+ * (cliente + did + destino + opcional reserva_id), evitando UUIDs aleatorios por petición.
+ */
+export function construirIdempotencyKeyConfirmarDid(params: {
+  cliente: string;
+  did: string;
+  destinoTipo: string;
+  destino: string;
+  reservaId?: string | null;
+}): string {
+  const base = `did-confirmar:${params.cliente.trim()}:${params.did.trim()}:${params.destinoTipo.trim().toLowerCase()}:${params.destino.trim()}`;
+  const reserva = String(params.reservaId || '').trim();
+  return reserva ? `${base}:${reserva}` : base;
+}
 
 export const POST: APIRoute = async ({ request, locals }) => {
   const user = locals.user;
@@ -63,7 +78,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   const TELVY_GATE_URL = process.env.VOIP_GATE_URL || process.env.TELVY_GATE_URL || 'http://host.docker.internal:4100';
   const CLIENT_API_INTERNAL_KEY = process.env.VOIP_GATE_INTERNAL_KEY || process.env.CLIENT_API_INTERNAL_KEY || '';
-  const idempotencyKey = crypto.randomUUID();
+  const reservaId = String(body.reserva_id || body.reservaId || '').trim() || null;
+  const idempotencyKey = construirIdempotencyKeyConfirmarDid({
+    cliente,
+    did,
+    destinoTipo,
+    destino,
+    reservaId
+  });
 
   try {
     const res = await fetch(`${TELVY_GATE_URL}/v1/cliente/dids/${encodeURIComponent(did)}/confirmar`, {
