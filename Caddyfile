@@ -7,6 +7,7 @@ beta.telvy.net {
     encode gzip
     root * /srv/telvy-web
 
+    header X-Robots-Tag "noindex, nofollow"
     header /js/* Cache-Control "no-store"
     header /css/* Cache-Control "no-store"
 

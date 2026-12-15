@@ -31,14 +31,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
 
   // Nunca instanciar Supabase ni llamar a getUser()/refresco en assets estáticos
-  // ni en páginas públicas de marketing (Fase 1: /cobertura/, /conmutador/, /cobertura-mapa/):
+  // ni en páginas públicas de marketing (Fase 1 y Fase 2):
   if (
     esRutaAssetEstatico(pathname) ||
     pathname === '/cobertura' ||
     pathname === '/cobertura/' ||
     pathname.startsWith('/cobertura-mapa/') ||
     pathname === '/conmutador' ||
-    pathname === '/conmutador/'
+    pathname === '/conmutador/' ||
+    pathname === '/casos-de-estudio' ||
+    pathname === '/casos-de-estudio/' ||
+    pathname.startsWith('/casos-de-estudio/')
   ) {
     return next();
   }

@@ -1,0 +1,584 @@
+---
+import MarketingLayout from '../../../layouts/MarketingLayout.astro';
+import { CASOS_DE_ESTUDIO, type CasoDeEstudio } from '../../../data/casos';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return CASOS_DE_ESTUDIO.map((caso) => ({
+    params: { slug: caso.slug },
+    props: { caso }
+  }));
+}
+
+interface Props {
+  caso: CasoDeEstudio;
+}
+
+const { caso } = Astro.props;
+const otrosCasos = CASOS_DE_ESTUDIO.filter((c) => c.slug !== caso.slug);
+
+const pageTitle = `${caso.title} | Casos de Estudio Telvy`;
+const pageDescription = caso.short_description;
+const pageCanonical = `https://telvy.net/casos-de-estudio/${caso.slug}/`;
+const waUrl = `https://wa.me/524429803200?text=${encodeURIComponent(
+  `¡Me interesa la solución que aplicaron en ${caso.title}!`
+)}`;
+---
+
+<MarketingLayout
+  title={pageTitle}
+  description={pageDescription}
+  pathname={`/casos-de-estudio/${caso.slug}/`}
+  canonical={pageCanonical}
+  cityLinkPrefix="telefonia"
+  whatsappUrl={waUrl}
+>
+  <main>
+    <article class="caso-detail">
+      <!-- Hero -->
+      <section class="caso-hero">
+        <div class="container">
+          <div class="caso-hero-inner">
+            <a href="/casos-de-estudio/" class="caso-back-link">&larr; VOLVER A CASOS</a>
+
+            <div class="caso-meta-row">
+              <span class="caso-category-pill">{caso.category}</span>
+              <span class="caso-client-chip">Cliente: <strong>{caso.client_name}</strong></span>
+            </div>
+
+            <h1 class="caso-hero-title">{caso.title}</h1>
+            <p class="caso-hero-desc">{caso.short_description}</p>
+
+            <div class="caso-features-pills">
+              {caso.features.map((feature) => (
+                <span class="caso-feature-pill">
+                  <span class="caso-feature-dot"></span>
+                  <span>{feature}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div class="caso-hero-visual">
+            <img src={caso.image} alt={caso.title} class="caso-hero-img" />
+            <div class="caso-logo-badge" aria-hidden="true" set:html={caso.logo_html} />
+          </div>
+        </div>
+      </section>
+
+      <!-- El Reto & La Solución -->
+      <section class="caso-story-section">
+        <div class="container">
+          <div class="caso-story-grid">
+            <div class="caso-story-copy">
+              <div class="caso-prose-block" set:html={caso.challenge_html} />
+              <div class="caso-prose-block" set:html={caso.solution_html} />
+            </div>
+
+            <div class="caso-story-media">
+              <div class="caso-sticky-frame">
+                <img src={caso.challenge_image} alt={`El Reto — ${caso.client_name}`} class="caso-challenge-img" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Los Resultados -->
+      <section class="caso-results-section">
+        <div class="container">
+          <div class="caso-section-head">
+            <span class="caso-category-pill">IMPACTO MEDIBLE</span>
+            <h2 class="caso-section-title">Los Resultados</h2>
+          </div>
+
+          <div class="caso-results-grid">
+            {caso.results.map((result) => (
+              <div class="caso-result-card">
+                <i class="lni lni-checkmark-circle"></i>
+                <span>{result}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Tecnologías y CTA -->
+      <section class="caso-tech-cta-section">
+        <div class="container">
+          <div class="caso-tech-cta-grid">
+            <div class="caso-tech-card">
+              <h2 class="caso-tech-title">
+                La tecnología que usamos para ayudar a{' '}
+                <span class="caso-accent">{caso.client_name}</span>.
+              </h2>
+              <div class="caso-tech-pills">
+                {caso.technologies.map((tech) => (
+                  <span class="caso-tech-pill">{tech}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="caso-cta-card">
+              <div class="caso-cta-content">
+                <h2 class="caso-cta-title">¿Está listo para llegar al siguiente nivel?</h2>
+                <a href={waUrl} class="caso-cta-btn" target="_blank" rel="noopener noreferrer">
+                  <span>Hablemos</span>
+                  <i class="lni lni-whatsapp"></i>
+                </a>
+              </div>
+              <img src={caso.image} alt="" class="caso-cta-bg" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ver más Casos de Estudio -->
+      <section class="caso-more-section">
+        <div class="container">
+          <div class="caso-section-head">
+            <span class="caso-category-pill">CASOS DE ESTUDIO</span>
+            <h2 class="caso-section-title">Ver más Casos de Estudio</h2>
+          </div>
+
+          <div class="caso-more-grid">
+            {otrosCasos.map((other) => (
+              <article class="caso-more-card">
+                <a href={`/casos-de-estudio/${other.slug}/`} class="caso-more-link">
+                  <div class="caso-more-media">
+                    <img src={other.image} alt={other.title} class="caso-more-img" loading="lazy" />
+                    <span class="caso-more-badge">{other.category}</span>
+                  </div>
+                  <div class="caso-more-body">
+                    <h3 class="caso-more-title">{other.title}</h3>
+                    <p class="caso-more-desc">{other.short_description}</p>
+                    <span class="caso-more-cta">Ver Más</span>
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+</MarketingLayout>
+
+<style>
+  .caso-hero {
+    padding: clamp(110px, 14vh, 148px) 0 64px;
+    background: var(--color-arctic-canvas);
+  }
+
+  .caso-hero-inner {
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .caso-back-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-deep-slate);
+    text-decoration: none;
+  }
+
+  .caso-back-link:hover {
+    color: var(--color-purple-accent);
+  }
+
+  .caso-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .caso-category-pill {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(126, 34, 206, 0.08);
+    color: var(--color-purple-accent);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .caso-client-chip {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--color-deep-slate);
+  }
+
+  .caso-hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+    line-height: 1.1;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .caso-hero-desc {
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: var(--color-deep-slate);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .caso-features-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 1.75rem;
+  }
+
+  .caso-feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-misty-light);
+    border: 1px solid var(--color-cloud-gray);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-midnight-ink);
+  }
+
+  .caso-feature-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-purple-accent);
+  }
+
+  .caso-hero-visual {
+    margin-top: 3rem;
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    height: clamp(300px, 50vh, 500px);
+    box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.14);
+  }
+
+  .caso-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .caso-logo-badge {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: rgba(11, 15, 25, 0.78);
+    color: #ffffff;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .caso-story-section {
+    padding: 72px 0;
+    background: var(--color-arctic-canvas);
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .caso-story-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .caso-prose-block {
+    margin-bottom: 2.75rem;
+  }
+
+  .caso-prose-block :global(h2) {
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1rem;
+  }
+
+  .caso-prose-block :global(p) {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--color-deep-slate);
+    margin-bottom: 1rem;
+  }
+
+  .caso-sticky-frame {
+    position: sticky;
+    top: 110px;
+    border-radius: 20px;
+    overflow: hidden;
+    height: 460px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.1);
+  }
+
+  .caso-challenge-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .caso-results-section {
+    padding: 72px 0;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .caso-section-head {
+    text-align: center;
+    margin-bottom: 2.75rem;
+  }
+
+  .caso-section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    color: var(--color-midnight-ink);
+    margin-top: 0.75rem;
+  }
+
+  .caso-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .caso-result-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--color-midnight-ink);
+  }
+
+  .caso-result-card i {
+    color: var(--color-purple-accent);
+    font-size: 1.35rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .caso-tech-cta-section {
+    padding: 72px 0;
+    background: var(--color-arctic-canvas);
+  }
+
+  .caso-tech-cta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .caso-tech-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    padding: 2.25rem;
+  }
+
+  .caso-tech-title {
+    font-family: var(--font-serif);
+    font-size: 1.7rem;
+    line-height: 1.25;
+    color: var(--color-midnight-ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .caso-accent {
+    background: linear-gradient(135deg, var(--color-purple-accent) 0%, var(--color-sky-flow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .caso-tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .caso-tech-pill {
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--color-misty-light);
+    border: 1px solid var(--color-cloud-gray);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-midnight-ink);
+  }
+
+  .caso-cta-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .caso-cta-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  .caso-cta-title {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    color: #ffffff;
+    margin-bottom: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .caso-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 26px;
+    border-radius: var(--radius-pill);
+    background: var(--color-purple-accent);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .caso-cta-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.18;
+    mix-blend-mode: luminosity;
+  }
+
+  .caso-more-section {
+    padding: 72px 0 96px;
+    background: #fafafc;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .caso-more-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .caso-more-card {
+    background: var(--color-arctic-canvas);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .caso-more-link {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .caso-more-media {
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .caso-more-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .caso-more-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.92);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--color-midnight-ink);
+  }
+
+  .caso-more-body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .caso-more-title {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    color: var(--color-midnight-ink);
+    margin-bottom: 0.6rem;
+  }
+
+  .caso-more-desc {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-deep-slate);
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+  }
+
+  .caso-more-cta {
+    display: block;
+    text-align: center;
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    background: var(--color-midnight-ink);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 960px) {
+    .caso-story-grid,
+    .caso-tech-cta-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .caso-sticky-frame {
+      position: static;
+      height: 300px;
+    }
+  }
+</style>
