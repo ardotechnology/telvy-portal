@@ -1,0 +1,128 @@
+---
+import '../styles/marketing.css';
+import MarketingNav from '../components/marketing/MarketingNav.astro';
+import MarketingFooter from '../components/marketing/MarketingFooter.astro';
+import { resolveSeoMeta, type SeoInput } from '../lib/seo';
+
+export interface Props extends Omit<SeoInput, 'pathname'> {
+  pathname?: string;
+  bodyClass?: string;
+  cityLinkPrefix?: 'telefonia' | 'conmutador';
+  whatsappUrl?: string;
+}
+
+const {
+  title,
+  description,
+  pathname = Astro.url.pathname,
+  keywords,
+  canonical,
+  ogTitle,
+  ogDescription,
+  ogImage,
+  ogType,
+  jsonLd,
+  bodyClass = '',
+  cityLinkPrefix = 'telefonia',
+  whatsappUrl = 'https://wa.me/524429803200?text=Hola,%20me%20interesan%20sus%20servicios'
+} = Astro.props;
+
+const seo = resolveSeoMeta({
+  title,
+  description,
+  pathname,
+  keywords,
+  canonical,
+  ogTitle,
+  ogDescription,
+  ogImage,
+  ogType,
+  jsonLd
+});
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    {seo.keywords && <meta name="keywords" content={seo.keywords} />}
+    <link rel="canonical" href={seo.canonical} />
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={seo.og.type} />
+    <meta property="og:locale" content={seo.og.locale} />
+    <meta property="og:site_name" content={seo.og.siteName} />
+    <meta property="og:url" content={seo.og.url} />
+    <meta property="og:title" content={seo.og.title} />
+    <meta property="og:description" content={seo.og.description} />
+    <meta property="og:image" content={seo.og.image} />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content={seo.twitter.card} />
+    <meta name="twitter:url" content={seo.twitter.url} />
+    <meta name="twitter:title" content={seo.twitter.title} />
+    <meta name="twitter:description" content={seo.twitter.description} />
+    <meta name="twitter:image" content={seo.twitter.image} />
+
+    {seo.jsonLd && <script type="application/ld+json" set:html={JSON.stringify(seo.jsonLd)} />}
+
+    <!-- Vetric Fonts (Manrope + Space Grotesk + Offside) & LineIcons 4.0 (igual que index.php) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Offside&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdn.lineicons.com/4.0/lineicons.css" />
+
+    <slot name="head" />
+  </head>
+
+  <body class={bodyClass}>
+    <MarketingNav />
+
+    <slot />
+
+    <MarketingFooter cityLinkPrefix={cityLinkPrefix} whatsappUrl={whatsappUrl} />
+
+    <a
+      href={whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="whatsapp-widget"
+      aria-label="Envíanos un mensaje por WhatsApp"
+    >
+      <i class="lni lni-whatsapp"></i>
+    </a>
+
+    <script is:inline>
+      document.addEventListener('DOMContentLoaded', function () {
+        var navbar = document.querySelector('.header-navbar');
+        if (navbar) {
+          window.addEventListener(
+            'scroll',
+            function () {
+              if (window.scrollY > 40) {
+                navbar.classList.add('scrolled');
+              } else {
+                navbar.classList.remove('scrolled');
+              }
+            },
+            { passive: true }
+          );
+        }
+        var mobileBtn = document.getElementById('mobile-menu-btn');
+        var navLinks = document.getElementById('nav-links');
+        if (mobileBtn && navLinks) {
+          mobileBtn.addEventListener('click', function () {
+            navLinks.classList.toggle('active');
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
