@@ -96,7 +96,7 @@ check('Footer incluye las 94 ciudades con slugs idénticos a includes/city_links
     'agua-prieta',
     'cdmx',
     'ciudad-juarez',
-    'loscabos',
+    'los-cabos',
     'puerto-vallarta',
     'queretaro',
     'san-miguel-de-allende',

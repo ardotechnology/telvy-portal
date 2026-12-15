@@ -54,7 +54,7 @@ export const CITIES: CityLink[] = [
   { slug: 'leon', name: 'León' },
   { slug: 'loreto', name: 'Loreto' },
   { slug: 'los-mochis', name: 'Los Mochis' },
-  { slug: 'loscabos', name: 'Los Cabos' },
+  { slug: 'los-cabos', name: 'Los Cabos' },
   { slug: 'manzanillo', name: 'Manzanillo' },
   { slug: 'matamoros', name: 'Matamoros' },
   { slug: 'mazatlan', name: 'Mazatlán' },

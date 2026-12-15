@@ -215,17 +215,51 @@ async function main() {
     );
   });
 
-  await runTest('4. NINGÚN FORMULARIO: cero <form> en el contenido (<main>) de las 5 páginas nuevas (hazte-partner y soluciones-pyme usan canales directos)', () => {
-    for (const { slug } of FIVE_PAGES_BASELINE) {
-      const html = fs.readFileSync(path.join(DIST_CLIENT, slug, 'index.html'), 'utf8');
-      const mainMatch = html.match(/<main[\s\S]*?<\/main>/i);
-      assert.ok(mainMatch, `Falta etiqueta <main> en /${slug}/`);
-      assert.ok(!/<form[\s>]/i.test(mainMatch[0]), `Se encontró etiqueta <form> dentro de <main> en /${slug}/`);
+  await runTest('4. NINGÚN FORMULARIO: cero <form> en TODAS las 128 páginas generadas (ni en <main> ni en <footer>)', () => {
+    for (const route of generatedRoutes) {
+      const html = fs.readFileSync(path.join(DIST_CLIENT, route, 'index.html'), 'utf8');
+      assert.ok(!/<form[\s>]/i.test(html), `Se encontró etiqueta <form> en ${route}`);
     }
     const pymeHtml = fs.readFileSync(path.join(DIST_CLIENT, 'soluciones-pyme', 'index.html'), 'utf8');
     assert.ok(pymeHtml.includes('Empieza Hoy Mismo'), 'Falta encabezado "Empieza Hoy Mismo" en /soluciones-pyme/');
     const partnerHtml = fs.readFileSync(path.join(DIST_CLIENT, 'hazte-partner', 'index.html'), 'utf8');
     assert.ok(partnerHtml.includes('Únete al Programa de Partners'), 'Falta encabezado en /hazte-partner/');
+  });
+
+  await runTest('4b. GUARDIA NUEVA: ningún enlace interno /telefonia/* en las 128 páginas apunta a uno de los 6 alias 301 (y barrido de loscabos en app/src/)', () => {
+    const aliasSet = new Set(Object.keys(SIX_CITY_ALIASES));
+    for (const route of generatedRoutes) {
+      const html = fs.readFileSync(path.join(DIST_CLIENT, route, 'index.html'), 'utf8');
+      for (const m of html.matchAll(/href="(?:https:\/\/telvy\.net)?\/telefonia\/([a-z0-9-]+)\/?"/gi)) {
+        const slug = m[1].toLowerCase();
+        assert.ok(
+          !aliasSet.has(slug),
+          `Enlace interno en ${route} apunta al alias 301 /telefonia/${slug}/`
+        );
+      }
+    }
+    // Barrido de 'loscabos' en todo app/src/: sólo debe aparecer en app/src/middleware.ts
+    const srcDir = path.join(APP_DIR, 'src');
+    const badFiles: string[] = [];
+    const walk = (d: string) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walk(full);
+        else {
+          const content = fs.readFileSync(full, 'utf8');
+          if (/loscabos/i.test(content)) {
+            const rel = path.relative(APP_DIR, full);
+            if (rel !== path.join('src', 'middleware.ts')) badFiles.push(rel);
+          }
+        }
+      }
+    };
+    walk(srcDir);
+    assert.deepEqual(
+      badFiles,
+      [],
+      `Apariciones indebidas de 'loscabos' fuera de src/middleware.ts: ${badFiles.join(', ')}`
+    );
   });
 
   await runTest('5. Las imágenes copiadas existen en dist/client/images/', () => {
