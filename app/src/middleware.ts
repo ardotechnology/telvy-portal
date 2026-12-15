@@ -57,7 +57,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/troncal-sip' ||
     pathname === '/troncal-sip/' ||
     pathname === '/conectividad-global' ||
-    pathname === '/conectividad-global/';
+    pathname === '/conectividad-global/' ||
+    pathname === '/telefonia' ||
+    pathname.startsWith('/telefonia/');
 
   if (esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
     return next();
