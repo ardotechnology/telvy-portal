@@ -271,6 +271,72 @@ async function main() {
     assert.ok(homeHtml.includes('preload="metadata"'), 'El vídeo del hero debe mantener preload="metadata"');
   });
 
+  await runTest('10. GUARDIA NUEVA CSS SIN SCOPE: .step2-pkg-card (inyectada por JS) tiene regla sin [data-astro-cid- y .onboarding-top-nav tiene fondo opaco', () => {
+    const astroCssDir = path.join(DIST_CLIENT, '_astro');
+    const cssFiles = fs.readdirSync(astroCssDir).filter((f) => f.endsWith('.css'));
+    const inlineStyles = [...homeHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+    const allCss = [
+      ...cssFiles.map((f) => fs.readFileSync(path.join(astroCssDir, f), 'utf8')),
+      ...inlineStyles
+    ].join('\n');
+
+    // Extraer todos los selectores que contienen cada clase inyectada por JS y comprobar al menos uno sin [data-astro-cid-
+    for (const cls of ['.step2-pkg-card', '.onboarding-loading-box', '.btn-chip-fallback']) {
+      const escaped = cls.replace('.', '\\.');
+      const re = new RegExp(`([^{}]*${escaped}[^{}]*)\\{`, 'g');
+      const selectors = [...allCss.matchAll(re)].map((m) => m[1].trim());
+      assert.ok(selectors.length > 0, `No se encontró ninguna regla CSS para ${cls} en el CSS construido`);
+      const unscoped = selectors.filter((sel) => !sel.includes('[data-astro-cid-'));
+      assert.ok(
+        unscoped.length > 0,
+        `${cls} sólo aparece con scope de Astro ([data-astro-cid-): el JS inyecta esa clase sin atributo cid y perderá los estilos. Selectores hallados: ${selectors.join(' | ')}`
+      );
+    }
+
+    // Verificar que .onboarding-top-nav mantiene sticky y ya NO tiene background:transparent
+    const navMatch = allCss.match(/\.onboarding-top-nav\{([^}]+)\}/);
+    assert.ok(navMatch, 'No se encontró la regla .onboarding-top-nav en el CSS compilado');
+    assert.ok(/position\s*:\s*sticky/i.test(navMatch[1]), '.onboarding-top-nav debe mantener position:sticky');
+    assert.ok(
+      !/background\s*:\s*transparent\b/i.test(navMatch[1]),
+      '.onboarding-top-nav sigue teniendo background:transparent; debe ser opaco para que no se transparente el contenido al hacer scroll'
+    );
+  });
+
+  await runTest('11. PLURALES CORRECTOS (singular/plural) y stepper sin número repetido', async () => {
+    const modPath = path.join(APP_DIR, 'src', 'scripts', 'home_onboarding.ts');
+    const mod = await import(pathToFileURL(modPath).href);
+    assert.equal(typeof mod.formatPackageFeatures, 'function', 'formatPackageFeatures debe estar exportada para pruebas');
+
+    const singular = mod.formatPackageFeatures({
+      slug: 'solo',
+      nombre: 'Solo',
+      precio: 199,
+      dids_incluidos: 1,
+      extensiones_incluidas: 1,
+      llamadas_simultaneas: 1,
+      canales_carrier: 1
+    });
+    assert.equal(singular, '1 DID · 1 extensión SIP · 1 llamada simultánea · 1 canal carrier');
+
+    const plural = mod.formatPackageFeatures({
+      slug: 'team',
+      nombre: 'Team',
+      precio: 499,
+      dids_incluidos: 2,
+      extensiones_incluidas: 5,
+      llamadas_simultaneas: 3,
+      canales_carrier: 4
+    });
+    assert.equal(plural, '2 DIDs · 5 extensiones SIP · 3 llamadas simultáneas · 4 canales carrier');
+    assert.ok(!plural.includes('extensiónes'), 'No debe aparecer "extensiónes" con tilde');
+
+    // Stepper sin número duplicado ("1. Elige Número" junto a <span class="step-num">1</span>)
+    assert.ok(!homeHtml.includes('>1. Elige Número<'), 'El stepper repite el número "1" en .step-label');
+    assert.ok(!homeHtml.includes('>2. Paquete<'), 'El stepper repite el número "2" en .step-label');
+    assert.ok(!homeHtml.includes('>3. Registro<'), 'El stepper repite el número "3" en .step-label');
+  });
+
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
