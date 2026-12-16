@@ -361,6 +361,53 @@ async function main() {
     }
   });
 
+  await runTest('12. GUARDIA DE AISLAMIENTO CSS: ni el sitemap ni ninguna página de marketing cargan estilos del panel (--color-bone / body justify-content:center)', async () => {
+    const cssCache = new Map<string, string>();
+    const readCss = (href: string): string => {
+      let css = cssCache.get(href);
+      if (css === undefined) {
+        const cssPath = path.join(DIST_CLIENT, href.replace(/^\//, ''));
+        assert.ok(fs.existsSync(cssPath), `Hoja de estilos referenciada no existe en dist/client: ${href}`);
+        css = fs.readFileSync(cssPath, 'utf8');
+        cssCache.set(href, css);
+      }
+      return css;
+    };
+
+    const leaks: string[] = [];
+    const checkHtmlStyles = (routeLabel: string, html: string) => {
+      const hrefs = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]+href=["']([^"']+)["']/gi)]
+        .map((m) => m[1])
+        .filter((h) => h.startsWith('/'));
+      for (const href of hrefs) {
+        const css = readCss(href);
+        if (css.includes('--color-bone')) {
+          leaks.push(`${routeLabel} -> ${href} contiene --color-bone (CSS del área de cliente)`);
+        }
+        if (/(?:^|[},])[^}]*\bbody\b[^{]*\{[^}]*justify-content\s*:\s*center/i.test(css)) {
+          leaks.push(`${routeLabel} -> ${href} contiene body { justify-content: center } (CSS del panel)`);
+        }
+      }
+    };
+
+    // Todas las páginas prerenderizadas de marketing (incluido /sitemap/)
+    for (const route of generatedRoutes) {
+      const htmlPath = path.join(DIST_CLIENT, route.replace(/^\//, ''), 'index.html');
+      checkHtmlStyles(route, fs.readFileSync(htmlPath, 'utf8'));
+    }
+
+    // Y la home servida en / (vía rewrite a /inicio/)
+    const homeRes = await invokeAstroHandler(handler, { url: '/' });
+    assert.equal(homeRes.status, 200, `GET / devolvió ${homeRes.status}`);
+    checkHtmlStyles('/', homeRes.body);
+
+    assert.equal(
+      leaks.length,
+      0,
+      `Fuga de CSS del área de cliente detectada en marketing (${leaks.length}):\n  - ${leaks.slice(0, 10).join('\n  - ')}`
+    );
+  });
+
   console.log(`\nResumen Bloque 5 institucionales: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
