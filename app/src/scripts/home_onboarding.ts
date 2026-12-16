@@ -324,6 +324,30 @@ export function formatPackageFeatures(pkg: CatalogPackage): string {
   return items.join(' · ') || pkg.descripcion || '';
 }
 
+export function getBackLabelForStep(step: number): string {
+  if (step === 1) return 'Volver a buscar';
+  if (step === 2) return 'Volver a números';
+  if (step === 3) return 'Volver a uso';
+  return 'Volver a paquete';
+}
+
+export function resolvePrevStep(step: number): number | null {
+  if (step === 4) return 3;
+  if (step === 3) return 2;
+  if (step === 2) return 1;
+  return null;
+}
+
+export function canAdvanceFromStep3(planSlug: string | null | undefined): boolean {
+  return Boolean(planSlug && planSlug.trim().length > 0);
+}
+
+function getUsageLabel(usageType: string | null): string {
+  if (usageType === 'personal') return 'Línea Individual (Móvil / Softphone)';
+  if (usageType === 'pbx_existing') return 'SIP Trunk a Conmutador existente';
+  return 'Conmutador Telvy Cloud';
+}
+
 export function initHomeOnboarding(): void {
   if (typeof document === 'undefined') return;
 
@@ -408,32 +432,9 @@ export function initHomeOnboarding(): void {
     }
   }
 
-  function renderPlanSummary(pkg: CatalogPackage | null): void {
-    const summaryEl = document.getElementById('authPlanSummary');
-    if (!summaryEl) return;
-    if (!pkg) {
-      summaryEl.style.display = 'none';
-      summaryEl.innerHTML = '';
-      return;
-    }
-    const precio = Number(pkg.precio || 0).toFixed(2);
-    const moneda = pkg.moneda || 'MXN';
-    summaryEl.style.display = 'block';
-    summaryEl.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px;">
-        <strong style="color:#0f172a;">${escapeHtml(pkg.nombre || pkg.slug)}</strong>
-        <strong style="color:#2969ff;">$${precio} ${escapeHtml(moneda)} / mes</strong>
-      </div>
-      <div style="font-size:0.82rem; color:#475569; line-height:1.4;">
-        ${escapeHtml(formatPackageFeatures(pkg))}
-      </div>
-    `;
-  }
-
   function syncAltaSubmitButton(): void {
     const btn = document.getElementById('authSubmitBtn') as HTMLButtonElement | null;
     if (!btn) return;
-    const planEl = document.getElementById('authPlanSelect') as HTMLSelectElement | null;
     const fullNameEl = document.getElementById('authFullName') as HTMLInputElement | null;
     const emailEl = document.getElementById('authEmail') as HTMLInputElement | null;
     const phoneEl = document.getElementById('authPhone') as HTMLInputElement | null;
@@ -446,7 +447,7 @@ export function initHomeOnboarding(): void {
     const termsEl = document.getElementById('authTermsCheckbox') as HTMLInputElement | null;
 
     const ok = isAltaFormComplete({
-      planSlug: (planEl?.value || state.selectedPlanSlug || '').trim(),
+      planSlug: (state.selectedPlanSlug || '').trim(),
       fullName: fullNameEl?.value || '',
       email: emailEl?.value || '',
       phone: phoneEl?.value || '',
@@ -461,10 +462,27 @@ export function initHomeOnboarding(): void {
     btn.disabled = !ok;
   }
 
-  async function renderStep2Packages(): Promise<void> {
-    const grid = document.getElementById('step2-packages-grid');
+  function syncStep3ContinueButton(pkg: CatalogPackage | null): void {
+    const continueBtn = document.getElementById('btn-continue-step3') as HTMLButtonElement | null;
+    const previewText = document.getElementById('selected-plan-preview-text');
+    const canContinue = canAdvanceFromStep3(state.selectedPlanSlug);
+    if (continueBtn) continueBtn.disabled = !canContinue;
+    if (previewText) {
+      if (pkg) {
+        const precio = Number(pkg.precio || 0).toFixed(2);
+        const moneda = pkg.moneda || 'MXN';
+        previewText.textContent = `${pkg.nombre || pkg.slug} — $${precio} ${moneda}/mes`;
+      } else {
+        previewText.textContent = 'Selecciona un paquete del catálogo';
+      }
+    }
+  }
+
+  async function renderStep3Packages(): Promise<void> {
+    const grid = document.getElementById('step3-packages-grid');
     if (!grid) return;
     grid.innerHTML = `<div class="onboarding-loading-box"><div class="onboarding-spinner"></div><span>Cargando catálogo de paquetes...</span></div>`;
+    syncStep3ContinueButton(null);
 
     const paquetes = await loadPublicCatalogPackages();
     if (paquetes.length === 0) {
@@ -477,10 +495,14 @@ export function initHomeOnboarding(): void {
       : paquetes;
     const list = filtered.length > 0 ? filtered : paquetes;
 
+    if (state.selectedPlanSlug && !list.some((p) => p.slug === state.selectedPlanSlug)) {
+      state.selectedPlanSlug = null;
+    }
+
     grid.innerHTML = '';
     for (const pkg of list) {
       const card = document.createElement('div');
-      card.className = `step2-pkg-card${state.selectedPlanSlug === pkg.slug ? ' selected' : ''}`;
+      card.className = `catalog-pkg-card${state.selectedPlanSlug === pkg.slug ? ' selected' : ''}`;
       card.setAttribute('role', 'radio');
       card.setAttribute('aria-checked', state.selectedPlanSlug === pkg.slug ? 'true' : 'false');
       card.setAttribute('tabindex', '0');
@@ -490,69 +512,67 @@ export function initHomeOnboarding(): void {
       const moneda = pkg.moneda || 'MXN';
       card.innerHTML = `
         <div>
-          <h4 class="step2-pkg-name">${escapeHtml(pkg.nombre || pkg.slug)}</h4>
-          <div class="step2-pkg-price">$${precio} <small>${escapeHtml(moneda)} / mes</small></div>
-          <p class="step2-pkg-meta">${escapeHtml(formatPackageFeatures(pkg))}</p>
+          <h4 class="catalog-pkg-name">${escapeHtml(pkg.nombre || pkg.slug)}</h4>
+          <div class="catalog-pkg-price">$${precio} <small>${escapeHtml(moneda)} / mes</small></div>
+          <p class="catalog-pkg-meta">${escapeHtml(formatPackageFeatures(pkg))}</p>
         </div>
-        <span class="step2-pkg-cta">Elegir este paquete →</span>
+        <span class="catalog-pkg-cta">Seleccionar paquete</span>
       `;
 
-      const choosePkg = () => {
+      const selectPkg = () => {
+        grid.querySelectorAll('.catalog-pkg-card').forEach((c) => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-checked', 'false');
+        });
+        card.classList.add('selected');
+        card.setAttribute('aria-checked', 'true');
         state.selectedPlanSlug = pkg.slug;
         if (!state.usageType) {
           state.usageType = isPackageWithoutPbx(pkg) ? 'pbx_existing' : 'pbx_telvy';
         }
-        goToStep(3);
+        syncStep3ContinueButton(pkg);
       };
-      card.addEventListener('click', choosePkg);
+      card.addEventListener('click', selectPkg);
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          choosePkg();
+          selectPkg();
         }
       });
       grid.appendChild(card);
     }
+
+    const activePkg = state.selectedPlanSlug ? list.find((p) => p.slug === state.selectedPlanSlug) || null : null;
+    syncStep3ContinueButton(activePkg);
   }
 
-  async function populateStep3PlanSelect(): Promise<void> {
-    const selectEl = document.getElementById('authPlanSelect') as HTMLSelectElement | null;
-    if (!selectEl) return;
-    const paquetes = await loadPublicCatalogPackages();
-    if (paquetes.length === 0) {
-      selectEl.disabled = true;
-      selectEl.innerHTML = `<option value="">No se pudo leer el catálogo de paquetes</option>`;
-      renderPlanSummary(null);
-      syncAltaSubmitButton();
-      return;
+  function renderStep4Confirmation(): void {
+    const cityStr = `${state.selectedCity} (${state.selectedLada})`;
+    const usageLabel = getUsageLabel(state.usageType);
+    const pkg = state.catalogPackages.find((p) => p.slug === state.selectedPlanSlug) || null;
+
+    const finalNum = document.getElementById('reg-final-number');
+    const finalLoc = document.getElementById('reg-final-location');
+    const finalUsage = document.getElementById('reg-final-usage');
+    const planNameEl = document.getElementById('reg-confirm-plan-name');
+    const planPriceEl = document.getElementById('reg-confirm-plan-price');
+    const planFeatEl = document.getElementById('reg-confirm-plan-features');
+
+    if (finalNum) finalNum.textContent = state.selectedNumber || '';
+    if (finalLoc) finalLoc.textContent = cityStr;
+    if (finalUsage) finalUsage.textContent = usageLabel;
+
+    if (pkg) {
+      const precio = Number(pkg.precio || 0).toFixed(2);
+      const moneda = pkg.moneda || 'MXN';
+      if (planNameEl) planNameEl.textContent = pkg.nombre || pkg.slug;
+      if (planPriceEl) planPriceEl.textContent = `$${precio} ${moneda} / mes`;
+      if (planFeatEl) planFeatEl.textContent = formatPackageFeatures(pkg);
+    } else {
+      if (planNameEl) planNameEl.textContent = state.selectedPlanSlug || 'Sin paquete seleccionado';
+      if (planPriceEl) planPriceEl.textContent = '';
+      if (planFeatEl) planFeatEl.textContent = '';
     }
-
-    selectEl.disabled = false;
-    const compatibles = state.usageType
-      ? paquetes.filter((p) => isPackageCompatibleWithUsage(p, state.usageType))
-      : paquetes;
-    const list = compatibles.length > 0 ? compatibles : paquetes;
-
-    const preselected =
-      state.selectedPlanSlug && list.some((p) => p.slug === state.selectedPlanSlug)
-        ? state.selectedPlanSlug
-        : list[0]?.slug || '';
-
-    selectEl.innerHTML =
-      `<option value="">Selecciona tu paquete</option>` +
-      list
-        .map((p) => {
-          const precio = Number(p.precio || 0).toFixed(2);
-          const moneda = p.moneda || 'MXN';
-          const sel = p.slug === preselected ? ' selected' : '';
-          return `<option value="${escapeHtml(p.slug)}"${sel}>${escapeHtml(p.nombre)} — $${precio} ${escapeHtml(moneda)}/mes</option>`;
-        })
-        .join('');
-
-    selectEl.value = preselected;
-    state.selectedPlanSlug = preselected || null;
-    renderPlanSummary(list.find((p) => p.slug === preselected) || null);
-    syncAltaSubmitButton();
   }
 
   async function renderNumbersGrid(city: string, lada: string): Promise<void> {
@@ -656,7 +676,7 @@ export function initHomeOnboarding(): void {
 
   function goToStep(step: number): void {
     state.currentStep = step;
-    [1, 2, 3].forEach((n) => {
+    [1, 2, 3, 4].forEach((n) => {
       const pane = document.getElementById(`onboarding-pane-${n}`);
       if (pane) pane.classList.toggle('active', n === step);
       const badge = document.getElementById(`step-badge-${n}`);
@@ -669,36 +689,31 @@ export function initHomeOnboarding(): void {
 
     const backLabel = document.getElementById('onboarding-back-label');
     if (backLabel) {
-      if (step === 1) backLabel.textContent = 'Volver a buscar';
-      else if (step === 2) backLabel.textContent = 'Volver a números';
-      else backLabel.textContent = 'Volver a paquete';
+      backLabel.textContent = getBackLabelForStep(step);
     }
+
+    const screen = document.getElementById('onboarding-screen');
+    if (screen) screen.scrollTop = 0;
 
     if (step === 2) {
       const pillNum = document.getElementById('step2-number-pill');
       const pillCity = document.getElementById('step2-city-pill');
       if (pillNum) pillNum.textContent = state.selectedNumber || '';
       if (pillCity) pillCity.textContent = `${state.selectedCity} (${state.selectedLada})`;
-      renderStep2Packages();
     }
 
     if (step === 3) {
-      const finalNum = document.getElementById('reg-final-number');
-      const finalLoc = document.getElementById('reg-final-location');
-      const finalUsage = document.getElementById('reg-final-usage');
+      const pillNum = document.getElementById('step3-number-pill');
+      const pillCity = document.getElementById('step3-city-pill');
+      const pillUsage = document.getElementById('step3-usage-pill');
+      if (pillNum) pillNum.textContent = state.selectedNumber || '';
+      if (pillCity) pillCity.textContent = `${state.selectedCity} (${state.selectedLada})`;
+      if (pillUsage) pillUsage.textContent = getUsageLabel(state.usageType);
+      renderStep3Packages();
+    }
+
+    if (step === 4) {
       const cityStr = `${state.selectedCity} (${state.selectedLada})`;
-      if (finalNum) finalNum.textContent = state.selectedNumber || '';
-      if (finalLoc) finalLoc.textContent = cityStr;
-      if (finalUsage) {
-        const usageLabel =
-          state.usageType === 'personal'
-            ? 'Línea Individual'
-            : state.usageType === 'pbx_existing'
-              ? 'SIP Trunk a Conmutador existente'
-              : 'Conmutador Telvy Cloud';
-        finalUsage.style.display = 'inline';
-        finalUsage.textContent = ` · ${usageLabel}`;
-      }
       const setVal = (id: string, val: string) => {
         const el = document.getElementById(id) as HTMLInputElement | null;
         if (el) el.value = val;
@@ -708,7 +723,7 @@ export function initHomeOnboarding(): void {
       setVal('authReservedUsage', state.usageType || 'pbx_telvy');
       setVal('authReservedDidId', state.selectedDidId || '');
       setVal('authReservedDidRaw', state.selectedDidRaw || '');
-      populateStep3PlanSelect();
+      renderStep4Confirmation();
       syncAltaSubmitButton();
     }
   }
@@ -885,10 +900,10 @@ export function initHomeOnboarding(): void {
     });
   });
 
-  // --- 2. Navegación del modal (retroceso, cierre, Escape) ---
+  // --- 2. Navegación del modal (retroceso 4->3->2->1, cierre, Escape) ---
   document.getElementById('onboarding-global-back')?.addEventListener('click', () => {
-    if (state.currentStep === 3) goToStep(2);
-    else if (state.currentStep === 2) goToStep(1);
+    const prev = resolvePrevStep(state.currentStep);
+    if (prev !== null) goToStep(prev);
     else closeOnboarding();
   });
   document.getElementById('onboarding-global-close')?.addEventListener('click', closeOnboarding);
@@ -901,6 +916,12 @@ export function initHomeOnboarding(): void {
   });
   document.getElementById('step-badge-2')?.addEventListener('click', () => {
     if (state.currentStep > 2) goToStep(2);
+  });
+  document.getElementById('step-badge-3')?.addEventListener('click', () => {
+    if (state.currentStep > 3) goToStep(3);
+  });
+  document.getElementById('btn-change-plan-step4')?.addEventListener('click', () => {
+    goToStep(3);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -943,14 +964,14 @@ export function initHomeOnboarding(): void {
     }
   });
 
-  // --- 4. Paso 2 -> selección de modalidad filtra/destaca paquetes del catálogo ---
+  // --- 4. Paso 2 -> selección de modalidad avanza al paso 3 (Paquete) ---
   document.querySelectorAll<HTMLElement>('.usage-card[data-usage]').forEach((card) => {
     const pickUsage = () => {
       const usage = card.getAttribute('data-usage');
       if (!usage) return;
       state.usageType = usage;
       document.querySelectorAll('.usage-card').forEach((c) => c.classList.toggle('selected', c === card));
-      renderStep2Packages();
+      goToStep(3);
     };
     card.addEventListener('click', pickUsage);
     card.addEventListener('keydown', (e) => {
@@ -961,15 +982,14 @@ export function initHomeOnboarding(): void {
     });
   });
 
-  // --- 5. Paso 3 -> controles del formulario y envío a /api/publico/alta ---
-  const authForm = document.getElementById('authMainForm') as HTMLFormElement | null;
-  const planSelect = document.getElementById('authPlanSelect') as HTMLSelectElement | null;
-  planSelect?.addEventListener('change', () => {
-    state.selectedPlanSlug = planSelect.value || null;
-    const pkg = state.catalogPackages.find((p) => p.slug === planSelect.value) || null;
-    renderPlanSummary(pkg);
-    syncAltaSubmitButton();
+  // --- 4b. Paso 3 -> continuar al paso 4 (sólo si hay plan_slug elegido) ---
+  document.getElementById('btn-continue-step3')?.addEventListener('click', () => {
+    if (!canAdvanceFromStep3(state.selectedPlanSlug)) return;
+    goToStep(4);
   });
+
+  // --- 5. Paso 4 -> controles del formulario y envío a /api/publico/alta ---
+  const authForm = document.getElementById('authMainForm') as HTMLFormElement | null;
 
   const countrySelect = document.getElementById('authPhone_country') as HTMLSelectElement | null;
   countrySelect?.addEventListener('change', () => {
@@ -1050,7 +1070,7 @@ export function initHomeOnboarding(): void {
       const regimenFiscal = esPg ? '616' : (regimenEl?.value.trim() || '');
       const cp = (document.getElementById('authCp') as HTMLInputElement | null)?.value.trim() || '';
       const correoFactura = (document.getElementById('authCorreoFactura') as HTMLInputElement | null)?.value.trim() || '';
-      const planSlug = (planSelect?.value.trim() || state.selectedPlanSlug || '').trim();
+      const planSlug = (state.selectedPlanSlug || '').trim();
 
       if (!isAltaFormComplete({
         planSlug,
