@@ -109,10 +109,48 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const supabase: SupabaseClient = (locals as any)?.supabaseAdminOverride ?? getPortalServiceClient();
     const redirectTo = getRecoveryRedirectUrl();
 
+    // 0. Antes de crear o tocar nada en Auth, verificar si el CLIENTE ya tiene cuenta en portal_cuenta_usuario.
+    const { data: cuentaDelCliente, error: cuentaDelClienteErr } = await supabase
+      .from('portal_cuenta_usuario')
+      .select('auth_user_id, cliente, email, estado')
+      .eq('cliente', cliente)
+      .maybeSingle();
+
+    if (cuentaDelClienteErr) {
+      console.error(
+        `[api/interno/crear-cuenta] Error consultando cuenta existente del cliente=${cliente}: ${cuentaDelClienteErr.message}`
+      );
+      return new Response(
+        JSON.stringify({ ok: false, error: 'No se pudo verificar si el cliente ya tiene cuenta en el portal.' }),
+        { status: 500, headers: JSON_HEADERS }
+      );
+    }
+
+    if (cuentaDelCliente) {
+      const correoExistente = String(cuentaDelCliente.email || '').trim().toLowerCase();
+      const estadoExistente = String(cuentaDelCliente.estado || 'activa').trim();
+      if (correoExistente && correoExistente !== emailNorm) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            ya_existia: true,
+            cliente_ya_tiene_cuenta: true,
+            email_existente: correoExistente,
+            estado: estadoExistente,
+            error: `Este cliente ya tiene una cuenta en el portal con el correo ${correoExistente}. Para usar otro, da de baja la cuenta actual primero.`
+          }),
+          { status: 409, headers: JSON_HEADERS }
+        );
+      }
+    }
+
     const existente = await buscarUsuarioAuthPorEmail(supabase, emailNorm);
     if (existente.error) {
+      console.error(
+        `[api/interno/crear-cuenta] Error consultando usuarios de Auth para cliente=${cliente} email=${emailNorm}: ${existente.error}`
+      );
       return new Response(
-        JSON.stringify({ ok: false, error: `Error consultando usuarios de Auth: ${existente.error}` }),
+        JSON.stringify({ ok: false, error: 'No se pudo consultar el servicio de autenticación del portal.' }),
         { status: 502, headers: JSON_HEADERS }
       );
     }
@@ -127,8 +165,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
         .maybeSingle();
 
       if (vinculoErr) {
+        console.error(
+          `[api/interno/crear-cuenta] Error consultando vínculo auth_user_id=${authUserId}: ${vinculoErr.message}`
+        );
         return new Response(
-          JSON.stringify({ ok: false, error: `Error consultando portal_cuenta_usuario: ${vinculoErr.message}` }),
+          JSON.stringify({ ok: false, error: 'No se pudo consultar el vínculo de la cuenta en el portal.' }),
           { status: 500, headers: JSON_HEADERS }
         );
       }
@@ -157,9 +198,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
           estado: 'activa'
         });
         if (insertErr) {
+          console.error(
+            `[api/interno/crear-cuenta] Error vinculando auth_user_id=${authUserId} a cliente=${cliente}: ${insertErr.message}`
+          );
+          const esDuplicado =
+            (insertErr as any)?.code === '23505' ||
+            String(insertErr.message || '').toLowerCase().includes('duplicate key');
           return new Response(
-            JSON.stringify({ ok: false, error: `Error vinculando portal_cuenta_usuario: ${insertErr.message}` }),
-            { status: 500, headers: JSON_HEADERS }
+            JSON.stringify({
+              ok: false,
+              error: esDuplicado
+                ? 'Este cliente ya tiene una cuenta registrada en el portal. Para usar otro correo, da de baja la cuenta actual primero.'
+                : 'No se pudo vincular la cuenta al cliente en el portal.'
+            }),
+            { status: esDuplicado ? 409 : 500, headers: JSON_HEADERS }
           );
         }
         estadoFinal = 'activa';
@@ -173,6 +225,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
           options: { redirectTo }
         });
         if (linkErr || !linkData?.properties?.action_link) {
+          console.error(
+            `[api/interno/crear-cuenta] Error en generateLink (usuario existente) email=${emailNorm}: ${linkErr?.message || 'sin action_link'}`
+          );
           return new Response(
             JSON.stringify({
               ok: false,
@@ -181,7 +236,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
               cliente,
               email: emailNorm,
               estado: estadoFinal,
-              error: `El usuario ya existía, pero falló generateLink: ${linkErr?.message || 'sin action_link'}`
+              error: 'El usuario ya existía, pero no se pudo generar el enlace de acceso al portal.'
             }),
             { status: 502, headers: JSON_HEADERS }
           );
@@ -215,10 +270,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
 
     if (createErr || !created?.user?.id) {
+      console.error(
+        `[api/interno/crear-cuenta] Error creando usuario en Auth email=${emailNorm}: ${createErr?.message || 'sin user.id'}`
+      );
       return new Response(
         JSON.stringify({
           ok: false,
-          error: `Error creando usuario en Auth: ${createErr?.message || 'sin user.id'}`
+          error: 'No se pudo crear el usuario en el servicio de autenticación del portal.'
         }),
         { status: 502, headers: JSON_HEADERS }
       );
@@ -236,9 +294,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     if (insertErr) {
       await supabase.auth.admin.deleteUser(authUserId).catch(() => {});
+      console.error(
+        `[api/interno/crear-cuenta] Error vinculando portal_cuenta_usuario cliente=${cliente} auth_user_id=${authUserId}: ${insertErr.message}`
+      );
+      const esDuplicado =
+        (insertErr as any)?.code === '23505' ||
+        String(insertErr.message || '').toLowerCase().includes('duplicate key');
       return new Response(
-        JSON.stringify({ ok: false, error: `Error vinculando portal_cuenta_usuario: ${insertErr.message}` }),
-        { status: 500, headers: JSON_HEADERS }
+        JSON.stringify({
+          ok: false,
+          error: esDuplicado
+            ? 'Este cliente ya tiene una cuenta registrada en el portal. Para usar otro correo, da de baja la cuenta actual primero.'
+            : 'No se pudo vincular la cuenta al cliente en el portal.'
+        }),
+        { status: esDuplicado ? 409 : 500, headers: JSON_HEADERS }
       );
     }
 
@@ -250,6 +319,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     });
 
     if (linkErr || !linkData?.properties?.action_link) {
+      console.error(
+        `[api/interno/crear-cuenta] Error en generateLink (usuario nuevo) email=${emailNorm}: ${linkErr?.message || 'sin action_link'}`
+      );
       return new Response(
         JSON.stringify({
           ok: false,
@@ -257,7 +329,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
           cliente,
           email: emailNorm,
           estado: 'activa',
-          error: `Cuenta creada y vinculada, pero falló generateLink: ${linkErr?.message || 'sin action_link'}`
+          error: 'La cuenta se creó y vinculó, pero no se pudo generar el enlace de acceso al portal.'
         }),
         { status: 502, headers: JSON_HEADERS }
       );
@@ -277,8 +349,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       { status: 201, headers: JSON_HEADERS }
     );
   } catch (err: any) {
+    console.error(`[api/interno/crear-cuenta] Error inesperado: ${err?.message || String(err)}`);
     return new Response(
-      JSON.stringify({ ok: false, error: err?.message || 'Error creando cuenta del portal' }),
+      JSON.stringify({ ok: false, error: 'Ocurrió un error interno al crear la cuenta del portal.' }),
       { status: 500, headers: JSON_HEADERS }
     );
   }

@@ -100,6 +100,16 @@ function createFakeSupabaseAdmin(initial: {
         },
         insert: async (payload: any) => {
           assert.equal('id' in payload, false, 'portal_cuenta_usuario NO tiene columna id');
+          const dup = cuentas.find((row) => row.cliente === payload.cliente);
+          if (dup) {
+            return {
+              data: null,
+              error: {
+                code: '23505',
+                message: 'duplicate key value violates unique constraint "portal_cuenta_usuario_cliente_key"'
+              }
+            };
+          }
           calls.inserts.push(payload);
           cuentas.push({ ...payload });
           return { data: [payload], error: null };
@@ -317,6 +327,64 @@ async function main() {
     assert.equal(bodyOther.ya_existia, true);
     assert.equal(bodyOther.action_link, undefined);
     assert.equal(fake.calls.createUser, 0);
+  });
+
+  await runTest('6. GUARDIA G1: cliente que YA tiene cuenta + correo distinto -> 409 con correo existente, 0 createUser y CERO texto crudo Postgres; CONTROL: cliente sin cuenta -> 201', async () => {
+    const mod = await import(pathToFileURL(CREAR_CUENTA_ROUTE_PATH).href);
+    const fake = createFakeSupabaseAdmin({
+      cuentas: [
+        { auth_user_id: 'u-1001', cliente: '1001', email: 'cristianxrdz@gmail.com', estado: 'activa' }
+      ],
+      authUsers: [{ id: 'u-1001', email: 'cristianxrdz@gmail.com' }]
+    });
+    const authHeaders = {
+      authorization: `Bearer ${process.env.SENTINEL_INTEGRACION_KEY}`,
+      'content-type': 'application/json'
+    };
+
+    const resDup = await mod.POST({
+      request: new Request('https://portal.telvy.net/api/interno/crear-cuenta', {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ cliente: '1001', email: 'cristian@ardo.group', nombre: 'Cristian' })
+      }),
+      locals: { supabaseAdminOverride: fake.supabase }
+    });
+    const rawBody = await resDup.text();
+    assert.equal(resDup.status, 409, `Cliente con cuenta existente y otro correo debe responder 409 (dio ${resDup.status}: ${rawBody})`);
+    assert.equal(fake.calls.createUser, 0, 'NO debe llamar a createUser antes de comprobar si el cliente ya tiene cuenta');
+    assert.equal(/duplicate key|23505|portal_cuenta_usuario_cliente_key/i.test(rawBody), false, `No debe filtrar texto crudo de Postgres: ${rawBody}`);
+
+    const bodyDup = JSON.parse(rawBody);
+    assert.equal(bodyDup.ok, false);
+    assert.equal(bodyDup.email_existente, 'cristianxrdz@gmail.com');
+    assert.ok(String(bodyDup.error || '').includes('cristianxrdz@gmail.com'), 'El mensaje debe indicar el correo existente');
+
+    // CONTROL POSITIVO: cliente sin cuenta -> 201
+    const resNuevo = await mod.POST({
+      request: new Request('https://portal.telvy.net/api/interno/crear-cuenta', {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ cliente: '18536', email: 'nuevo@ardo.group', nombre: 'Nuevo' })
+      }),
+      locals: { supabaseAdminOverride: fake.supabase }
+    });
+    assert.equal(resNuevo.status, 201, 'CONTROL: cliente sin cuenta debe responder 201');
+  });
+
+  await runTest('7. GUARDIA G3: crear-cuenta.ts NO devuelve mensajes crudos de Postgres/Supabase en el cuerpo HTTP', () => {
+    const src = fs.readFileSync(CREAR_CUENTA_ROUTE_PATH, 'utf8');
+    const prohibidos = [
+      /error:\s*`[^`]*\$\{[^}]*insertErr\.message/,
+      /error:\s*`[^`]*\$\{[^}]*createErr\??\.message/,
+      /error:\s*`[^`]*\$\{[^}]*vinculoErr\.message/,
+      /error:\s*`[^`]*\$\{[^}]*linkErr\??\.message/,
+      /error:\s*`[^`]*\$\{[^}]*existente\.error/,
+      /error:\s*err\??\.message/
+    ];
+    for (const rx of prohibidos) {
+      assert.equal(rx.test(src), false, `crear-cuenta.ts no debe devolver mensajes crudos de Postgres/Supabase (${rx})`);
+    }
   });
 
   console.log(`\nResumen Interno Cuentas Portal: ${passed} passed, ${failed} failed`);
