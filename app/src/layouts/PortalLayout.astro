@@ -1,0 +1,481 @@
+---
+export interface Props {
+  title?: string;
+  clienteNombre?: string;
+  clienteId: string;
+  correo?: string;
+  pathname?: string;
+}
+
+const {
+  title = 'Telvy — Portal de Cliente',
+  clienteNombre,
+  clienteId,
+  pathname = '/'
+} = Astro.props;
+
+const displayName = (clienteNombre || '').trim() || clienteId;
+
+const MENU_ITEMS = [
+  { label: 'Resumen', href: '/', match: '/' },
+  { label: 'Extensiones SIP', href: '/cuenta/extensiones/', match: '/cuenta/extensiones' },
+  { label: 'Números Virtuales', href: '/cuenta/comprar-did/', match: '/cuenta/comprar-did' },
+  { label: 'Historial de llamadas', href: '/cuenta/llamadas/', match: '/cuenta/llamadas' },
+  { label: 'Recargas y saldo', href: '/cuenta/recargas/', match: '/cuenta/recargas' },
+  { label: 'Avisos', href: '/cuenta/avisos/', match: '/cuenta/avisos' },
+  { label: 'Baja de servicio', href: '/cuenta/baja/', match: '/cuenta/baja' }
+] as const;
+
+const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+const isActiveRoute = (match: string) =>
+  match === '/' ? normalizedPath === '/' : normalizedPath === match || normalizedPath.startsWith(`${match}/`);
+---
+
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Offside&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <slot name="head" />
+    <style is:global>
+      :root {
+        --color-midnight-ink: #090a1e;
+        --color-arctic-canvas: #fafafc;
+        --color-deep-slate: #4d4e5c;
+        --color-sky-flow: #2969ff;
+        --color-purple-accent: #7e22ce;
+        --color-misty-blue: #c3dae3;
+        --color-blue-light: #e5eff6;
+        --color-border-subtle: rgba(15, 23, 42, 0.09);
+        --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        --font-serif: 'Space Grotesk', sans-serif;
+        --portal-sidebar-w: 260px;
+        --portal-topbar-h: 64px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--color-arctic-canvas);
+        color: var(--color-midnight-ink);
+        font-family: var(--font-sans);
+        line-height: 1.5;
+        overflow-x: hidden;
+      }
+
+      .portal-shell {
+        display: flex;
+        min-height: 100vh;
+        width: 100%;
+      }
+
+      /* 1. Barra lateral izquierda fija (escritorio) */
+      .portal-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--portal-sidebar-w);
+        background: #ffffff;
+        border-right: 1px solid var(--color-border-subtle);
+        display: flex;
+        flex-direction: column;
+        z-index: 40;
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .portal-sidebar-brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        height: var(--portal-topbar-h);
+        padding: 0 20px;
+        border-bottom: 1px solid var(--color-border-subtle);
+      }
+
+      .portal-brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+
+      .portal-brand-logo {
+        height: 26px;
+        width: auto;
+        display: block;
+      }
+
+      .portal-brand-tag {
+        font-family: var(--font-serif);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-sky-flow);
+        background: var(--color-blue-light);
+        padding: 3px 8px;
+        border-radius: 9999px;
+      }
+
+      .portal-sidebar-close {
+        display: none;
+        background: none;
+        border: 1px solid var(--color-border-subtle);
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-deep-slate);
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .portal-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 12px;
+      }
+
+      .portal-nav-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .portal-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-deep-slate);
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .portal-nav-link:hover {
+        background: var(--color-arctic-canvas);
+        color: var(--color-midnight-ink);
+      }
+
+      .portal-nav-link.active {
+        background: var(--color-blue-light);
+        color: var(--color-sky-flow);
+        font-weight: 700;
+      }
+
+      .portal-nav-link[href="/cuenta/baja/"]:not(.active) {
+        color: #b91c1c;
+      }
+
+      .portal-nav-link[href="/cuenta/baja/"]:hover {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .portal-sidebar-footer {
+        padding: 16px;
+        border-top: 1px solid var(--color-border-subtle);
+        background: var(--color-arctic-canvas);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .portal-sidebar-client {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .portal-sidebar-client-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--color-midnight-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .portal-sidebar-client-id {
+        font-size: 12px;
+        color: var(--color-deep-slate);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      /* 2. Columna derecha: barra superior + contenido */
+      .portal-workspace {
+        flex: 1;
+        min-width: 0;
+        margin-left: var(--portal-sidebar-w);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .portal-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 25;
+        height: var(--portal-topbar-h);
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--color-border-subtle);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .portal-topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .portal-menu-toggle {
+        display: none;
+        background: #ffffff;
+        border: 1px solid var(--color-border-subtle);
+        border-radius: 10px;
+        width: 38px;
+        height: 38px;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-midnight-ink);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .portal-ecosystem-title {
+        font-family: var(--font-serif);
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--color-midnight-ink);
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .portal-topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        flex-shrink: 0;
+      }
+
+      .portal-btn-logout {
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        color: var(--color-midnight-ink);
+        padding: 7px 14px;
+        border-radius: 9999px;
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .portal-btn-logout:hover {
+        background: var(--color-arctic-canvas);
+        border-color: var(--color-sky-flow);
+        color: var(--color-sky-flow);
+      }
+
+      .portal-sidebar-logout {
+        width: 100%;
+        text-align: center;
+      }
+
+      /* 3. Contenido principal */
+      .portal-main {
+        flex: 1;
+        min-width: 0;
+        padding: 24px;
+        width: 100%;
+      }
+
+      .portal-sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(9, 10, 30, 0.45);
+        z-index: 35;
+      }
+
+      .portal-sidebar-backdrop.open {
+        display: block;
+      }
+
+      /* Móvil y tablet (<= 960px): sidebar colapsa a drawer deslizable */
+      @media (max-width: 960px) {
+        .portal-sidebar {
+          transform: translateX(-100%);
+          box-shadow: 0 24px 48px rgba(9, 10, 30, 0.18);
+        }
+
+        .portal-sidebar.open {
+          transform: translateX(0);
+        }
+
+        .portal-sidebar-close {
+          display: inline-flex;
+        }
+
+        .portal-workspace {
+          margin-left: 0;
+        }
+
+        .portal-menu-toggle {
+          display: inline-flex;
+        }
+
+        .portal-topbar {
+          padding: 0 16px;
+        }
+
+        .portal-main {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="portal-shell">
+      <div class="portal-sidebar-backdrop" id="portal-sidebar-backdrop" aria-hidden="true"></div>
+
+      <aside class="portal-sidebar" id="portal-sidebar" aria-label="Menú del portal de cliente">
+        <div class="portal-sidebar-brand">
+          <a href="/" class="portal-brand-link" aria-label="Telvy Portal Resumen">
+            <img src="/images/logo.svg" alt="Telvy" class="portal-brand-logo" />
+            <span class="portal-brand-tag">PORTAL</span>
+          </a>
+          <button
+            type="button"
+            class="portal-sidebar-close"
+            id="portal-sidebar-close"
+            aria-label="Cerrar menú lateral"
+          >
+            &times;
+          </button>
+        </div>
+
+        <nav class="portal-nav" aria-label="Secciones del portal">
+          <ul class="portal-nav-list">
+            {MENU_ITEMS.map((item) => {
+              const active = isActiveRoute(item.match);
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    class={active ? 'portal-nav-link active' : 'portal-nav-link'}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div class="portal-sidebar-footer">
+          <div class="portal-sidebar-client">
+            <span class="portal-sidebar-client-name" title={displayName}>{displayName}</span>
+            <span class="portal-sidebar-client-id">ID: {clienteId}</span>
+          </div>
+          <form method="POST" action="/api/auth/logout" style="margin: 0;">
+            <button type="submit" class="portal-btn-logout portal-sidebar-logout">Cerrar sesión</button>
+          </form>
+        </div>
+      </aside>
+
+      <div class="portal-workspace">
+        <header class="portal-topbar">
+          <div class="portal-topbar-left">
+            <h1 class="portal-ecosystem-title">Telvy Portal</h1>
+          </div>
+
+          <div class="portal-topbar-right">
+            <slot name="topbar-actions" />
+            <button
+              type="button"
+              class="portal-menu-toggle"
+              id="portal-sidebar-toggle"
+              aria-label="Abrir menú de navegación"
+              aria-controls="portal-sidebar"
+              aria-expanded="false"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="portal-main">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var sidebar = document.getElementById('portal-sidebar');
+        var backdrop = document.getElementById('portal-sidebar-backdrop');
+        var toggleBtn = document.getElementById('portal-sidebar-toggle');
+        var closeBtn = document.getElementById('portal-sidebar-close');
+        if (!sidebar || !toggleBtn) return;
+
+        function setOpen(open) {
+          sidebar.classList.toggle('open', open);
+          if (backdrop) backdrop.classList.toggle('open', open);
+          toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggleBtn.addEventListener('click', function () {
+          setOpen(!sidebar.classList.contains('open'));
+        });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setOpen(false); });
+        if (backdrop) backdrop.addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && sidebar.classList.contains('open')) setOpen(false);
+        });
+      })();
+    </script>
+  </body>
+</html>
