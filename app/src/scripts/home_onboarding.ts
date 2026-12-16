@@ -15,6 +15,7 @@ export interface CatalogPackage {
   descripcion?: string | null;
   precio: number;
   moneda?: string | null;
+  periodicidad?: string | null;
   dids_incluidos?: number | null;
   extensiones_incluidas?: number | null;
   llamadas_simultaneas?: number | null;
@@ -324,6 +325,100 @@ export function formatPackageFeatures(pkg: CatalogPackage): string {
   return items.join(' · ') || pkg.descripcion || '';
 }
 
+// Casa definitiva de esta curación: el catálogo del motor (campo tipo "mostrar_en_alta"); vive aquí mientras el motor no lo exponga.
+export const ONBOARDING_CURATED_PLAN_SLUGS = ['solo-100', 'team-500', 'tbx'] as const;
+export const ONBOARDING_PBX_EXISTING_SLUG = 'did-suelto' as const;
+
+export function findMissingCuratedSlugs(paquetes: CatalogPackage[]): string[] {
+  const available = new Set(paquetes.map((p) => String(p.slug || '').trim().toLowerCase()));
+  const expected: string[] = [...ONBOARDING_CURATED_PLAN_SLUGS, ONBOARDING_PBX_EXISTING_SLUG];
+  return expected.filter((slug) => !available.has(slug));
+}
+
+export function selectPackagesForOnboardingStep3(
+  paquetes: CatalogPackage[],
+  usageType: string | null
+): CatalogPackage[] {
+  const bySlug = new Map<string, CatalogPackage>();
+  for (const pkg of paquetes) {
+    bySlug.set(String(pkg.slug || '').trim().toLowerCase(), pkg);
+  }
+
+  if (usageType === 'pbx_existing') {
+    const didSuelto = bySlug.get(ONBOARDING_PBX_EXISTING_SLUG);
+    if (didSuelto) return [didSuelto];
+    const compat = paquetes.filter((p) => isPackageCompatibleWithUsage(p, 'pbx_existing'));
+    return compat.length > 0 ? [compat[0]] : paquetes.slice(0, 1);
+  }
+
+  const curated: CatalogPackage[] = [];
+  for (const slug of ONBOARDING_CURATED_PLAN_SLUGS) {
+    const pkg = bySlug.get(slug);
+    if (pkg && isPackageCompatibleWithUsage(pkg, usageType)) {
+      curated.push(pkg);
+    }
+  }
+  if (curated.length > 0) return curated;
+  const compat = usageType ? paquetes.filter((p) => isPackageCompatibleWithUsage(p, usageType)) : paquetes;
+  return compat.length > 0 ? compat : paquetes;
+}
+
+function formatPriceAmount(precio: number): string {
+  const n = Number(precio || 0);
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+
+export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: boolean): string {
+  const moneda = pkg.moneda || 'MXN';
+  const periodicidadRaw = (pkg.periodicidad || 'mensual').trim().toLowerCase();
+  const periodUnit = periodicidadRaw === 'mensual' ? 'mes' : periodicidadRaw;
+  const amount = formatPriceAmount(pkg.precio);
+  const desc = (pkg.descripcion || '').trim();
+
+  const dids = Number(pkg.dids_incluidos || 0);
+  const exts = Number(pkg.extensiones_incluidas || 0);
+  const calls = Number(pkg.llamadas_simultaneas || 0);
+  const channels = Number(pkg.canales_carrier || 0);
+
+  const chips: Array<{ num: number; label: string }> = [];
+  if (dids > 0) chips.push({ num: dids, label: dids === 1 ? 'DID' : 'DIDs' });
+  if (exts > 0) chips.push({ num: exts, label: exts === 1 ? 'Extensión SIP' : 'Extensiones SIP' });
+  if (calls > 0 && chips.length < 3) chips.push({ num: calls, label: calls === 1 ? 'Llamada sim.' : 'Llamadas sim.' });
+  if (channels > 0 && chips.length < 3) chips.push({ num: channels, label: channels === 1 ? 'Canal carrier' : 'Canales carrier' });
+
+  const specsHtml =
+    chips.length > 0
+      ? `<div class="pricing-specs-row">${chips
+          .map(
+            (c) =>
+              `<div class="pricing-spec-chip"><span class="spec-chip-num">${c.num}</span><span class="spec-chip-label">${escapeHtml(c.label)}</span></div>`
+          )
+          .join('')}</div>`
+      : '';
+
+  const descHtml = desc ? `<p class="pricing-plan-desc">${escapeHtml(desc)}</p>` : '';
+  const btnText = isSelected ? '✓ Plan seleccionado' : 'Elegir plan';
+
+  return `
+    <div class="pricing-card-header">
+      <h3 class="pricing-plan-name">${escapeHtml(pkg.nombre || pkg.slug)}</h3>
+      ${descHtml}
+    </div>
+    <div class="pricing-price-box">
+      <div class="pricing-price-row">
+        <span class="pricing-currency">$</span>
+        <span class="pricing-amount">${escapeHtml(amount)}</span>
+        <span class="pricing-period">${escapeHtml(moneda)} / ${escapeHtml(periodUnit)}</span>
+      </div>
+      <div class="pricing-cycle-hint">Facturación ${escapeHtml(periodicidadRaw)}</div>
+    </div>
+    ${specsHtml}
+    <div class="pricing-card-footer">
+      <button type="button" class="btn-pricing-action btn-pricing-outline">${btnText}</button>
+    </div>
+  `;
+}
+
 export function getBackLabelForStep(step: number): string {
   if (step === 1) return 'Volver a buscar';
   if (step === 2) return 'Volver a números';
@@ -490,42 +585,40 @@ export function initHomeOnboarding(): void {
       return;
     }
 
-    const filtered = state.usageType
-      ? paquetes.filter((p) => isPackageCompatibleWithUsage(p, state.usageType))
-      : paquetes;
-    const list = filtered.length > 0 ? filtered : paquetes;
+    const missing = findMissingCuratedSlugs(paquetes);
+    if (missing.length > 0) {
+      console.warn(`[Onboarding] Faltan slugs curados en /api/publico/paquetes: ${missing.join(', ')}`);
+    }
+
+    const list = selectPackagesForOnboardingStep3(paquetes, state.usageType);
 
     if (state.selectedPlanSlug && !list.some((p) => p.slug === state.selectedPlanSlug)) {
       state.selectedPlanSlug = null;
     }
 
+    grid.setAttribute('data-count', String(list.length));
     grid.innerHTML = '';
     for (const pkg of list) {
+      const isSelected = state.selectedPlanSlug === pkg.slug;
       const card = document.createElement('div');
-      card.className = `catalog-pkg-card${state.selectedPlanSlug === pkg.slug ? ' selected' : ''}`;
+      card.className = `pricing-card${isSelected ? ' pricing-card-selected' : ''}`;
       card.setAttribute('role', 'radio');
-      card.setAttribute('aria-checked', state.selectedPlanSlug === pkg.slug ? 'true' : 'false');
+      card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
       card.setAttribute('tabindex', '0');
       card.setAttribute('data-plan-slug', pkg.slug);
-
-      const precio = Number(pkg.precio || 0).toFixed(2);
-      const moneda = pkg.moneda || 'MXN';
-      card.innerHTML = `
-        <div>
-          <h4 class="catalog-pkg-name">${escapeHtml(pkg.nombre || pkg.slug)}</h4>
-          <div class="catalog-pkg-price">$${precio} <small>${escapeHtml(moneda)} / mes</small></div>
-          <p class="catalog-pkg-meta">${escapeHtml(formatPackageFeatures(pkg))}</p>
-        </div>
-        <span class="catalog-pkg-cta">Seleccionar paquete</span>
-      `;
+      card.innerHTML = renderPricingCardInnerHtml(pkg, isSelected);
 
       const selectPkg = () => {
-        grid.querySelectorAll('.catalog-pkg-card').forEach((c) => {
-          c.classList.remove('selected');
+        grid.querySelectorAll<HTMLElement>('.pricing-card').forEach((c) => {
+          c.classList.remove('pricing-card-selected');
           c.setAttribute('aria-checked', 'false');
+          const b = c.querySelector('.btn-pricing-action');
+          if (b) b.textContent = 'Elegir plan';
         });
-        card.classList.add('selected');
+        card.classList.add('pricing-card-selected');
         card.setAttribute('aria-checked', 'true');
+        const activeBtn = card.querySelector('.btn-pricing-action');
+        if (activeBtn) activeBtn.textContent = '✓ Plan seleccionado';
         state.selectedPlanSlug = pkg.slug;
         if (!state.usageType) {
           state.usageType = isPackageWithoutPbx(pkg) ? 'pbx_existing' : 'pbx_telvy';

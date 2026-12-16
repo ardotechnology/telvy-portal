@@ -169,12 +169,16 @@ async function main() {
     assert.ok(/\bdisabled\b/i.test(step3BtnTag), '#btn-continue-step3 debe arrancar disabled hasta elegir un paquete');
   });
 
-  await runTest('3. Modal/enlace de sesión apunta a https://portal.telvy.net/ y cero /dashboard/* en toda la home', () => {
-    assert.ok(
-      homeHtml.includes('id="onboarding-session-link"') && homeHtml.includes('href="https://portal.telvy.net/"'),
-      'El acceso de sesión dentro del onboarding debe apuntar a https://portal.telvy.net/'
-    );
+  await runTest('3. Cero /dashboard/* en la home, botón Login del nav en https://portal.telvy.net/, y paso 4 sin "Crear una cuenta" ni #onboarding-session-link', () => {
+    assert.ok(homeHtml.includes('href="https://portal.telvy.net/"'), 'El botón Login del nav debe apuntar a https://portal.telvy.net/');
     assert.ok(!/\/dashboard\/(?:login|register|auth\/google)/i.test(homeHtml), 'No debe quedar ningún enlace a /dashboard/login, /dashboard/register o /dashboard/auth/google');
+
+    const pane4 = (homeHtml.match(/<section[^>]*id="onboarding-pane-4"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    assert.ok(pane4.length > 0, 'Falta #onboarding-pane-4');
+    assert.ok(!pane4.includes('Crear una cuenta'), 'El paso 4 NO debe contener "Crear una cuenta" (ya lo dice el título del panel)');
+    assert.ok(!pane4.includes('id="onboarding-session-link"'), 'El paso 4 NO debe contener #onboarding-session-link');
+    assert.ok(!pane4.includes('id="authTitle"'), 'El paso 4 NO debe contener #authTitle');
+    assert.ok(!pane4.includes('id="authSubtitle"'), 'El paso 4 NO debe contener #authSubtitle');
   });
 
   await runTest('4. Formulario de prospecto eliminado por completo (cero #prospectModal, cero openProspectModal, cero prospect-save.php)', () => {
@@ -282,7 +286,7 @@ async function main() {
     assert.ok(homeHtml.includes('preload="metadata"'), 'El vídeo del hero debe mantener preload="metadata"');
   });
 
-  await runTest('10. GUARDIA NUEVA CSS SIN SCOPE: .catalog-pkg-card (inyectada por JS) tiene regla sin [data-astro-cid-, cero clases .step2-* muertas y .onboarding-top-nav opaco', () => {
+  await runTest('10. GUARDIA NUEVA CSS SIN SCOPE: .pricing-card-selected y clases inyectadas por JS sin [data-astro-cid-, cero .catalog-pkg-card/.step2-* muertas y .onboarding-top-nav opaco', () => {
     const astroCssDir = path.join(DIST_CLIENT, '_astro');
     const cssFiles = fs.readdirSync(astroCssDir).filter((f) => f.endsWith('.css'));
     const inlineStyles = [...homeHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
@@ -292,7 +296,7 @@ async function main() {
     ].join('\n');
 
     // Extraer todos los selectores que contienen cada clase inyectada por JS y comprobar al menos uno sin [data-astro-cid-
-    for (const cls of ['.catalog-pkg-card', '.onboarding-loading-box', '.btn-chip-fallback']) {
+    for (const cls of ['.pricing-card', '.pricing-card-selected', '.onboarding-loading-box', '.btn-chip-fallback']) {
       const escaped = cls.replace('.', '\\.');
       const re = new RegExp(`([^{}]*${escaped}[^{}]*)\\{`, 'g');
       const selectors = [...allCss.matchAll(re)].map((m) => m[1].trim());
@@ -304,7 +308,9 @@ async function main() {
       );
     }
 
-    assert.ok(!/\.step2-(?:catalog|packages|pkg)-/.test(allCss), 'No deben quedar clases .step2-* muertas en el CSS tras mover el catálogo al paso 3');
+    assert.ok(!/\.step2-(?:catalog|packages|pkg)-/.test(allCss), 'No deben quedar clases .step2-* muertas en el CSS');
+    assert.ok(!/\.catalog-(?:wrap|packages-grid|pkg-)/.test(allCss), 'No deben quedar clases .catalog-pkg-* muertas tras pasar a .pricing-card');
+    assert.ok(!homeHtml.includes('catalog-packages-grid') && !homeHtml.includes('catalog-pkg-card'), 'El HTML no debe usar .catalog-packages-grid ni .catalog-pkg-card');
 
     // Verificar que .onboarding-top-nav mantiene sticky y ya NO tiene background:transparent
     const navMatch = allCss.match(/\.onboarding-top-nav\{([^}]+)\}/);
@@ -364,12 +370,13 @@ async function main() {
     assert.equal(step2Heading.trim(), '¿Cómo vas a utilizar tu línea?', `Título paso 2 inesperado: "${step2Heading.trim()}"`);
     assert.ok(!pane2.includes('packages-grid'), 'El paso 2 NO debe contener la parrilla del catálogo');
 
-    // Paso 3: contiene la parrilla del catálogo y título "Elige tu paquete"
+    // Paso 3: contiene .pricing-cards-grid (NO .catalog-packages-grid) y título "Elige tu paquete"
     const pane3 = (homeHtml.match(/<section[^>]*id="onboarding-pane-3"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
     assert.ok(pane3.length > 0, 'Falta #onboarding-pane-3');
     const step3Heading = (pane3.match(/<h2[^>]*id="step3-heading"[^>]*>([\s\S]*?)<\/h2>/i) || [])[1] || '';
     assert.equal(step3Heading.trim(), 'Elige tu paquete', `Título paso 3 inesperado: "${step3Heading.trim()}"`);
-    assert.ok(pane3.includes('id="step3-packages-grid"'), 'El paso 3 debe contener #step3-packages-grid');
+    assert.ok(pane3.includes('class="pricing-cards-grid" id="step3-packages-grid"'), 'El paso 3 debe usar .pricing-cards-grid en #step3-packages-grid');
+    assert.ok(!pane3.includes('catalog-packages-grid') && !pane3.includes('catalog-pkg-card'), 'El paso 3 NO debe usar .catalog-packages-grid ni .catalog-pkg-card');
     assert.ok(pane3.includes('id="btn-continue-step3"'), 'El paso 3 debe contener #btn-continue-step3');
 
     // Paso 4: dos columnas, confirmación de sólo lectura, SIN #authPlanSelect ni #authPlanSummary
@@ -397,6 +404,81 @@ async function main() {
     assert.equal(mod.canAdvanceFromStep3(null), false, 'Sin plan elegido no se puede avanzar del paso 3');
     assert.equal(mod.canAdvanceFromStep3(''), false, 'Con plan vacío no se puede avanzar del paso 3');
     assert.equal(mod.canAdvanceFromStep3('sip_starter'), true, 'Con plan elegido sí se puede avanzar al paso 4');
+
+    // Tarjetas del paso 3: anatomía .pricing-card con 5 paquetes del catálogo vivo y CERO features inventadas
+    assert.equal(typeof mod.renderPricingCardInnerHtml, 'function', 'renderPricingCardInnerHtml debe estar exportada');
+    const sampleCatalog = [
+      { slug: 'did_suelto', nombre: 'DID Nacional', descripcion: 'Número virtual directo', precio: 99, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 0, llamadas_simultaneas: 2, canales_carrier: 0 },
+      { slug: 'sip_starter', nombre: 'Telvy Solo 100', descripcion: 'Para profesionistas', precio: 199, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 1, llamadas_simultaneas: 2, canales_carrier: 0 },
+      { slug: 'sip_team', nombre: 'Telvy Team 500', descripcion: 'Equipos en crecimiento', precio: 499, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 5, llamadas_simultaneas: 3, canales_carrier: 0 },
+      { slug: 'sip_tbx', nombre: 'Telvy TBX', descripcion: 'Conmutador empresarial', precio: 699, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 10, llamadas_simultaneas: 4, canales_carrier: 4 },
+      { slug: 'sip_pro', nombre: 'Telvy Pro', descripcion: 'Alta concurrencia', precio: 1299, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 2, extensiones_incluidas: 20, llamadas_simultaneas: 8, canales_carrier: 8 }
+    ];
+    const renderedCards = sampleCatalog.map((pkg, idx) => mod.renderPricingCardInnerHtml(pkg, idx === 2));
+    assert.equal(renderedCards.length, 5);
+    for (let i = 0; i < renderedCards.length; i++) {
+      const html = renderedCards[i];
+      const pkg = sampleCatalog[i];
+      assert.ok(html.includes('pricing-card-header'), 'Falta .pricing-card-header');
+      assert.ok(html.includes('pricing-plan-name') && html.includes(pkg.nombre), `Falta nombre real ${pkg.nombre}`);
+      assert.ok(html.includes('pricing-price-box') && html.includes(String(pkg.precio)), `Falta precio real ${pkg.precio}`);
+      assert.ok(html.includes('pricing-specs-row') && html.includes('pricing-spec-chip'), 'Falta .pricing-specs-row / .pricing-spec-chip');
+      assert.ok(html.includes('pricing-card-footer') && html.includes('btn-pricing-action'), 'Falta .pricing-card-footer / .btn-pricing-action');
+      assert.ok(!html.includes('pricing-features-list'), 'NO debe pintar .pricing-features-list (el catálogo no trae lista de features)');
+      assert.ok(!html.includes('Contratar Plan'), 'El botón debe decir "Elegir plan", no "Contratar Plan"');
+      assert.ok(!html.includes('-15%'), 'No debe anunciar descuento anual -15%');
+      assert.ok(!html.includes('catalog-pkg-'), 'No debe usar clases .catalog-pkg-*');
+      if (i === 2) {
+        assert.ok(html.includes('Plan seleccionado'), 'La tarjeta seleccionada debe indicar "Plan seleccionado"');
+      } else {
+        assert.ok(html.includes('Elegir plan'), 'La tarjeta no seleccionada debe decir "Elegir plan"');
+      }
+    }
+  });
+
+  await runTest('13. CURACIÓN PASO 3: 3 slugs en un solo sitio (solo-100, team-500, tbx), excepción did-suelto en pbx_existing, ninguna modalidad con 0 tarjetas y guardia de slugs faltantes', async () => {
+    const modPath = path.join(APP_DIR, 'src', 'scripts', 'home_onboarding.ts');
+    const mod = await import(pathToFileURL(modPath).href);
+    const scriptSrc = fs.readFileSync(modPath, 'utf8');
+
+    assert.deepEqual([...mod.ONBOARDING_CURATED_PLAN_SLUGS], ['solo-100', 'team-500', 'tbx']);
+    assert.equal(mod.ONBOARDING_PBX_EXISTING_SLUG, 'did-suelto');
+    assert.ok(
+      /catálogo del motor/i.test(scriptSrc),
+      'Debe quedar anotado en home_onboarding.ts que la casa definitiva de esta curación es el catálogo del motor'
+    );
+
+    const liveFiveCatalog = [
+      { slug: 'solo-100', nombre: 'Solo 100', descripcion: '1 DID, 1 extensión, 2 llamadas simultáneas', precio: 199, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 1, llamadas_simultaneas: 2, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'team-300', nombre: 'Team 300', descripcion: '1 DID, 3 extensiones, 3 llamadas simultáneas', precio: 299, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 3, llamadas_simultaneas: 3, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'team-500', nombre: 'Team 500', descripcion: '1 DID, 5 extensiones, 3 llamadas simultáneas', precio: 499, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 5, llamadas_simultaneas: 3, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'tbx', nombre: 'TBX', descripcion: '1 DID, 10 extensiones, 4 llamadas simultáneas', precio: 699, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 10, llamadas_simultaneas: 4, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'did-suelto', nombre: 'DID Suelto', descripcion: '1 DID nacional sin extensiones ni bolsa de minutos incluidos', precio: 50, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 0, llamadas_simultaneas: 2, canales_carrier: 0, usos_compatibles: ['pbx_existing'] }
+    ];
+
+    // Todos los slugs curados existen en el catálogo
+    assert.deepEqual(mod.findMissingCuratedSlugs(liveFiveCatalog), []);
+    // Control negativo: si falta o renombran un slug, la guardia reporta el nombre exacto del que falta
+    const sinTeam500 = liveFiveCatalog.filter((p) => p.slug !== 'team-500');
+    assert.deepEqual(mod.findMissingCuratedSlugs(sinTeam500), ['team-500']);
+
+    // Modalidad personal -> EXACTAMENTE 3 tarjetas (solo-100, team-500, tbx)
+    const personalCards = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, 'personal');
+    assert.deepEqual(personalCards.map((p: any) => p.slug), ['solo-100', 'team-500', 'tbx']);
+
+    // Modalidad pbx_telvy -> EXACTAMENTE 3 tarjetas (solo-100, team-500, tbx)
+    const pbxTelvyCards = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, 'pbx_telvy');
+    assert.deepEqual(pbxTelvyCards.map((p: any) => p.slug), ['solo-100', 'team-500', 'tbx']);
+
+    // Modalidad pbx_existing -> EXACTAMENTE 1 tarjeta (did-suelto)
+    const pbxExistingCards = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, 'pbx_existing');
+    assert.deepEqual(pbxExistingCards.map((p: any) => p.slug), ['did-suelto']);
+
+    // Ninguna modalidad deja el paso 3 con cero tarjetas
+    for (const usage of ['personal', 'pbx_telvy', 'pbx_existing']) {
+      const list = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, usage);
+      assert.ok(list.length > 0, `La modalidad ${usage} dejó el paso 3 con 0 tarjetas`);
+    }
   });
 
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);

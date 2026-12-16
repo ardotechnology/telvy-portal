@@ -206,9 +206,7 @@
           </div>
         </div>
 
-        <div class="catalog-wrap" id="step3-catalog-wrap">
-          <div class="catalog-packages-grid" id="step3-packages-grid" role="radiogroup" aria-label="Catálogo de paquetes Telvy"></div>
-        </div>
+        <div class="pricing-cards-grid" id="step3-packages-grid" role="radiogroup" aria-label="Catálogo de paquetes Telvy"></div>
 
         <div class="onboarding-footer-action">
           <div class="selected-summary-preview">
@@ -279,16 +277,6 @@
           <!-- COLUMNA DERECHA: Formulario de registro con ritmo parejo -->
           <div class="step4-form-col">
             <div class="auth-clean-portal" id="authBox">
-              <div class="auth-header text-center">
-                <h3 id="authTitle" class="auth-title">Crear una cuenta</h3>
-                <p id="authSubtitle" class="auth-subtitle">
-                  ¿Ya tienes una cuenta?
-                  <a id="onboarding-session-link" href="https://portal.telvy.net/" class="auth-switch-btn">
-                    Iniciar sesión en el portal →
-                  </a>
-                </p>
-              </div>
-
               <form id="authMainForm" method="POST" action="/api/publico/alta" class="auth-form-fields step4-form-rhythm" novalidate>
                 <input type="hidden" name="reserved_number" id="authReservedNumber" value="" />
                 <input type="hidden" name="reserved_city" id="authReservedCity" value="" />
@@ -441,70 +429,19 @@
 </div>
 
 <style is:global>
-  .catalog-wrap {
-    margin-top: 8px;
-  }
-  .catalog-packages-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-  @media (max-width: 900px) {
-    .catalog-packages-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 600px) {
-    .catalog-packages-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  .catalog-pkg-card {
-    background: #ffffff;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 18px;
+  /* Paso 3: reusa .pricing-cards-grid y .pricing-card de marketing.css; aquí sólo el estado elegido */
+  #step3-packages-grid .pricing-card {
     cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 10px;
   }
-  .catalog-pkg-card:hover {
-    border-color: var(--color-sky-flow, #2969ff);
-    box-shadow: 0 8px 24px rgba(41, 105, 255, 0.1);
-    transform: translateY(-2px);
+  .pricing-card.pricing-card-selected {
+    border: 2px solid var(--color-purple-accent, #7e22ce);
+    background: #faf5ff;
+    box-shadow: 0 0 0 4px rgba(126, 34, 206, 0.16), 0 18px 36px -10px rgba(126, 34, 206, 0.22);
   }
-  .catalog-pkg-card.selected {
+  .pricing-card.pricing-card-selected .btn-pricing-action {
+    background: var(--color-purple-accent, #7e22ce);
     border-color: var(--color-purple-accent, #7e22ce);
-    box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.14);
-  }
-  .catalog-pkg-name {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-midnight-ink, #090a1e);
-    margin: 0;
-  }
-  .catalog-pkg-price {
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: var(--color-sky-flow, #2969ff);
-  }
-  .catalog-pkg-price small {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: #64748b;
-  }
-  .catalog-pkg-meta {
-    font-size: 0.82rem;
-    color: #475569;
-    line-height: 1.45;
-  }
-  .catalog-pkg-cta {
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--color-purple-accent, #7e22ce);
+    color: #ffffff;
   }
 
   /* Paso 4: layout de dos columnas (confirmación izquierda + registro derecha) */
