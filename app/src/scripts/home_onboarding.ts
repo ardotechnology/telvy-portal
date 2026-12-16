@@ -325,6 +325,44 @@ export function formatPackageFeatures(pkg: CatalogPackage): string {
   return items.join(' · ') || pkg.descripcion || '';
 }
 
+// Casa definitiva de esta curación: el catálogo del motor (campo tipo "mostrar_en_alta"); vive aquí mientras el motor no lo exponga.
+export const ONBOARDING_CURATED_PLAN_SLUGS = ['solo-100', 'team-500', 'tbx'] as const;
+export const ONBOARDING_PBX_EXISTING_SLUG = 'did-suelto' as const;
+
+export function findMissingCuratedSlugs(paquetes: CatalogPackage[]): string[] {
+  const available = new Set(paquetes.map((p) => String(p.slug || '').trim().toLowerCase()));
+  const expected: string[] = [...ONBOARDING_CURATED_PLAN_SLUGS, ONBOARDING_PBX_EXISTING_SLUG];
+  return expected.filter((slug) => !available.has(slug));
+}
+
+export function selectPackagesForOnboardingStep3(
+  paquetes: CatalogPackage[],
+  usageType: string | null
+): CatalogPackage[] {
+  const bySlug = new Map<string, CatalogPackage>();
+  for (const pkg of paquetes) {
+    bySlug.set(String(pkg.slug || '').trim().toLowerCase(), pkg);
+  }
+
+  if (usageType === 'pbx_existing') {
+    const didSuelto = bySlug.get(ONBOARDING_PBX_EXISTING_SLUG);
+    if (didSuelto) return [didSuelto];
+    const compat = paquetes.filter((p) => isPackageCompatibleWithUsage(p, 'pbx_existing'));
+    return compat.length > 0 ? [compat[0]] : paquetes.slice(0, 1);
+  }
+
+  const curated: CatalogPackage[] = [];
+  for (const slug of ONBOARDING_CURATED_PLAN_SLUGS) {
+    const pkg = bySlug.get(slug);
+    if (pkg && isPackageCompatibleWithUsage(pkg, usageType)) {
+      curated.push(pkg);
+    }
+  }
+  if (curated.length > 0) return curated;
+  const compat = usageType ? paquetes.filter((p) => isPackageCompatibleWithUsage(p, usageType)) : paquetes;
+  return compat.length > 0 ? compat : paquetes;
+}
+
 function formatPriceAmount(precio: number): string {
   const n = Number(precio || 0);
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
@@ -547,10 +585,12 @@ export function initHomeOnboarding(): void {
       return;
     }
 
-    const filtered = state.usageType
-      ? paquetes.filter((p) => isPackageCompatibleWithUsage(p, state.usageType))
-      : paquetes;
-    const list = filtered.length > 0 ? filtered : paquetes;
+    const missing = findMissingCuratedSlugs(paquetes);
+    if (missing.length > 0) {
+      console.warn(`[Onboarding] Faltan slugs curados en /api/publico/paquetes: ${missing.join(', ')}`);
+    }
+
+    const list = selectPackagesForOnboardingStep3(paquetes, state.usageType);
 
     if (state.selectedPlanSlug && !list.some((p) => p.slug === state.selectedPlanSlug)) {
       state.selectedPlanSlug = null;

@@ -436,6 +436,51 @@ async function main() {
     }
   });
 
+  await runTest('13. CURACIÓN PASO 3: 3 slugs en un solo sitio (solo-100, team-500, tbx), excepción did-suelto en pbx_existing, ninguna modalidad con 0 tarjetas y guardia de slugs faltantes', async () => {
+    const modPath = path.join(APP_DIR, 'src', 'scripts', 'home_onboarding.ts');
+    const mod = await import(pathToFileURL(modPath).href);
+    const scriptSrc = fs.readFileSync(modPath, 'utf8');
+
+    assert.deepEqual([...mod.ONBOARDING_CURATED_PLAN_SLUGS], ['solo-100', 'team-500', 'tbx']);
+    assert.equal(mod.ONBOARDING_PBX_EXISTING_SLUG, 'did-suelto');
+    assert.ok(
+      /catálogo del motor/i.test(scriptSrc),
+      'Debe quedar anotado en home_onboarding.ts que la casa definitiva de esta curación es el catálogo del motor'
+    );
+
+    const liveFiveCatalog = [
+      { slug: 'solo-100', nombre: 'Solo 100', descripcion: '1 DID, 1 extensión, 2 llamadas simultáneas', precio: 199, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 1, llamadas_simultaneas: 2, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'team-300', nombre: 'Team 300', descripcion: '1 DID, 3 extensiones, 3 llamadas simultáneas', precio: 299, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 3, llamadas_simultaneas: 3, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'team-500', nombre: 'Team 500', descripcion: '1 DID, 5 extensiones, 3 llamadas simultáneas', precio: 499, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 5, llamadas_simultaneas: 3, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'tbx', nombre: 'TBX', descripcion: '1 DID, 10 extensiones, 4 llamadas simultáneas', precio: 699, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 10, llamadas_simultaneas: 4, canales_carrier: 0, usos_compatibles: ['personal', 'pbx_telvy'] },
+      { slug: 'did-suelto', nombre: 'DID Suelto', descripcion: '1 DID nacional sin extensiones ni bolsa de minutos incluidos', precio: 50, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 0, llamadas_simultaneas: 2, canales_carrier: 0, usos_compatibles: ['pbx_existing'] }
+    ];
+
+    // Todos los slugs curados existen en el catálogo
+    assert.deepEqual(mod.findMissingCuratedSlugs(liveFiveCatalog), []);
+    // Control negativo: si falta o renombran un slug, la guardia reporta el nombre exacto del que falta
+    const sinTeam500 = liveFiveCatalog.filter((p) => p.slug !== 'team-500');
+    assert.deepEqual(mod.findMissingCuratedSlugs(sinTeam500), ['team-500']);
+
+    // Modalidad personal -> EXACTAMENTE 3 tarjetas (solo-100, team-500, tbx)
+    const personalCards = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, 'personal');
+    assert.deepEqual(personalCards.map((p: any) => p.slug), ['solo-100', 'team-500', 'tbx']);
+
+    // Modalidad pbx_telvy -> EXACTAMENTE 3 tarjetas (solo-100, team-500, tbx)
+    const pbxTelvyCards = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, 'pbx_telvy');
+    assert.deepEqual(pbxTelvyCards.map((p: any) => p.slug), ['solo-100', 'team-500', 'tbx']);
+
+    // Modalidad pbx_existing -> EXACTAMENTE 1 tarjeta (did-suelto)
+    const pbxExistingCards = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, 'pbx_existing');
+    assert.deepEqual(pbxExistingCards.map((p: any) => p.slug), ['did-suelto']);
+
+    // Ninguna modalidad deja el paso 3 con cero tarjetas
+    for (const usage of ['personal', 'pbx_telvy', 'pbx_existing']) {
+      const list = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, usage);
+      assert.ok(list.length > 0, `La modalidad ${usage} dejó el paso 3 con 0 tarjetas`);
+    }
+  });
+
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
