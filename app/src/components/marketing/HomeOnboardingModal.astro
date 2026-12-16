@@ -224,7 +224,7 @@
 
       <!-- PASO 4: Registro y alta de cuenta en DOS COLUMNAS -->
       <section class="onboarding-step-pane" id="onboarding-pane-4" aria-labelledby="step4-heading">
-        <div class="onboarding-step-header text-center">
+        <div class="onboarding-step-header step4-step-header">
           <div class="onboarding-status-pill">
             <span class="status-indicator-dot"></span>
             <span>Paso 4 de 4 · Finalizar Reserva</span>
@@ -265,7 +265,7 @@
                 <span class="step4-confirm-label">Paquete elegido</span>
                 <strong class="step4-confirm-plan-name" id="reg-confirm-plan-name"></strong>
                 <div class="step4-confirm-plan-price" id="reg-confirm-plan-price"></div>
-                <p class="step4-confirm-plan-features" id="reg-confirm-plan-features"></p>
+                <div class="step4-confirm-plan-features" id="reg-confirm-plan-features"></div>
               </div>
 
               <button type="button" id="btn-change-plan-step4" class="step4-change-plan-link">
@@ -444,6 +444,17 @@
     color: #ffffff;
   }
 
+  /* Paso 4: encabezado alineado al mismo ancho y centrado que las dos columnas */
+  .step4-step-header {
+    max-width: 980px;
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+  .step4-step-header .onboarding-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   /* Paso 4: layout de dos columnas (confirmación izquierda + registro derecha) */
   .step4-two-col-layout {
     display: grid;
@@ -524,6 +535,25 @@
     color: #475569;
     line-height: 1.5;
     margin: 0;
+  }
+  .step4-confirm-features-list {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .step4-confirm-features-list li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .step4-confirm-features-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #16a34a;
+    font-weight: 700;
   }
   .step4-change-plan-link {
     align-self: flex-start;

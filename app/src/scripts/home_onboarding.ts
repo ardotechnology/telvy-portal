@@ -1,7 +1,8 @@
 /**
- * Lógica del buscador del hero y flujo de onboarding en 3 pasos (HOME-B).
+ * Lógica del buscador del hero y flujo de onboarding en 4 pasos (HOME-B).
  * Portada y depurada desde telvy/js/main.js con look Vetric puro.
  */
+import { getPlanFeatures, renderPlanFeaturesListHtml } from '../data/planes_features.ts';
 
 export interface CityLada {
   city: string;
@@ -325,7 +326,7 @@ export function formatPackageFeatures(pkg: CatalogPackage): string {
   return items.join(' · ') || pkg.descripcion || '';
 }
 
-// Casa definitiva de esta curación: el catálogo del motor (campo tipo "mostrar_en_alta"); vive aquí mientras el motor no lo exponga.
+// Casa definitiva de esta curación: el CMS (decisión comercial de qué planes se muestran); vive aquí mientras el CMS no esté disponible.
 export const ONBOARDING_CURATED_PLAN_SLUGS = ['solo-100', 'team-500', 'tbx'] as const;
 export const ONBOARDING_PBX_EXISTING_SLUG = 'did-suelto' as const;
 
@@ -397,6 +398,7 @@ export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: bool
       : '';
 
   const descHtml = desc ? `<p class="pricing-plan-desc">${escapeHtml(desc)}</p>` : '';
+  const featuresHtml = renderPlanFeaturesListHtml(pkg.slug);
   const btnText = isSelected ? '✓ Plan seleccionado' : 'Elegir plan';
 
   return `
@@ -413,10 +415,21 @@ export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: bool
       <div class="pricing-cycle-hint">Facturación ${escapeHtml(periodicidadRaw)}</div>
     </div>
     ${specsHtml}
+    ${featuresHtml}
     <div class="pricing-card-footer">
       <button type="button" class="btn-pricing-action btn-pricing-outline">${btnText}</button>
     </div>
   `;
+}
+
+export function buildStep4PlanFeaturesHtml(pkg: CatalogPackage): string {
+  const planFeats = getPlanFeatures(pkg.slug);
+  if (planFeats.length > 0) {
+    return `<ul class="step4-confirm-features-list">${planFeats
+      .map((f) => `<li>${escapeHtml(f.text)}</li>`)
+      .join('')}</ul>`;
+  }
+  return escapeHtml(formatPackageFeatures(pkg));
 }
 
 export function getBackLabelForStep(step: number): string {
@@ -660,7 +673,9 @@ export function initHomeOnboarding(): void {
       const moneda = pkg.moneda || 'MXN';
       if (planNameEl) planNameEl.textContent = pkg.nombre || pkg.slug;
       if (planPriceEl) planPriceEl.textContent = `$${precio} ${moneda} / mes`;
-      if (planFeatEl) planFeatEl.textContent = formatPackageFeatures(pkg);
+      if (planFeatEl) {
+        planFeatEl.innerHTML = buildStep4PlanFeaturesHtml(pkg);
+      }
     } else {
       if (planNameEl) planNameEl.textContent = state.selectedPlanSlug || 'Sin paquete seleccionado';
       if (planPriceEl) planPriceEl.textContent = '';
