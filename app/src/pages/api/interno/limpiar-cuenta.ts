@@ -63,6 +63,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   const clienteUsername = String(body?.cliente_username ?? body?.cliente ?? '').trim();
+  const authUserIdFiltro = String(body?.auth_user_id ?? '').trim();
+  const emailFiltro = String(body?.email ?? '').trim().toLowerCase();
+
   if (!clienteUsername) {
     return new Response(
       JSON.stringify({ ok: false, error: 'cliente_username es obligatorio.' }),
@@ -79,13 +82,27 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .eq('cliente', clienteUsername);
 
     if (selectErr) {
+      console.error(
+        `[api/interno/limpiar-cuenta] Error consultando portal_cuenta_usuario cliente=${clienteUsername}: ${selectErr.message}`
+      );
       return new Response(
-        JSON.stringify({ ok: false, error: `Error consultando portal_cuenta_usuario: ${selectErr.message}` }),
+        JSON.stringify({ ok: false, error: 'No se pudieron consultar las cuentas del portal para este cliente.' }),
         { status: 500, headers: JSON_HEADERS }
       );
     }
 
-    const lista = filas || [];
+    const todasFilas = filas || [];
+    const esBajaSelectiva = Boolean(authUserIdFiltro || emailFiltro);
+    const lista = esBajaSelectiva
+      ? todasFilas.filter((r: any) => {
+          const idFila = String(r.auth_user_id || '').trim();
+          const emailFila = String(r.email || '').trim().toLowerCase();
+          if (authUserIdFiltro && idFila === authUserIdFiltro) return true;
+          if (!authUserIdFiltro && emailFiltro && emailFila === emailFiltro) return true;
+          return false;
+        })
+      : todasFilas;
+
     if (lista.length === 0) {
       return new Response(
         JSON.stringify({
@@ -102,29 +119,71 @@ export const POST: APIRoute = async ({ request, locals }) => {
       new Set(lista.map((r: any) => String(r.auth_user_id || '').trim()).filter(Boolean))
     );
 
-    const { error: delFilasErr } = await supabase
-      .from('portal_cuenta_usuario')
-      .delete()
-      .eq('cliente', clienteUsername);
+    if (esBajaSelectiva) {
+      for (const authId of authUserIds) {
+        const { error: delFilaErr } = await supabase
+          .from('portal_cuenta_usuario')
+          .delete()
+          .eq('cliente', clienteUsername)
+          .eq('auth_user_id', authId);
 
-    if (delFilasErr) {
-      return new Response(
-        JSON.stringify({ ok: false, error: `Error borrando portal_cuenta_usuario: ${delFilasErr.message}` }),
-        { status: 500, headers: JSON_HEADERS }
-      );
+        if (delFilaErr) {
+          console.error(
+            `[api/interno/limpiar-cuenta] Error borrando fila cliente=${clienteUsername} auth_user_id=${authId}: ${delFilaErr.message}`
+          );
+          return new Response(
+            JSON.stringify({ ok: false, error: 'No se pudo eliminar la cuenta seleccionada del portal.' }),
+            { status: 500, headers: JSON_HEADERS }
+          );
+        }
+      }
+    } else {
+      const { error: delFilasErr } = await supabase
+        .from('portal_cuenta_usuario')
+        .delete()
+        .eq('cliente', clienteUsername);
+
+      if (delFilasErr) {
+        console.error(
+          `[api/interno/limpiar-cuenta] Error borrando filas cliente=${clienteUsername}: ${delFilasErr.message}`
+        );
+        return new Response(
+          JSON.stringify({ ok: false, error: 'No se pudieron eliminar las cuentas del cliente en el portal.' }),
+          { status: 500, headers: JSON_HEADERS }
+        );
+      }
     }
 
+    // Sólo borrar el usuario en Supabase Auth si ya NO conserva vínculos con otros clientes.
     const authBorrados: string[] = [];
     for (const authId of authUserIds) {
+      const { data: otrosVinculos, error: otrosErr } = await supabase
+        .from('portal_cuenta_usuario')
+        .select('cliente')
+        .eq('auth_user_id', authId);
+
+      if (otrosErr) {
+        console.error(
+          `[api/interno/limpiar-cuenta] Error verificando otros vínculos auth_user_id=${authId}: ${otrosErr.message}`
+        );
+        continue;
+      }
+      if (Array.isArray(otrosVinculos) && otrosVinculos.length > 0) {
+        continue;
+      }
+
       const { error: delAuthErr } = await supabase.auth.admin.deleteUser(authId);
       if (delAuthErr) {
         const msg = String(delAuthErr.message || '').toLowerCase();
         const notFound = (delAuthErr as any)?.status === 404 || msg.includes('not found');
         if (!notFound) {
+          console.error(
+            `[api/interno/limpiar-cuenta] Falló deleteUser(${authId}) para cliente=${clienteUsername}: ${delAuthErr.message}`
+          );
           return new Response(
             JSON.stringify({
               ok: false,
-              error: `Se borraron ${lista.length} fila(s) del portal, pero falló deleteUser(${authId}): ${delAuthErr.message}`,
+              error: 'Se eliminó la vinculación en el portal, pero falló la baja del usuario de autenticación.',
               cliente: clienteUsername,
               filas_borradas: lista.length,
               auth_user_ids_borrados: authBorrados
@@ -147,8 +206,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       { status: 200, headers: JSON_HEADERS }
     );
   } catch (err: any) {
+    console.error(`[api/interno/limpiar-cuenta] Error inesperado: ${err?.message || String(err)}`);
     return new Response(
-      JSON.stringify({ ok: false, error: err?.message || 'Error limpiando cuenta del portal' }),
+      JSON.stringify({ ok: false, error: 'Ocurrió un error interno al limpiar la cuenta del portal.' }),
       { status: 500, headers: JSON_HEADERS }
     );
   }
