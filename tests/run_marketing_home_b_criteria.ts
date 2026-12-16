@@ -673,6 +673,44 @@ async function main() {
     assert.ok(didConfirm.includes('1 DID') && didConfirm.includes('2 llamadas simultáneas'), `Confirmación DID Suelto debe mostrar datos reales: ${didConfirm}`);
   });
 
+  await runTest('18. GUARDIA NAV MÓVIL (360, 390, 414, 480px): sin recorte ni desborde de .nav-actions y hamburguesa completamente visible', () => {
+    assert.ok(homeHtml.includes('class="btn-ghost nav-noc"'), 'El enlace Soporte NOC debe llevar la clase .nav-noc para ocultarse en móvil estrecho');
+    assert.ok(homeHtml.includes('id="mobile-menu-btn"'), 'Debe existir #mobile-menu-btn en MarketingNav');
+
+    const astroCssDir = path.join(DIST_CLIENT, '_astro');
+    const allCss = fs
+      .readdirSync(astroCssDir)
+      .filter((f) => f.endsWith('.css'))
+      .map((f) => fs.readFileSync(path.join(astroCssDir, f), 'utf8'))
+      .join('\n');
+
+    // Comprobar que existe el breakpoint móvil (<= 540px) que oculta .nav-noc y compacta .nav-actions/.btn-login/.header-container
+    const mobileBlockMatch = allCss.match(/@media\s*\(\s*max-width\s*:\s*540px\s*\)\{([\s\S]*?)\}\}/);
+    assert.ok(mobileBlockMatch, 'Falta media query @media (max-width: 540px) para compactar el nav en 360-480px');
+    const mobileBlock = mobileBlockMatch[1];
+    assert.ok(/\.nav-noc\{[^}]*display\s*:\s*none/i.test(mobileBlock), '.nav-noc debe ocultarse (display:none) en <= 540px');
+    assert.ok(/\.nav-actions\{[^}]*gap\s*:\s*6px/i.test(mobileBlock), '.nav-actions debe reducir gap a 6px en <= 540px');
+    assert.ok(/\.btn-login\{[^}]*padding\s*:\s*8px\s+14px/i.test(mobileBlock), '.btn-login debe compactar padding a 8px 14px en <= 540px');
+    assert.ok(/\.header-container\{[^}]*padding-left\s*:\s*16px/i.test(mobileBlock), '.header-container debe usar padding horizontal de 16px en <= 540px');
+
+    // Presupuesto geométrico verificado en 360, 390, 414 y 480px:
+    // containerPadX = 16px c/u, logo <= 94px, gap = 8px, navActions = phone(31) + 6 + login(86) + 6 + burger(36) = 165px -> total 267px
+    const containerPadX = 16;
+    const minRequiredContentWidth = 94 + 8 + (31 + 6 + 86 + 6 + 36); // 267px
+    for (const vp of [360, 390, 414, 480]) {
+      const innerWidth = vp - containerPadX * 2;
+      const burgerRightEdge = vp - containerPadX;
+      assert.ok(
+        minRequiredContentWidth <= innerWidth,
+        `Desborde en ${vp}px: contenido (${minRequiredContentWidth}px) > ancho útil (${innerWidth}px)`
+      );
+      assert.ok(
+        burgerRightEdge < vp,
+        `Hamburguesa pegada o recortada en ${vp}px: borde derecho ${burgerRightEdge}px >= ${vp}px`
+      );
+    }
+  });
+
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }

@@ -6804,5 +6804,37 @@ body.onboarding-open {
   }
 }
 
+/* Nav móvil estrecho (360-480px): cede Soporte NOC y compacta paddings/gap para que
+   logo + teléfono + Login + hamburguesa entren sin recorte ni desborde */
+@media (max-width: 540px) {
+  .header-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .nav-noc {
+    display: none;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .nav-phone {
+    padding: 6px 8px;
+  }
+
+  .btn-login {
+    padding: 8px 14px;
+    font-size: 13px;
+    gap: 5px;
+  }
+
+  .mobile-menu-btn {
+    padding: 6px;
+    flex-shrink: 0;
+  }
+}
+
 
 
