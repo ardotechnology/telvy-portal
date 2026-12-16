@@ -310,14 +310,16 @@ function isPackageWithoutPbx(pkg: CatalogPackage): boolean {
   );
 }
 
-function formatPackageFeatures(pkg: CatalogPackage): string {
+export function formatPackageFeatures(pkg: CatalogPackage): string {
+  const dids = Number(pkg.dids_incluidos || 0);
+  const exts = Number(pkg.extensiones_incluidas || 0);
+  const calls = Number(pkg.llamadas_simultaneas || 0);
+  const channels = Number(pkg.canales_carrier || 0);
   const items = [
-    pkg.dids_incluidos ? `${pkg.dids_incluidos} DID${Number(pkg.dids_incluidos) > 1 ? 's' : ''}` : null,
-    pkg.extensiones_incluidas
-      ? `${pkg.extensiones_incluidas} extensión${Number(pkg.extensiones_incluidas) > 1 ? 'es' : ''} SIP`
-      : null,
-    pkg.llamadas_simultaneas ? `${pkg.llamadas_simultaneas} llamadas simultáneas` : null,
-    pkg.canales_carrier ? `${pkg.canales_carrier} canales carrier` : null
+    dids > 0 ? `${dids} ${dids === 1 ? 'DID' : 'DIDs'}` : null,
+    exts > 0 ? `${exts} ${exts === 1 ? 'extensión' : 'extensiones'} SIP` : null,
+    calls > 0 ? `${calls} ${calls === 1 ? 'llamada simultánea' : 'llamadas simultáneas'}` : null,
+    channels > 0 ? `${channels} ${channels === 1 ? 'canal carrier' : 'canales carrier'}` : null
   ].filter(Boolean);
   return items.join(' · ') || pkg.descripcion || '';
 }

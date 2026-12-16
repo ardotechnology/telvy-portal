@@ -24,17 +24,17 @@
     <div class="onboarding-stepper" role="tablist" aria-label="Pasos de contratación">
       <div class="step-badge active" id="step-badge-1">
         <span class="step-num">1</span>
-        <span class="step-label">1. Elige Número</span>
+        <span class="step-label">Elige Número</span>
       </div>
       <div class="step-divider"></div>
       <div class="step-badge" id="step-badge-2">
         <span class="step-num">2</span>
-        <span class="step-label">2. Paquete</span>
+        <span class="step-label">Paquete</span>
       </div>
       <div class="step-divider"></div>
       <div class="step-badge" id="step-badge-3">
         <span class="step-num">3</span>
-        <span class="step-label">3. Registro</span>
+        <span class="step-label">Registro</span>
       </div>
     </div>
 
@@ -377,7 +377,7 @@
   </main>
 </div>
 
-<style>
+<style is:global>
   .step2-catalog-wrap {
     margin-top: 28px;
     padding-top: 24px;
@@ -400,8 +400,18 @@
   }
   .step2-packages-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .step2-packages-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .step2-packages-grid {
+      grid-template-columns: 1fr;
+    }
   }
   .step2-pkg-card {
     background: #ffffff;
