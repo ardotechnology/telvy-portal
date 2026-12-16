@@ -447,8 +447,8 @@ async function main() {
     assert.deepEqual([...mod.ONBOARDING_CURATED_PLAN_SLUGS], ['solo-100', 'team-500', 'tbx']);
     assert.equal(mod.ONBOARDING_PBX_EXISTING_SLUG, 'did-suelto');
     assert.ok(
-      /catálogo del motor/i.test(scriptSrc),
-      'Debe quedar anotado en home_onboarding.ts que la casa definitiva de esta curación es el catálogo del motor'
+      /\bCMS\b/.test(scriptSrc) && !/casa definitiva[^.\n]*catálogo del motor/i.test(scriptSrc),
+      'Debe quedar anotado en home_onboarding.ts que la casa definitiva de esta curación es el CMS (no el catálogo del motor)'
     );
 
     const liveFiveCatalog = [

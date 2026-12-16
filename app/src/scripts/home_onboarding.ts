@@ -326,7 +326,7 @@ export function formatPackageFeatures(pkg: CatalogPackage): string {
   return items.join(' · ') || pkg.descripcion || '';
 }
 
-// Casa definitiva de esta curación: el catálogo del motor (campo tipo "mostrar_en_alta"); vive aquí mientras el motor no lo exponga.
+// Casa definitiva de esta curación: el CMS (decisión comercial de qué planes se muestran); vive aquí mientras el CMS no esté disponible.
 export const ONBOARDING_CURATED_PLAN_SLUGS = ['solo-100', 'team-500', 'tbx'] as const;
 export const ONBOARDING_PBX_EXISTING_SLUG = 'did-suelto' as const;
 
