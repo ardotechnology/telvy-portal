@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const APP_DIR = path.join(REPO_ROOT, 'app');
+const BASE_MIGRATION_PATH = path.join(
+  REPO_ROOT,
+  'supabase',
+  'migrations',
+  '20261111000000_portal_cuenta_usuario.sql'
+);
 const MIGRATION_PATH = path.join(
   REPO_ROOT,
   'supabase',
@@ -280,16 +288,130 @@ async function main() {
     assert.equal(fake.deletedAuthIds.includes('u-cris'), false, 'NO debe borrar el usuario de Auth si aún está vinculado a otro cliente');
   });
 
-  await runTest('G5. Migración N:M existe, localiza UNIQUE y PK por forma en pg_constraint, es idempotente, verifica antes de COMMIT y trae SELECT de sonda', () => {
+  await runTest('G5. Migración N:M EJECUTADA contra PostgreSQL 16 real: PK nueva, sin UNIQUE(cliente), sonda OK, 2da cuenta entra, duplicado (user,cliente) falla e idempotencia 2x', () => {
+    assert.ok(fs.existsSync(BASE_MIGRATION_PATH), `Falta migración base ${BASE_MIGRATION_PATH}`);
     assert.ok(fs.existsSync(MIGRATION_PATH), `Falta migración ${MIGRATION_PATH}`);
-    const sql = fs.readFileSync(MIGRATION_PATH, 'utf8');
-    assert.ok(sql.includes('pg_constraint'), 'La migración debe inspeccionar pg_constraint por forma, no por nombre');
-    assert.ok(sql.includes("contype = 'u'"), 'Debe localizar la restricción UNIQUE por contype = u');
-    assert.ok(sql.includes("contype = 'p'"), 'Debe localizar la PK por contype = p');
-    assert.ok(sql.includes('PRIMARY KEY (auth_user_id, cliente)'), 'Debe crear la PK compuesta (auth_user_id, cliente)');
-    assert.ok(sql.includes('RAISE EXCEPTION'), 'Debe verificar antes de COMMIT y abortar con RAISE EXCEPTION si algo falla');
-    assert.ok(sql.includes('BEGIN;') && sql.includes('COMMIT;'), 'Debe ejecutarse dentro de una transacción');
-    assert.ok(/SELECT[\s\S]+portal_cuenta_usuario/i.test(sql.split('COMMIT;')[1] || ''), 'Debe incluir SELECT de sonda tras el COMMIT');
+
+    const pgBinCandidates = ['/opt/homebrew/opt/postgresql@16/bin', '/usr/local/opt/postgresql@16/bin', '/usr/bin'];
+    const pgBin = pgBinCandidates.find(
+      (dir) => fs.existsSync(path.join(dir, 'initdb')) && fs.existsSync(path.join(dir, 'pg_ctl')) && fs.existsSync(path.join(dir, 'psql'))
+    );
+    assert.ok(pgBin, 'Se requiere PostgreSQL (initdb/pg_ctl/psql) para ejecutar la prueba real G5');
+
+    const initdbBin = path.join(pgBin, 'initdb');
+    const pgCtlBin = path.join(pgBin, 'pg_ctl');
+    const psqlBin = path.join(pgBin, 'psql');
+
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pg_portal_nm_'));
+    const dataDir = path.join(tmpRoot, 'data');
+    const sockDir = path.join(tmpRoot, 'sock');
+    const logFile = path.join(tmpRoot, 'postgres.log');
+    fs.mkdirSync(sockDir, { recursive: true });
+
+    const runPsql = (args: string[]) =>
+      execFileSync(psqlBin, ['-h', sockDir, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', ...args], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+
+    try {
+      execFileSync(initdbBin, ['-D', dataDir, '--auth=trust', '--no-locale', '--encoding=UTF8'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+      execFileSync(
+        pgCtlBin,
+        ['-D', dataDir, '-l', logFile, '-o', `-k ${sockDir} -h ''`, 'start'],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      );
+
+      // 1. Esquema de partida: auth.users + rol authenticated + 20261111000000_portal_cuenta_usuario.sql tal cual + 1 fila
+      runPsql([
+        '-c',
+        `
+        DO $$ BEGIN
+          IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+            CREATE ROLE authenticated;
+          END IF;
+        END $$;
+        CREATE SCHEMA IF NOT EXISTS auth;
+        CREATE TABLE auth.users (id UUID PRIMARY KEY);
+        CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql AS 'SELECT NULL::uuid';
+        `
+      ]);
+      runPsql(['-f', BASE_MIGRATION_PATH]);
+      runPsql([
+        '-c',
+        `
+        INSERT INTO auth.users (id) VALUES
+          ('11111111-1111-1111-1111-111111111111'),
+          ('22222222-2222-2222-2222-222222222222');
+        INSERT INTO public.portal_cuenta_usuario (auth_user_id, cliente, email, estado)
+        VALUES ('11111111-1111-1111-1111-111111111111', '1001', 'cristianxrdz@gmail.com', 'activa');
+        `
+      ]);
+
+      // 2. Ejecutar la migración N:M real (incluyendo la sonda final SELECT)
+      const out1 = runPsql(['-t', '-A', '-F', '|', '-f', MIGRATION_PATH]);
+      const sondaLine1 = out1
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.includes('|'))
+        .pop();
+      assert.ok(sondaLine1, `La sonda final debe devolver una fila de verificación; salida:\n${out1}`);
+      const [total1, users1, clientes1, pkCols1, uniqCli1, indices1] = sondaLine1.split('|');
+      assert.equal(total1, '1', `total_filas esperado 1, recibido ${total1}`);
+      assert.equal(users1, '1', `auth_user_id_distintos esperado 1, recibido ${users1}`);
+      assert.equal(clientes1, '1', `clientes_distintos esperado 1, recibido ${clientes1}`);
+      assert.equal(pkCols1, '{auth_user_id,cliente}', `pk_columnas esperado {auth_user_id,cliente}, recibido ${pkCols1}`);
+      assert.equal(uniqCli1, 'f', `tiene_unique_solo_cliente esperado f, recibido ${uniqCli1}`);
+      assert.equal(
+        indices1,
+        '{idx_portal_cuenta_usuario_cliente,idx_portal_cuenta_usuario_email,portal_cuenta_usuario_pkey}',
+        `indices inesperados: ${indices1}`
+      );
+
+      // 3. Una segunda cuenta del MISMO cliente SÍ entra (Aida en 1001)
+      runPsql([
+        '-c',
+        `INSERT INTO public.portal_cuenta_usuario (auth_user_id, cliente, email, estado)
+         VALUES ('22222222-2222-2222-2222-222222222222', '1001', 'aida@ardo.group', 'activa');`
+      ]);
+
+      // 4. El MISMO par (auth_user_id, cliente) repetido SÍ falla
+      assert.throws(
+        () =>
+          runPsql([
+            '-c',
+            `INSERT INTO public.portal_cuenta_usuario (auth_user_id, cliente, email, estado)
+             VALUES ('11111111-1111-1111-1111-111111111111', '1001', 'otra@ardo.group', 'activa');`
+          ]),
+        /duplicate key|portal_cuenta_usuario_pkey/i,
+        'Insertar el mismo par (auth_user_id, cliente) debe fallar por la PK compuesta'
+      );
+
+      // 5. Idempotencia: aplicar la migración UNA SEGUNDA VEZ no rompe nada y la sonda devuelve 2 filas
+      const out2 = runPsql(['-t', '-A', '-F', '|', '-f', MIGRATION_PATH]);
+      const sondaLine2 = out2
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.includes('|'))
+        .pop();
+      assert.ok(sondaLine2, `La segunda ejecución debe devolver la sonda; salida:\n${out2}`);
+      const [total2, users2, clientes2, pkCols2, uniqCli2] = sondaLine2.split('|');
+      assert.equal(total2, '2', `total_filas en segunda ejecución esperado 2, recibido ${total2}`);
+      assert.equal(users2, '2');
+      assert.equal(clientes2, '1');
+      assert.equal(pkCols2, '{auth_user_id,cliente}');
+      assert.equal(uniqCli2, 'f');
+    } finally {
+      try {
+        execFileSync(pgCtlBin, ['-D', dataDir, '-m', 'fast', 'stop'], { stdio: 'ignore' });
+      } catch {
+        // ignorar si no llegó a arrancar
+      }
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   console.log(`\nResumen Portal Cuentas por Contacto (G1/G2/G3/G5): ${passed} passed, ${failed} failed`);

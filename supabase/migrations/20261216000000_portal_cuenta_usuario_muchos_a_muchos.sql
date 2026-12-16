@@ -169,8 +169,8 @@ SELECT
   (
     SELECT ARRAY(
       SELECT a.attname
-      FROM pg_constraint c,
-           unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord)
+      FROM pg_constraint c
+      CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord)
       JOIN pg_attribute a
         ON a.attrelid = c.conrelid AND a.attnum = k.attnum
       WHERE c.conrelid = 'public.portal_cuenta_usuario'::regclass
@@ -181,15 +181,13 @@ SELECT
   EXISTS (
     SELECT 1
     FROM pg_constraint c
+    CROSS JOIN LATERAL unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord)
+    JOIN pg_attribute a
+      ON a.attrelid = c.conrelid AND a.attnum = k.attnum
     WHERE c.conrelid = 'public.portal_cuenta_usuario'::regclass
       AND c.contype = 'u'
-      AND ARRAY(
-        SELECT a.attname
-        FROM unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord)
-        JOIN pg_attribute a
-          ON a.attrelid = c.conrelid AND a.attnum = k.attnum
-        ORDER BY k.ord
-      ) = ARRAY['cliente']::name[]
+    GROUP BY c.oid
+    HAVING ARRAY_AGG(a.attname ORDER BY k.ord) = ARRAY['cliente']::name[]
   ) AS tiene_unique_solo_cliente,
   (
     SELECT array_agg(indexname ORDER BY indexname)
