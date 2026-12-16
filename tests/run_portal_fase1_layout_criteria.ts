@@ -198,6 +198,46 @@ async function main() {
     assert.equal(resApi.status, 401);
   });
 
+  await runTest('6. GUARDIA ANTI-REDUNDANCIA: cerrar sesión 1 sola vez (sólo en sidebar); cliente 0 veces en topbar y 1 vez en sidebar; toggle móvil intacto', () => {
+    const layoutSrc = fs.readFileSync(PORTAL_LAYOUT_PATH, 'utf8');
+    const indexSrc = fs.readFileSync(INDEX_PAGE_PATH, 'utf8');
+
+    const logoutActionMatches = (layoutSrc.match(/action="\/api\/auth\/logout"/g) || []).length
+      + (indexSrc.match(/action="\/api\/auth\/logout"/g) || []).length;
+    assert.equal(
+      logoutActionMatches,
+      1,
+      `El formulario de cerrar sesión (/api/auth/logout) debe aparecer EXACTAMENTE 1 vez en el panel; encontradas ${logoutActionMatches}`
+    );
+
+    const logoutLabelMatches = (layoutSrc.match(/Cerrar sesión/g) || []).length
+      + (indexSrc.match(/Cerrar sesión/g) || []).length;
+    assert.equal(
+      logoutLabelMatches,
+      1,
+      `El texto "Cerrar sesión" debe aparecer EXACTAMENTE 1 vez en el panel; encontradas ${logoutLabelMatches}`
+    );
+
+    const topbarMatch = layoutSrc.match(/<header class="portal-topbar">([\s\S]*?)<\/header>/);
+    assert.ok(topbarMatch, 'Debe existir <header class="portal-topbar"> en PortalLayout.astro');
+    const topbarHtml = topbarMatch[1];
+
+    assert.equal((topbarHtml.match(/\/api\/auth\/logout/g) || []).length, 0, 'La barra superior NO debe contener cerrar sesión');
+    assert.equal((topbarHtml.match(/Cerrar sesión/g) || []).length, 0, 'La barra superior NO debe contener "Cerrar sesión"');
+    assert.equal((topbarHtml.match(/displayName|clienteId|correo|portal-topbar-client/g) || []).length, 0, 'La barra superior NO debe mostrar nombre, ID ni correo del cliente');
+    assert.ok(topbarHtml.includes('Telvy Portal'), 'La barra superior debe mantener "Telvy Portal"');
+    assert.equal((topbarHtml.match(/id="portal-sidebar-toggle"/g) || []).length, 1, 'El botón móvil #portal-sidebar-toggle debe seguir en la barra superior');
+
+    const sidebarMatch = layoutSrc.match(/<aside class="portal-sidebar"[\s\S]*?<\/aside>/);
+    assert.ok(sidebarMatch, 'Debe existir <aside class="portal-sidebar"> en PortalLayout.astro');
+    const sidebarHtml = sidebarMatch[0];
+
+    assert.equal((sidebarHtml.match(/class="portal-sidebar-client-name"/g) || []).length, 1, 'El nombre del cliente debe aparecer 1 vez en la barra lateral');
+    assert.equal((sidebarHtml.match(/>\{displayName\}</g) || []).length, 1, '{displayName} debe renderizarse 1 vez en la barra lateral');
+    assert.equal((sidebarHtml.match(/class="portal-sidebar-client-id"/g) || []).length, 1, 'El ID del cliente debe aparecer 1 vez en la barra lateral');
+    assert.equal((sidebarHtml.match(/action="\/api\/auth\/logout"/g) || []).length, 1, 'El cerrar sesión debe estar 1 vez en la barra lateral');
+  });
+
   console.log(`\nResumen Portal Fase 1: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }

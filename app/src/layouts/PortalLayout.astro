@@ -11,7 +11,6 @@ const {
   title = 'Telvy — Portal de Cliente',
   clienteNombre,
   clienteId,
-  correo = '',
   pathname = '/'
 } = Astro.props;
 
@@ -295,29 +294,6 @@ const isActiveRoute = (match: string) =>
         flex-shrink: 0;
       }
 
-      .portal-topbar-client {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        line-height: 1.25;
-        min-width: 0;
-      }
-
-      .portal-topbar-client-id {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--color-midnight-ink);
-      }
-
-      .portal-topbar-client-email {
-        font-size: 11.5px;
-        color: var(--color-deep-slate);
-        max-width: 220px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
       .portal-btn-logout {
         background: #ffffff;
         border: 1px solid rgba(15, 23, 42, 0.14);
@@ -394,21 +370,6 @@ const isActiveRoute = (match: string) =>
           padding: 16px;
         }
       }
-
-      @media (max-width: 540px) {
-        .portal-topbar-client-email {
-          display: none;
-        }
-
-        .portal-topbar-client-id {
-          font-size: 12px;
-        }
-
-        .portal-btn-logout {
-          padding: 6px 10px;
-          font-size: 12px;
-        }
-      }
     </style>
   </head>
   <body>
@@ -464,6 +425,11 @@ const isActiveRoute = (match: string) =>
       <div class="portal-workspace">
         <header class="portal-topbar">
           <div class="portal-topbar-left">
+            <h1 class="portal-ecosystem-title">Telvy Portal</h1>
+          </div>
+
+          <div class="portal-topbar-right">
+            <slot name="topbar-actions" />
             <button
               type="button"
               class="portal-menu-toggle"
@@ -478,17 +444,6 @@ const isActiveRoute = (match: string) =>
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
-            <h1 class="portal-ecosystem-title">Telvy Portal</h1>
-          </div>
-
-          <div class="portal-topbar-right">
-            <div class="portal-topbar-client">
-              <span class="portal-topbar-client-id">Cliente {clienteId}</span>
-              {correo && <span class="portal-topbar-client-email">{correo}</span>}
-            </div>
-            <form method="POST" action="/api/auth/logout" style="margin: 0;">
-              <button type="submit" class="portal-btn-logout">Cerrar sesión</button>
-            </form>
           </div>
         </header>
 
