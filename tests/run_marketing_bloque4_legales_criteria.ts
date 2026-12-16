@@ -327,6 +327,45 @@ async function main() {
     }
   });
 
+  await runTest('10. GUARDIA DE ANCHO LEGAL: .legal-prose-card ocupa >= 65% a 1440px (sin 78ch) y no desborda a 390px en las 4 legales', () => {
+    const astroCssDir = path.join(DIST_CLIENT, '_astro');
+    const legalSlugs = Object.keys(LIVE_FIDELITY_BASELINE);
+    assert.equal(legalSlugs.length, 4, 'Deben comprobarse las 4 páginas legales');
+
+    for (const slug of legalSlugs) {
+      const html = fs.readFileSync(path.join(DIST_CLIENT, slug, 'index.html'), 'utf8');
+      assert.ok(html.includes('class="legal-prose-card"'), `Falta .legal-prose-card en /${slug}/`);
+
+      const cssHrefs = [...html.matchAll(/<link[^>]+rel=["']stylesheet["'][^>]+href=["'](\/[^"']+)["']/gi)].map((m) => m[1]);
+      const inlineCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+      const pageCss = [
+        ...cssHrefs.map((h) => fs.readFileSync(path.join(DIST_CLIENT, h.replace(/^\//, '')), 'utf8')),
+        ...inlineCss
+      ].join('\n');
+
+      const cardRuleMatch = pageCss.match(/\.legal-prose-card(?:\[data-astro-cid-[^\]]+\])?\{([^}]+)\}/);
+      assert.ok(cardRuleMatch, `No se encontró regla .legal-prose-card en el CSS de /${slug}/`);
+      const ruleBody = cardRuleMatch[1];
+
+      assert.ok(!/max-width\s*:\s*\d+ch/i.test(ruleBody), `/${slug}/ sigue encasillado con max-width en ch: ${ruleBody}`);
+      const maxWMatch = ruleBody.match(/max-width\s*:\s*(\d+(?:\.\d+)?)px/i);
+      assert.ok(maxWMatch, `/${slug}/ debe definir max-width en px para .legal-prose-card`);
+      const maxWidthPx = Number(maxWMatch[1]);
+
+      // En 1440px, .container (max-width: 1240px, padding 24px c/u) ofrece 1192px útiles
+      const widthAt1440 = Math.min(1192, maxWidthPx);
+      const ratioAt1440 = widthAt1440 / 1440;
+      assert.ok(
+        ratioAt1440 >= 0.65,
+        `/${slug}/: ancho a 1440px es ${widthAt1440}px (${(ratioAt1440 * 100).toFixed(1)}%), debe ser >= 65%`
+      );
+
+      // En 390px, .container (padding 24px c/u) ofrece 342px útiles; no debe haber width fijo en px que desborde
+      assert.ok(!/(?:^|;)\s*width\s*:\s*\d+px/i.test(ruleBody), `/${slug}/ tiene width fijo en px que desbordaría a 390px`);
+      assert.ok(!/(?:^|;)\s*min-width\s*:\s*(?:[4-9]\d\d|\d{4,})px/i.test(ruleBody), `/${slug}/ tiene min-width que desbordaría a 390px`);
+    }
+  });
+
   console.log(`\nResumen Bloque 4 legales e institucionales: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
