@@ -405,17 +405,16 @@ async function main() {
     assert.equal(mod.canAdvanceFromStep3(''), false, 'Con plan vacío no se puede avanzar del paso 3');
     assert.equal(mod.canAdvanceFromStep3('sip_starter'), true, 'Con plan elegido sí se puede avanzar al paso 4');
 
-    // Tarjetas del paso 3: anatomía .pricing-card con 5 paquetes del catálogo vivo y CERO features inventadas
+    // Tarjetas del paso 3: anatomía .pricing-card con 3 paquetes curados + features desde planes_features.ts y did-suelto sin features inventadas
     assert.equal(typeof mod.renderPricingCardInnerHtml, 'function', 'renderPricingCardInnerHtml debe estar exportada');
     const sampleCatalog = [
-      { slug: 'did_suelto', nombre: 'DID Nacional', descripcion: 'Número virtual directo', precio: 99, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 0, llamadas_simultaneas: 2, canales_carrier: 0 },
-      { slug: 'sip_starter', nombre: 'Telvy Solo 100', descripcion: 'Para profesionistas', precio: 199, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 1, llamadas_simultaneas: 2, canales_carrier: 0 },
-      { slug: 'sip_team', nombre: 'Telvy Team 500', descripcion: 'Equipos en crecimiento', precio: 499, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 5, llamadas_simultaneas: 3, canales_carrier: 0 },
-      { slug: 'sip_tbx', nombre: 'Telvy TBX', descripcion: 'Conmutador empresarial', precio: 699, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 10, llamadas_simultaneas: 4, canales_carrier: 4 },
-      { slug: 'sip_pro', nombre: 'Telvy Pro', descripcion: 'Alta concurrencia', precio: 1299, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 2, extensiones_incluidas: 20, llamadas_simultaneas: 8, canales_carrier: 8 }
+      { slug: 'did-suelto', nombre: 'DID Suelto', descripcion: '1 DID nacional sin extensiones ni bolsa de minutos incluidos', precio: 50, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 0, llamadas_simultaneas: 2, canales_carrier: 0 },
+      { slug: 'solo-100', nombre: 'Solo 100', descripcion: '1 DID, 1 extensión, 2 llamadas simultáneas', precio: 199, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 1, llamadas_simultaneas: 2, canales_carrier: 0 },
+      { slug: 'team-500', nombre: 'Team 500', descripcion: '1 DID, 5 extensiones, 3 llamadas simultáneas', precio: 499, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 5, llamadas_simultaneas: 3, canales_carrier: 0 },
+      { slug: 'tbx', nombre: 'TBX', descripcion: '1 DID, 10 extensiones, 4 llamadas simultáneas', precio: 699, moneda: 'MXN', periodicidad: 'mensual', dids_incluidos: 1, extensiones_incluidas: 10, llamadas_simultaneas: 4, canales_carrier: 0 }
     ];
     const renderedCards = sampleCatalog.map((pkg, idx) => mod.renderPricingCardInnerHtml(pkg, idx === 2));
-    assert.equal(renderedCards.length, 5);
+    assert.equal(renderedCards.length, 4);
     for (let i = 0; i < renderedCards.length; i++) {
       const html = renderedCards[i];
       const pkg = sampleCatalog[i];
@@ -424,7 +423,11 @@ async function main() {
       assert.ok(html.includes('pricing-price-box') && html.includes(String(pkg.precio)), `Falta precio real ${pkg.precio}`);
       assert.ok(html.includes('pricing-specs-row') && html.includes('pricing-spec-chip'), 'Falta .pricing-specs-row / .pricing-spec-chip');
       assert.ok(html.includes('pricing-card-footer') && html.includes('btn-pricing-action'), 'Falta .pricing-card-footer / .btn-pricing-action');
-      assert.ok(!html.includes('pricing-features-list'), 'NO debe pintar .pricing-features-list (el catálogo no trae lista de features)');
+      if (pkg.slug === 'did-suelto') {
+        assert.ok(!html.includes('pricing-features-list'), 'did-suelto NO debe inventar .pricing-features-list');
+      } else {
+        assert.ok(html.includes('pricing-features-list'), `${pkg.slug} debe pintar .pricing-features-list desde planes_features.ts`);
+      }
       assert.ok(!html.includes('Contratar Plan'), 'El botón debe decir "Elegir plan", no "Contratar Plan"');
       assert.ok(!html.includes('-15%'), 'No debe anunciar descuento anual -15%');
       assert.ok(!html.includes('catalog-pkg-'), 'No debe usar clases .catalog-pkg-*');
@@ -479,6 +482,95 @@ async function main() {
       const list = mod.selectPackagesForOnboardingStep3(liveFiveCatalog, usage);
       assert.ok(list.length > 0, `La modalidad ${usage} dejó el paso 3 con 0 tarjetas`);
     }
+  });
+
+  await runTest('14. PROMOS SÓLO WHATSAPP (cero ?promo=), SLUGS REALES EN ?plan= Y /paquetes/?plan= MARCA LA TARJETA', () => {
+    const pagesToCheck: Array<{ route: string; html: string }> = [
+      { route: '/', html: homeHtml },
+      ...generatedRoutes.map((route) => ({
+        route,
+        html: fs.readFileSync(path.join(DIST_CLIENT, route, 'index.html'), 'utf8')
+      }))
+    ];
+    const VALID_CATALOG_SLUGS = new Set(['solo-100', 'team-300', 'team-500', 'tbx', 'did-suelto']);
+
+    for (const { route, html } of pagesToCheck) {
+      assert.ok(!/\?promo=/i.test(html), `Se encontró enlace con ?promo= en ${route}`);
+      for (const m of html.matchAll(/\?plan=([a-z0-9_-]+)/gi)) {
+        const slug = m[1].toLowerCase();
+        assert.ok(VALID_CATALOG_SLUGS.has(slug), `Enlace con ?plan=${slug} en ${route} no corresponde a un slug real del catálogo`);
+      }
+    }
+
+    // Las 3 tarjetas de promo tienen UN solo botón (WhatsApp) y cero .btn-promo-primary
+    const promoSec = (homeHtml.match(/<section[^>]*id="promociones"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    assert.ok(!promoSec.includes('btn-promo-primary'), 'No debe quedar ningún botón .btn-promo-primary en #promociones');
+    const waButtons = [...promoSec.matchAll(/class="btn-promo-wa"/g)];
+    assert.equal(waButtons.length, 3, `Se esperaban 3 botones .btn-promo-wa en #promociones, hay ${waButtons.length}`);
+
+    // En #precios del home están los 3 slugs reales
+    const pricingSec = (homeHtml.match(/<section[^>]*id="precios"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    for (const slug of ['solo-100', 'team-500', 'tbx']) {
+      assert.ok(pricingSec.includes(`?plan=${slug}`), `Falta ?plan=${slug} en #precios del home`);
+    }
+    for (const oldSlug of ['sip_starter', 'sip_telvy_team_500', 'sip_enterprise']) {
+      assert.ok(!pricingSec.includes(oldSlug), `Slug legacy ${oldSlug} sigue en #precios del home`);
+    }
+
+    // paquetes.astro lee ?plan= y marca la tarjeta
+    const paquetesSrc = fs.readFileSync(path.join(APP_DIR, 'src', 'pages', 'paquetes.astro'), 'utf8');
+    assert.ok(paquetesSrc.includes("searchParams.get('plan')"), 'paquetes.astro debe leer ?plan= desde Astro.url.searchParams');
+    assert.ok(paquetesSrc.includes('data-plan-selected'), 'paquetes.astro debe marcar la tarjeta seleccionada con data-plan-selected');
+  });
+
+  await runTest('15. FUENTE ÚNICA DE CARACTERÍSTICAS (planes_features.ts): mismas cadenas en home y paso 3, plurales corregidos y encabezado del paso 4 alineado a 980px', async () => {
+    const featModPath = path.join(APP_DIR, 'src', 'data', 'planes_features.ts');
+    assert.ok(fs.existsSync(featModPath), 'Falta app/src/data/planes_features.ts');
+    const featMod = await import(pathToFileURL(featModPath).href);
+    const onboardingMod = await import(pathToFileURL(path.join(APP_DIR, 'src', 'scripts', 'home_onboarding.ts')).href);
+
+    // Plurales corregidos en la fuente única
+    assert.ok(!homeHtml.includes('1 Extensiones SIP de alta fidelidad'), 'Sigue el error de plural "1 Extensiones SIP de alta fidelidad"');
+    assert.ok(!homeHtml.includes('1 Números Virtuales DID Nacionales'), 'Sigue el error de plural "1 Números Virtuales DID Nacionales"');
+    assert.ok(homeHtml.includes('1 Extensión SIP de alta fidelidad'), 'Falta la corrección "1 Extensión SIP de alta fidelidad"');
+    assert.ok(homeHtml.includes('1 Número Virtual DID Nacional incluido'), 'Falta la corrección "1 Número Virtual DID Nacional incluido"');
+
+    // Las mismas cadenas en el home (#precios) y en las tarjetas del paso 3
+    const pricingSec = (homeHtml.match(/<section[^>]*id="precios"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    for (const slug of ['solo-100', 'team-500', 'tbx'] as const) {
+      const features: Array<{ text: string }> = featMod.PLANES_FEATURES[slug];
+      assert.ok(Array.isArray(features) && features.length > 0, `PLANES_FEATURES['${slug}'] debe tener características`);
+      const cardHtml = onboardingMod.renderPricingCardInnerHtml({
+        slug,
+        nombre: slug,
+        precio: 199,
+        moneda: 'MXN',
+        periodicidad: 'mensual',
+        dids_incluidos: 1,
+        extensiones_incluidas: 1,
+        llamadas_simultaneas: 2
+      }, false);
+      const cardText = cardHtml.replace(/<[^>]+>/g, '');
+      const pricingText = pricingSec.replace(/<[^>]+>/g, '');
+      for (const item of features) {
+        assert.ok(cardText.includes(item.text), `Paso 3 (${slug}) no contiene "${item.text}" de planes_features.ts`);
+        assert.ok(pricingText.includes(item.text), `Home #precios (${slug}) no contiene "${item.text}" de planes_features.ts`);
+      }
+    }
+
+    // Encabezado del paso 4: sin clase muerta text-center, mismo max-width (980px) y centrado que .step4-two-col-layout
+    const pane4 = (homeHtml.match(/<section[^>]*id="onboarding-pane-4"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    assert.ok(!pane4.includes('text-center'), 'No debe quedar la clase muerta text-center en #onboarding-pane-4');
+    assert.ok(pane4.includes('step4-step-header'), 'El encabezado del paso 4 debe usar .step4-step-header');
+
+    const inlineStyles = [...homeHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+    const hdrRule = (inlineStyles.match(/\.step4-step-header\{([^}]+)\}/) || [])[1] || '';
+    const colsRule = (inlineStyles.match(/\.step4-two-col-layout\{([^}]+)\}/) || [])[1] || '';
+    const hdrMaxW = (hdrRule.match(/max-width\s*:\s*([^;]+)/i) || [])[1]?.trim();
+    const colsMaxW = (colsRule.match(/max-width\s*:\s*([^;]+)/i) || [])[1]?.trim();
+    assert.ok(hdrMaxW && colsMaxW && hdrMaxW === colsMaxW, `max-width distinto entre .step4-step-header (${hdrMaxW}) y .step4-two-col-layout (${colsMaxW})`);
+    assert.ok(/text-align\s*:\s*center/i.test(hdrRule), '.step4-step-header debe tener text-align:center');
+    assert.ok(/margin\s*:\s*0\s+auto/i.test(hdrRule), '.step4-step-header debe centrarse con margin:0 auto igual que .step4-two-col-layout');
   });
 
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);

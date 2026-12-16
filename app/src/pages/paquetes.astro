@@ -17,6 +17,15 @@ try {
 }
 
 const tieneSesion = Boolean(Astro.locals.portalCuenta?.cliente);
+const planParam = (
+  Astro.url.searchParams.get('plan') ||
+  Astro.url.searchParams.get('paquete') ||
+  ''
+)
+  .trim()
+  .toLowerCase();
+const selectedPlanSlug =
+  paquetes.find((p: any) => String(p.slug || '').trim().toLowerCase() === planParam)?.slug || null;
 ---
 <html lang="es">
   <head>
@@ -29,6 +38,8 @@ const tieneSesion = Boolean(Astro.locals.portalCuenta?.cliente);
       .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
       .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; }
+      .card-selected { border: 2px solid #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); background: #172554; }
+      .selected-badge { display: inline-block; margin-bottom: 0.5rem; padding: 0.2rem 0.65rem; border-radius: 9999px; background: #0284c7; color: #f8fafc; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
       .price { font-size: 2rem; font-weight: 700; color: #38bdf8; margin: 0.75rem 0; }
       .period { font-size: 0.9rem; color: #94a3b8; font-weight: 400; }
       ul { list-style: none; padding: 0; margin: 1rem 0 1.5rem; color: #cbd5e1; }
@@ -57,27 +68,35 @@ const tieneSesion = Boolean(Astro.locals.portalCuenta?.cliente);
       )}
 
       <div class="grid" data-catalogo-paquetes>
-        {paquetes.map((p: any) => (
-          <article class="card" data-paquete-slug={p.slug}>
-            <div>
-              <h2 style="margin:0 0 0.25rem;">{p.nombre}</h2>
-              {p.descripcion && <p style="margin:0;color:#94a3b8;font-size:0.9rem;">{p.descripcion}</p>}
-              <div class="price">
-                ${Number(p.precio).toFixed(2)} {p.moneda}
-                <span class="period">/ {p.periodicidad}</span>
+        {paquetes.map((p: any) => {
+          const isSelected = Boolean(selectedPlanSlug && p.slug === selectedPlanSlug);
+          return (
+            <article
+              class={isSelected ? 'card card-selected' : 'card'}
+              data-paquete-slug={p.slug}
+              data-plan-selected={isSelected ? 'true' : undefined}
+            >
+              <div>
+                {isSelected && <span class="selected-badge">Plan seleccionado</span>}
+                <h2 style="margin:0 0 0.25rem;">{p.nombre}</h2>
+                {p.descripcion && <p style="margin:0;color:#94a3b8;font-size:0.9rem;">{p.descripcion}</p>}
+                <div class="price">
+                  ${Number(p.precio).toFixed(2)} {p.moneda}
+                  <span class="period">/ {p.periodicidad}</span>
+                </div>
+                <ul>
+                  <li>{p.dids_incluidos} DID incluido</li>
+                  <li>{p.extensiones_incluidas} {Number(p.extensiones_incluidas) === 1 ? 'extensión' : 'extensiones'}</li>
+                  <li>{p.llamadas_simultaneas} llamadas simultáneas</li>
+                  {Number(p.canales_carrier) > 0 && <li>{p.canales_carrier} canales carrier</li>}
+                </ul>
               </div>
-              <ul>
-                <li>{p.dids_incluidos} DID incluido</li>
-                <li>{p.extensiones_incluidas} {Number(p.extensiones_incluidas) === 1 ? 'extensión' : 'extensiones'}</li>
-                <li>{p.llamadas_simultaneas} llamadas simultáneas</li>
-                {Number(p.canales_carrier) > 0 && <li>{p.canales_carrier} canales carrier</li>}
-              </ul>
-            </div>
-            <a class="btn" href={tieneSesion ? `/cuenta/alta?paquete=${encodeURIComponent(p.slug)}` : '/login'}>
-              Contratar {p.nombre}
-            </a>
-          </article>
-        ))}
+              <a class="btn" href={tieneSesion ? `/cuenta/alta?paquete=${encodeURIComponent(p.slug)}` : '/login'}>
+                Contratar {p.nombre}
+              </a>
+            </article>
+          );
+        })}
       </div>
     </div>
   </body>

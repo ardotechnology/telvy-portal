@@ -1,7 +1,8 @@
 /**
- * Lógica del buscador del hero y flujo de onboarding en 3 pasos (HOME-B).
+ * Lógica del buscador del hero y flujo de onboarding en 4 pasos (HOME-B).
  * Portada y depurada desde telvy/js/main.js con look Vetric puro.
  */
+import { getPlanFeatures, renderPlanFeaturesListHtml } from '../data/planes_features.ts';
 
 export interface CityLada {
   city: string;
@@ -397,6 +398,7 @@ export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: bool
       : '';
 
   const descHtml = desc ? `<p class="pricing-plan-desc">${escapeHtml(desc)}</p>` : '';
+  const featuresHtml = renderPlanFeaturesListHtml(pkg.slug);
   const btnText = isSelected ? '✓ Plan seleccionado' : 'Elegir plan';
 
   return `
@@ -413,6 +415,7 @@ export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: bool
       <div class="pricing-cycle-hint">Facturación ${escapeHtml(periodicidadRaw)}</div>
     </div>
     ${specsHtml}
+    ${featuresHtml}
     <div class="pricing-card-footer">
       <button type="button" class="btn-pricing-action btn-pricing-outline">${btnText}</button>
     </div>
@@ -660,7 +663,16 @@ export function initHomeOnboarding(): void {
       const moneda = pkg.moneda || 'MXN';
       if (planNameEl) planNameEl.textContent = pkg.nombre || pkg.slug;
       if (planPriceEl) planPriceEl.textContent = `$${precio} ${moneda} / mes`;
-      if (planFeatEl) planFeatEl.textContent = formatPackageFeatures(pkg);
+      if (planFeatEl) {
+        const planFeats = getPlanFeatures(pkg.slug);
+        if (planFeats.length > 0) {
+          planFeatEl.innerHTML = `<ul class="step4-confirm-features-list">${planFeats
+            .map((f) => `<li>${escapeHtml(f.text)}</li>`)
+            .join('')}</ul>`;
+        } else {
+          planFeatEl.textContent = formatPackageFeatures(pkg);
+        }
+      }
     } else {
       if (planNameEl) planNameEl.textContent = state.selectedPlanSlug || 'Sin paquete seleccionado';
       if (planPriceEl) planPriceEl.textContent = '';
