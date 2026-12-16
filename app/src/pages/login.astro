@@ -1,8 +1,10 @@
 ---
 import { checkRateLimit, recordFailedAttempt, resetRateLimit } from '../lib/rate_limiter';
+import { sanitizeLoginRedirect } from '../lib/safe_redirect';
 
 let errorMessage = '';
 const prefillEmail = (Astro.url.searchParams.get('email') || '').trim();
+const initialRedirect = sanitizeLoginRedirect(Astro.url.searchParams.get('redirect'));
 const clientIp =
   Astro.clientAddress ||
   Astro.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -18,12 +20,7 @@ if (Astro.request.method === 'POST') {
       const email = String(formData.get('email') || '').trim();
       const password = String(formData.get('password') || '');
       const rawRedirect = String(formData.get('redirect') || '/');
-
-      // Sanitizar redirección para garantizar que sea estrictamente interna
-      const safeRedirect =
-        rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.includes('://')
-          ? rawRedirect
-          : '/';
+      const safeRedirect = sanitizeLoginRedirect(rawRedirect);
 
       if (!email || !password) {
         errorMessage = 'Correo o contraseña incorrectos';
@@ -219,7 +216,7 @@ if (Astro.request.method === 'POST') {
       )}
 
       <form method="POST" action="/login">
-        <input type="hidden" name="redirect" value={Astro.url.searchParams.get('redirect') || '/'} />
+        <input type="hidden" name="redirect" value={initialRedirect} />
 
         <div class="form-group">
           <label for="email">Correo Electrónico</label>

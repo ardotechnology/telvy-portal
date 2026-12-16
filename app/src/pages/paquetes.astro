@@ -70,6 +70,8 @@ const selectedPlanSlug =
       <div class="grid" data-catalogo-paquetes>
         {paquetes.map((p: any) => {
           const isSelected = Boolean(selectedPlanSlug && p.slug === selectedPlanSlug);
+          const altaTarget = `/cuenta/alta?paquete=${encodeURIComponent(p.slug)}`;
+          const loginTarget = `/login?redirect=${encodeURIComponent(altaTarget)}`;
           return (
             <article
               class={isSelected ? 'card card-selected' : 'card'}
@@ -91,7 +93,7 @@ const selectedPlanSlug =
                   {Number(p.canales_carrier) > 0 && <li>{p.canales_carrier} canales carrier</li>}
                 </ul>
               </div>
-              <a class="btn" href={tieneSesion ? `/cuenta/alta?paquete=${encodeURIComponent(p.slug)}` : '/login'}>
+              <a class="btn" href={tieneSesion ? altaTarget : loginTarget}>
                 Contratar {p.nombre}
               </a>
             </article>

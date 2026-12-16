@@ -422,6 +422,16 @@ export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: bool
   `;
 }
 
+export function buildStep4PlanFeaturesHtml(pkg: CatalogPackage): string {
+  const planFeats = getPlanFeatures(pkg.slug);
+  if (planFeats.length > 0) {
+    return `<ul class="step4-confirm-features-list">${planFeats
+      .map((f) => `<li>${escapeHtml(f.text)}</li>`)
+      .join('')}</ul>`;
+  }
+  return escapeHtml(formatPackageFeatures(pkg));
+}
+
 export function getBackLabelForStep(step: number): string {
   if (step === 1) return 'Volver a buscar';
   if (step === 2) return 'Volver a números';
@@ -664,14 +674,7 @@ export function initHomeOnboarding(): void {
       if (planNameEl) planNameEl.textContent = pkg.nombre || pkg.slug;
       if (planPriceEl) planPriceEl.textContent = `$${precio} ${moneda} / mes`;
       if (planFeatEl) {
-        const planFeats = getPlanFeatures(pkg.slug);
-        if (planFeats.length > 0) {
-          planFeatEl.innerHTML = `<ul class="step4-confirm-features-list">${planFeats
-            .map((f) => `<li>${escapeHtml(f.text)}</li>`)
-            .join('')}</ul>`;
-        } else {
-          planFeatEl.textContent = formatPackageFeatures(pkg);
-        }
+        planFeatEl.innerHTML = buildStep4PlanFeaturesHtml(pkg);
       }
     } else {
       if (planNameEl) planNameEl.textContent = state.selectedPlanSlug || 'Sin paquete seleccionado';

@@ -19,6 +19,10 @@ export const PLANES_FEATURES: Record<CuratedPlanSlug, readonly PlanFeatureItem[]
       text: '100 minutos para llamadas salientes',
       html: '<strong>100 minutos</strong> para llamadas salientes'
     },
+    {
+      text: '2 Llamadas simultáneas',
+      html: '<strong>2 Llamadas simultáneas</strong>'
+    },
     { text: 'Registro detallado de llamadas (CDR en vivo)' },
     { text: 'App Softphone para iOS, Android y PC' }
   ],
@@ -40,10 +44,7 @@ export const PLANES_FEATURES: Record<CuratedPlanSlug, readonly PlanFeatureItem[]
     { text: 'App Softphone para iOS, Android y PC' }
   ],
   tbx: [
-    {
-      text: '1 Número Virtual DID Nacional incluido',
-      html: '<strong>1 Número Virtual DID Nacional</strong> incluido'
-    },
+    { text: '1 Número Virtual DID Nacional incluido' },
     {
       text: '10 Extensiones SIP dedicadas',
       html: '<strong>10 Extensiones SIP dedicadas</strong>'

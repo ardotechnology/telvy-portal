@@ -573,6 +573,106 @@ async function main() {
     assert.ok(/margin\s*:\s*0\s+auto/i.test(hdrRule), '.step4-step-header debe centrarse con margin:0 auto igual que .step4-two-col-layout');
   });
 
+  await runTest('16. CIERRE PARTE 1: /paquetes/?plan= lleva ?redirect= a /login y sanitizeLoginRedirect rechaza redirects abiertos', async () => {
+    const paquetesSrc = fs.readFileSync(path.join(APP_DIR, 'src', 'pages', 'paquetes.astro'), 'utf8');
+    const cardBlock = (paquetesSrc.match(/<article[\s\S]*?<\/article>/) || [])[0] || '';
+    assert.ok(cardBlock.length > 0, 'Falta <article> de tarjeta de plan en paquetes.astro');
+    assert.ok(
+      paquetesSrc.includes('/login?redirect='),
+      'paquetes.astro debe enlazar a /login?redirect=... para conservar el plan elegido'
+    );
+    assert.ok(
+      !/href=\{tieneSesion\s*\?[^:]+:\s*['"]\/login['"]\s*\}/.test(cardBlock),
+      'Ningún enlace a /login desde una tarjeta de plan puede ir sin su ?redirect='
+    );
+
+    const safeRedirectPath = path.join(APP_DIR, 'src', 'lib', 'safe_redirect.ts');
+    assert.ok(fs.existsSync(safeRedirectPath), 'Falta app/src/lib/safe_redirect.ts');
+    const safeMod = await import(pathToFileURL(safeRedirectPath).href);
+    assert.equal(safeMod.sanitizeLoginRedirect('/cuenta/alta?paquete=team-500'), '/cuenta/alta?paquete=team-500');
+    assert.equal(safeMod.sanitizeLoginRedirect('https://evil.com/phish'), '/');
+    assert.equal(safeMod.sanitizeLoginRedirect('//evil.com/phish'), '/');
+    assert.equal(safeMod.sanitizeLoginRedirect('/\\evil.com/phish'), '/');
+    assert.equal(safeMod.sanitizeLoginRedirect('javascript:alert(1)'), '/');
+
+    // Verificar en runtime GET /login?redirect=...
+    const resLoginOk = await invokeAstroHandler(handler, {
+      url: '/login?redirect=%2Fcuenta%2Falta%3Fpaquete%3Dteam-500',
+      host: 'portal.telvy.net'
+    });
+    assert.equal(resLoginOk.status, 200);
+    assert.ok(
+      resLoginOk.body.includes('value="/cuenta/alta?paquete=team-500"'),
+      'GET /login debe conservar el redirect relativo en el input hidden'
+    );
+
+    const resLoginEvil = await invokeAstroHandler(handler, {
+      url: '/login?redirect=https%3A%2F%2Fevil.com%2Fphish',
+      host: 'portal.telvy.net'
+    });
+    assert.equal(resLoginEvil.status, 200);
+    assert.ok(
+      !resLoginEvil.body.includes('evil.com'),
+      'GET /login NO debe reflejar una URL absoluta externa en el input hidden redirect'
+    );
+  });
+
+  await runTest('17. CIERRE PARTES 2, 3 y 4: chip "1 Extensión", negritas unificadas, "2 Llamadas simultáneas" + guardia de llamadas y confirmación paso 4', async () => {
+    const pricingSec = (homeHtml.match(/<section[^>]*id="precios"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    // Parte 2a: chip de Solo 100 corregido ("1 Extensión", no "1 Extensiones")
+    assert.ok(!pricingSec.includes('<span class="spec-chip-num">1</span>\n                  <span class="spec-chip-label">Extensiones</span>'), 'El chip de Solo 100 sigue diciendo "1 Extensiones"');
+    assert.ok(pricingSec.includes('Extensión</span>'), 'El chip de Solo 100 debe decir "1 Extensión"');
+
+    // Parte 2b: primera característica de TBX sin negrita (mismo peso que Solo 100 y Team 500)
+    const featMod = await import(pathToFileURL(path.join(APP_DIR, 'src', 'data', 'planes_features.ts')).href);
+    assert.equal(featMod.PLANES_FEATURES['solo-100'][0].html, undefined);
+    assert.equal(featMod.PLANES_FEATURES['team-500'][0].html, undefined);
+    assert.equal(featMod.PLANES_FEATURES.tbx[0].html, undefined, 'La primera característica de TBX no debe ir en negrita (unificada con Solo 100 y Team 500)');
+
+    // Parte 3: Solo 100 incluye "2 Llamadas simultáneas" y GUARDIA para todo plan con llamadas_simultaneas > 0
+    const soloTexts: string[] = featMod.PLANES_FEATURES['solo-100'].map((f: any) => f.text);
+    assert.ok(soloTexts.includes('2 Llamadas simultáneas'), 'Solo 100 debe incluir "2 Llamadas simultáneas" en planes_features.ts');
+    const curatedWithCalls = [
+      { slug: 'solo-100', llamadas_simultaneas: 2 },
+      { slug: 'team-500', llamadas_simultaneas: 3 },
+      { slug: 'tbx', llamadas_simultaneas: 4 }
+    ];
+    for (const p of curatedWithCalls) {
+      if (p.llamadas_simultaneas > 0) {
+        const list: Array<{ text: string }> = featMod.PLANES_FEATURES[p.slug] || [];
+        assert.ok(
+          list.some((item) => /llamadas/i.test(item.text)),
+          `Plan ${p.slug} tiene llamadas_simultaneas=${p.llamadas_simultaneas} pero su lista en planes_features.ts no menciona las llamadas`
+        );
+      }
+    }
+
+    // Parte 4a: buildStep4PlanFeaturesHtml para plan curado y para did-suelto
+    const onboardingMod = await import(pathToFileURL(path.join(APP_DIR, 'src', 'scripts', 'home_onboarding.ts')).href);
+    assert.equal(typeof onboardingMod.buildStep4PlanFeaturesHtml, 'function', 'buildStep4PlanFeaturesHtml debe estar exportada');
+    const soloConfirm = onboardingMod.buildStep4PlanFeaturesHtml({
+      slug: 'solo-100',
+      nombre: 'Solo 100',
+      precio: 199,
+      dids_incluidos: 1,
+      extensiones_incluidas: 1,
+      llamadas_simultaneas: 2
+    });
+    assert.ok(soloConfirm.includes('step4-confirm-features-list') && soloConfirm.includes('2 Llamadas simultáneas'));
+
+    const didConfirm = onboardingMod.buildStep4PlanFeaturesHtml({
+      slug: 'did-suelto',
+      nombre: 'DID Suelto',
+      descripcion: '1 DID nacional sin extensiones ni bolsa de minutos incluidos',
+      precio: 50,
+      dids_incluidos: 1,
+      extensiones_incluidas: 0,
+      llamadas_simultaneas: 2
+    });
+    assert.ok(!didConfirm.includes('step4-confirm-features-list'), 'DID Suelto no está en planes_features.ts');
+    assert.ok(didConfirm.includes('1 DID') && didConfirm.includes('2 llamadas simultáneas'), `Confirmación DID Suelto debe mostrar datos reales: ${didConfirm}`);
+  });
+
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
