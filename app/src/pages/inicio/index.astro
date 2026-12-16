@@ -1,5 +1,6 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import HomeOnboardingModal from '../../components/marketing/HomeOnboardingModal.astro';
 import { HOME_SECTIONS_HTML } from '../../data/home_sections';
 
 // SSR ligero (sin Supabase ni APIs): permite context.rewrite('/inicio/') desde '/'
@@ -21,26 +22,9 @@ export const prerender = false;
     <Fragment set:html={HOME_SECTIONS_HTML.compania} />
   </main>
 
-  <script is:inline>
-    // Toggle visual mensual / anual en #precios (sin llamadas a APIs externas)
-    document.addEventListener('DOMContentLoaded', function () {
-      var toggle = document.getElementById('billing-toggle');
-      var monthlyLabel = document.getElementById('monthly-label');
-      var annualLabel = document.getElementById('annual-label');
-      if (!toggle) return;
+  <HomeOnboardingModal />
 
-      function applyBillingMode(isAnnual) {
-        if (monthlyLabel) monthlyLabel.classList.toggle('active', !isAnnual);
-        if (annualLabel) annualLabel.classList.toggle('active', isAnnual);
-        document.querySelectorAll('#precios [data-monthly][data-annual]').forEach(function (el) {
-          var val = isAnnual ? el.getAttribute('data-annual') : el.getAttribute('data-monthly');
-          if (val !== null) el.textContent = val;
-        });
-      }
-
-      toggle.addEventListener('change', function () {
-        applyBillingMode(Boolean(toggle.checked));
-      });
-    });
+  <script>
+    import '../../scripts/home_onboarding';
   </script>
 </MarketingLayout>

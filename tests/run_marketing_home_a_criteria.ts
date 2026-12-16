@@ -176,7 +176,7 @@ async function main() {
     }
   });
 
-  await runTest('3. Las 5 secciones estáticas (hero, promociones, servicios, precios, compania), 3 tarjetas de precio horneadas, y CERO modales de Home-B', () => {
+  await runTest('3. Las 5 secciones estáticas (hero, promociones, servicios, precios, compania), 3 tarjetas de precio horneadas, y CERO modales legacy de prospecto', () => {
     const ids = ['hero', 'promociones', 'servicios', 'precios', 'compania'];
     let lastPos = -1;
     for (const id of ids) {
@@ -184,12 +184,12 @@ async function main() {
       assert.ok(pos > lastPos, `Sección id="${id}" faltante o fuera de orden`);
       lastPos = pos;
     }
-    for (const forbidden of ['id="onboarding-pane-1"', 'id="onboarding-modal"', 'id="lead-modal"', 'id="login-modal"']) {
-      assert.ok(!homeHtml.includes(forbidden), `Modal de Home-B encontrado en el HTML: ${forbidden}`);
+    for (const forbidden of ['id="onboarding-modal"', 'id="lead-modal"', 'id="prospectModal"']) {
+      assert.ok(!homeHtml.includes(forbidden), `Modal legacy encontrado en el HTML: ${forbidden}`);
     }
     assert.ok(
-      homeHtml.includes('href="https://portal.telvy.net/paquetes/"'),
-      'El CTA del hero debe apuntar a https://portal.telvy.net/paquetes/'
+      homeHtml.includes('id="hero-search-form"'),
+      'El hero debe contener el buscador real #hero-search-form (HOME-B)'
     );
     const pricingSec = (homeHtml.match(/<section[^>]*id="precios"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
     const cards = [...pricingSec.matchAll(/<div[^>]*class="pricing-card(?:\s[^"]*)?"[^>]*>/gi)];
@@ -221,7 +221,7 @@ async function main() {
     assert.ok(allCss.includes('/images/coworking-hero.webp'), 'El CSS de /centros/ debe usar coworking-hero.webp');
   });
 
-  await runTest('5. Guardias globales: 134 títulos únicos, 0 <form> y 0 enlaces a alias 301 en todo el sitio de marketing', () => {
+  await runTest('5. Guardias globales: 134 títulos únicos, 0 <form> en las 133 páginas secundarias (y sin <form> sin destino en /) y 0 enlaces a alias 301', () => {
     const seen = new Map<string, string[]>();
     const pagesToCheck: Array<{ route: string; html: string }> = [
       { route: '/', html: homeHtml },
@@ -231,7 +231,16 @@ async function main() {
       }))
     ];
     for (const { route, html } of pagesToCheck) {
-      assert.ok(!/<form[\s>]/i.test(html), `Se encontró <form> en ${route}`);
+      if (route !== '/') {
+        assert.ok(!/<form[\s>]/i.test(html), `Se encontró <form> en ${route}`);
+      } else {
+        for (const fm of html.matchAll(/<form\b([^>]*)>/gi)) {
+          assert.ok(
+            /action="(\/api\/publico\/alta|#onboarding-screen)"/i.test(fm[1]),
+            `Formulario sin destino real en /: <form${fm[1]}>`
+          );
+        }
+      }
       for (const m of html.matchAll(/href="(?:https:\/\/telvy\.net)?\/telefonia\/([a-z0-9-]+)\/?"/gi)) {
         assert.ok(!SIX_CITY_ALIASES.has(m[1].toLowerCase()), `Alias 301 encontrado en ${route}: /telefonia/${m[1]}/`);
       }
