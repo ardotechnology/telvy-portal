@@ -15,6 +15,7 @@ export interface CatalogPackage {
   descripcion?: string | null;
   precio: number;
   moneda?: string | null;
+  periodicidad?: string | null;
   dids_incluidos?: number | null;
   extensiones_incluidas?: number | null;
   llamadas_simultaneas?: number | null;
@@ -324,6 +325,62 @@ export function formatPackageFeatures(pkg: CatalogPackage): string {
   return items.join(' · ') || pkg.descripcion || '';
 }
 
+function formatPriceAmount(precio: number): string {
+  const n = Number(precio || 0);
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+
+export function renderPricingCardInnerHtml(pkg: CatalogPackage, isSelected: boolean): string {
+  const moneda = pkg.moneda || 'MXN';
+  const periodicidadRaw = (pkg.periodicidad || 'mensual').trim().toLowerCase();
+  const periodUnit = periodicidadRaw === 'mensual' ? 'mes' : periodicidadRaw;
+  const amount = formatPriceAmount(pkg.precio);
+  const desc = (pkg.descripcion || '').trim();
+
+  const dids = Number(pkg.dids_incluidos || 0);
+  const exts = Number(pkg.extensiones_incluidas || 0);
+  const calls = Number(pkg.llamadas_simultaneas || 0);
+  const channels = Number(pkg.canales_carrier || 0);
+
+  const chips: Array<{ num: number; label: string }> = [];
+  if (dids > 0) chips.push({ num: dids, label: dids === 1 ? 'DID' : 'DIDs' });
+  if (exts > 0) chips.push({ num: exts, label: exts === 1 ? 'Extensión SIP' : 'Extensiones SIP' });
+  if (calls > 0 && chips.length < 3) chips.push({ num: calls, label: calls === 1 ? 'Llamada sim.' : 'Llamadas sim.' });
+  if (channels > 0 && chips.length < 3) chips.push({ num: channels, label: channels === 1 ? 'Canal carrier' : 'Canales carrier' });
+
+  const specsHtml =
+    chips.length > 0
+      ? `<div class="pricing-specs-row">${chips
+          .map(
+            (c) =>
+              `<div class="pricing-spec-chip"><span class="spec-chip-num">${c.num}</span><span class="spec-chip-label">${escapeHtml(c.label)}</span></div>`
+          )
+          .join('')}</div>`
+      : '';
+
+  const descHtml = desc ? `<p class="pricing-plan-desc">${escapeHtml(desc)}</p>` : '';
+  const btnText = isSelected ? '✓ Plan seleccionado' : 'Elegir plan';
+
+  return `
+    <div class="pricing-card-header">
+      <h3 class="pricing-plan-name">${escapeHtml(pkg.nombre || pkg.slug)}</h3>
+      ${descHtml}
+    </div>
+    <div class="pricing-price-box">
+      <div class="pricing-price-row">
+        <span class="pricing-currency">$</span>
+        <span class="pricing-amount">${escapeHtml(amount)}</span>
+        <span class="pricing-period">${escapeHtml(moneda)} / ${escapeHtml(periodUnit)}</span>
+      </div>
+      <div class="pricing-cycle-hint">Facturación ${escapeHtml(periodicidadRaw)}</div>
+    </div>
+    ${specsHtml}
+    <div class="pricing-card-footer">
+      <button type="button" class="btn-pricing-action btn-pricing-outline">${btnText}</button>
+    </div>
+  `;
+}
+
 export function getBackLabelForStep(step: number): string {
   if (step === 1) return 'Volver a buscar';
   if (step === 2) return 'Volver a números';
@@ -499,33 +556,29 @@ export function initHomeOnboarding(): void {
       state.selectedPlanSlug = null;
     }
 
+    grid.setAttribute('data-count', String(list.length));
     grid.innerHTML = '';
     for (const pkg of list) {
+      const isSelected = state.selectedPlanSlug === pkg.slug;
       const card = document.createElement('div');
-      card.className = `catalog-pkg-card${state.selectedPlanSlug === pkg.slug ? ' selected' : ''}`;
+      card.className = `pricing-card${isSelected ? ' pricing-card-selected' : ''}`;
       card.setAttribute('role', 'radio');
-      card.setAttribute('aria-checked', state.selectedPlanSlug === pkg.slug ? 'true' : 'false');
+      card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
       card.setAttribute('tabindex', '0');
       card.setAttribute('data-plan-slug', pkg.slug);
-
-      const precio = Number(pkg.precio || 0).toFixed(2);
-      const moneda = pkg.moneda || 'MXN';
-      card.innerHTML = `
-        <div>
-          <h4 class="catalog-pkg-name">${escapeHtml(pkg.nombre || pkg.slug)}</h4>
-          <div class="catalog-pkg-price">$${precio} <small>${escapeHtml(moneda)} / mes</small></div>
-          <p class="catalog-pkg-meta">${escapeHtml(formatPackageFeatures(pkg))}</p>
-        </div>
-        <span class="catalog-pkg-cta">Seleccionar paquete</span>
-      `;
+      card.innerHTML = renderPricingCardInnerHtml(pkg, isSelected);
 
       const selectPkg = () => {
-        grid.querySelectorAll('.catalog-pkg-card').forEach((c) => {
-          c.classList.remove('selected');
+        grid.querySelectorAll<HTMLElement>('.pricing-card').forEach((c) => {
+          c.classList.remove('pricing-card-selected');
           c.setAttribute('aria-checked', 'false');
+          const b = c.querySelector('.btn-pricing-action');
+          if (b) b.textContent = 'Elegir plan';
         });
-        card.classList.add('selected');
+        card.classList.add('pricing-card-selected');
         card.setAttribute('aria-checked', 'true');
+        const activeBtn = card.querySelector('.btn-pricing-action');
+        if (activeBtn) activeBtn.textContent = '✓ Plan seleccionado';
         state.selectedPlanSlug = pkg.slug;
         if (!state.usageType) {
           state.usageType = isPackageWithoutPbx(pkg) ? 'pbx_existing' : 'pbx_telvy';
