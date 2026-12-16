@@ -1,6 +1,10 @@
 import crypto from 'node:crypto';
 import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { defineMiddleware } from 'astro:middleware';
+import {
+  PORTAL_CLIENTE_ACTIVO_COOKIE,
+  resolverCuentaActivaPortal
+} from './lib/portal_cuenta_activa';
 
 function validarClaveIntegracionInterna(authorizationHeader: string | null): boolean {
   const expected = (process.env.SENTINEL_INTEGRACION_KEY || '').trim();
@@ -173,6 +177,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
     context.locals.user = null;
     context.locals.portalCuenta = null;
+    context.locals.portalCuentas = [];
     return next();
   }
 
@@ -191,6 +196,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   ) {
     context.locals.user = null;
     context.locals.portalCuenta = null;
+    context.locals.portalCuentas = [];
     return next();
   }
 
@@ -201,6 +207,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   context.locals.user = user ?? null;
   context.locals.portalCuenta = null;
+  context.locals.portalCuentas = [];
 
   // 1. Sin sesión en ruta protegida del portal -> redirigir a /login; lo que no existe -> 404 natural
   if (!user) {
@@ -215,18 +222,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return context.redirect('/');
   }
 
-  // 3. Buscar vinculación en portal_cuenta_usuario para este auth_user_id
-  const { data: cuenta } = await context.locals.supabase
+  // 3. Traer TODAS las cuentas vinculadas a este auth_user_id (relación muchos-a-muchos)
+  //    y resolver la cuenta activa mediante cookie persistente `telvy_portal_cliente` o default determinista.
+  const { data: cuentasRaw } = await context.locals.supabase
     .from('portal_cuenta_usuario')
     .select('cliente, email, estado')
     .eq('auth_user_id', user.id)
-    .single();
+    .order('cliente', { ascending: true });
 
-  context.locals.portalCuenta = cuenta ?? null;
+  const cookieCliente = context.cookies.get(PORTAL_CLIENTE_ACTIVO_COOKIE)?.value ?? null;
+  const { cuentasActivas, cuentaActiva } = resolverCuentaActivaPortal(cuentasRaw, cookieCliente);
 
-  // 4. Si tiene sesión pero no está vinculado o estado != 'activa' -> /cuenta-no-vinculada
+  context.locals.portalCuentas = cuentasActivas;
+  context.locals.portalCuenta = cuentaActiva;
+
+  // 4. Si tiene sesión pero no tiene ninguna cuenta activa vinculada -> /cuenta-no-vinculada
   if (isRutaProtegidaDelPortal) {
-    if (!cuenta || cuenta.estado !== 'activa') {
+    if (!cuentaActiva) {
       return context.redirect('/cuenta-no-vinculada');
     }
   }

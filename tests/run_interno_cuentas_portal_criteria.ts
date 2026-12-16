@@ -100,13 +100,15 @@ function createFakeSupabaseAdmin(initial: {
         },
         insert: async (payload: any) => {
           assert.equal('id' in payload, false, 'portal_cuenta_usuario NO tiene columna id');
-          const dup = cuentas.find((row) => row.cliente === payload.cliente);
+          const dup = cuentas.find(
+            (row) => row.auth_user_id === payload.auth_user_id && row.cliente === payload.cliente
+          );
           if (dup) {
             return {
               data: null,
               error: {
                 code: '23505',
-                message: 'duplicate key value violates unique constraint "portal_cuenta_usuario_cliente_key"'
+                message: 'duplicate key value violates unique constraint "portal_cuenta_usuario_pkey"'
               }
             };
           }
@@ -280,7 +282,7 @@ async function main() {
     assert.equal(fake.calls.inserts[0].cliente, 'cli_200');
   });
 
-  await runTest('5. POST /api/interno/crear-cuenta con usuario ya existente: NO duplica y devuelve estado + enlace de recuperación; CONTROL: otro cliente -> 409', async () => {
+  await runTest('5. POST /api/interno/crear-cuenta (regla N:M): mismo correo en mismo cliente -> 409; mismo correo en OTRO cliente -> 201 sin duplicar Auth', async () => {
     const mod = await import(pathToFileURL(CREAR_CUENTA_ROUTE_PATH).href);
     const fake = createFakeSupabaseAdmin({
       cuentas: [
@@ -305,12 +307,10 @@ async function main() {
       }),
       locals: { supabaseAdminOverride: fake.supabase }
     });
-    assert.equal(resSame.status, 200);
+    assert.equal(resSame.status, 409, 'Mismo correo ya vinculado al mismo cliente debe responder 409');
     const bodySame = await resSame.json();
-    assert.equal(bodySame.ok, true);
-    assert.equal(bodySame.ya_existia, true);
-    assert.equal(bodySame.estado, 'activa');
-    assert.ok(typeof bodySame.action_link === 'string' && bodySame.action_link.length > 0);
+    assert.equal(bodySame.ok, false);
+    assert.equal(bodySame.correo_ya_vinculado, true);
     assert.equal(fake.calls.createUser, 0, 'NO debe llamar a createUser cuando el correo ya existe');
 
     const resOther = await mod.POST({
@@ -321,15 +321,14 @@ async function main() {
       }),
       locals: { supabaseAdminOverride: fake.supabase }
     });
-    assert.equal(resOther.status, 409, 'Correo vinculado a otro cliente debe responder 409');
+    assert.equal(resOther.status, 201, 'Contacto existente en otro cliente puede vincularse también a cli_300 sin duplicar Auth');
     const bodyOther = await resOther.json();
-    assert.equal(bodyOther.ok, false);
+    assert.equal(bodyOther.ok, true);
     assert.equal(bodyOther.ya_existia, true);
-    assert.equal(bodyOther.action_link, undefined);
     assert.equal(fake.calls.createUser, 0);
   });
 
-  await runTest('6. GUARDIA G1: cliente que YA tiene cuenta + correo distinto -> 409 con correo existente, 0 createUser y CERO texto crudo Postgres; CONTROL: cliente sin cuenta -> 201', async () => {
+  await runTest('6. GUARDIA G2 (N:M): segundo contacto del MISMO cliente -> 201; mismo correo repetido -> 409 sin texto crudo Postgres', async () => {
     const mod = await import(pathToFileURL(CREAR_CUENTA_ROUTE_PATH).href);
     const fake = createFakeSupabaseAdmin({
       cuentas: [
@@ -342,34 +341,30 @@ async function main() {
       'content-type': 'application/json'
     };
 
+    const resSegundo = await mod.POST({
+      request: new Request('https://portal.telvy.net/api/interno/crear-cuenta', {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ cliente: '1001', email: 'aida@ardo.group', nombre: 'Aida Gamez' })
+      }),
+      locals: { supabaseAdminOverride: fake.supabase }
+    });
+    assert.equal(resSegundo.status, 201, 'Segundo contacto del mismo cliente debe responder 201');
+
     const resDup = await mod.POST({
       request: new Request('https://portal.telvy.net/api/interno/crear-cuenta', {
         method: 'POST',
         headers: authHeaders,
-        body: JSON.stringify({ cliente: '1001', email: 'cristian@ardo.group', nombre: 'Cristian' })
+        body: JSON.stringify({ cliente: '1001', email: 'cristianxrdz@gmail.com', nombre: 'Cristian' })
       }),
       locals: { supabaseAdminOverride: fake.supabase }
     });
     const rawBody = await resDup.text();
-    assert.equal(resDup.status, 409, `Cliente con cuenta existente y otro correo debe responder 409 (dio ${resDup.status}: ${rawBody})`);
-    assert.equal(fake.calls.createUser, 0, 'NO debe llamar a createUser antes de comprobar si el cliente ya tiene cuenta');
-    assert.equal(/duplicate key|23505|portal_cuenta_usuario_cliente_key/i.test(rawBody), false, `No debe filtrar texto crudo de Postgres: ${rawBody}`);
-
+    assert.equal(resDup.status, 409, `Mismo correo repetido en el mismo cliente debe responder 409 (dio ${resDup.status}: ${rawBody})`);
+    assert.equal(/duplicate key|23505|portal_cuenta_usuario_cliente_key|portal_cuenta_usuario_pkey/i.test(rawBody), false, `No debe filtrar texto crudo de Postgres: ${rawBody}`);
     const bodyDup = JSON.parse(rawBody);
     assert.equal(bodyDup.ok, false);
     assert.equal(bodyDup.email_existente, 'cristianxrdz@gmail.com');
-    assert.ok(String(bodyDup.error || '').includes('cristianxrdz@gmail.com'), 'El mensaje debe indicar el correo existente');
-
-    // CONTROL POSITIVO: cliente sin cuenta -> 201
-    const resNuevo = await mod.POST({
-      request: new Request('https://portal.telvy.net/api/interno/crear-cuenta', {
-        method: 'POST',
-        headers: authHeaders,
-        body: JSON.stringify({ cliente: '18536', email: 'nuevo@ardo.group', nombre: 'Nuevo' })
-      }),
-      locals: { supabaseAdminOverride: fake.supabase }
-    });
-    assert.equal(resNuevo.status, 201, 'CONTROL: cliente sin cuenta debe responder 201');
   });
 
   await runTest('7. GUARDIA G3: crear-cuenta.ts NO devuelve mensajes crudos de Postgres/Supabase en el cuerpo HTTP', () => {

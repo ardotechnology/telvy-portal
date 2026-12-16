@@ -189,6 +189,7 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
   clienteId={cliente}
   correo={userEmail}
   pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
 >
   <style slot="head">
     .container {
