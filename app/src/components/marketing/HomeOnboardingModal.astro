@@ -1,5 +1,5 @@
 ---
-// Modal de onboarding de 3 pasos (HOME-B) — look Vetric puro
+// Modal de onboarding de 4 pasos (HOME-B) — look Vetric puro
 ---
 
 <div
@@ -29,11 +29,16 @@
       <div class="step-divider"></div>
       <div class="step-badge" id="step-badge-2">
         <span class="step-num">2</span>
-        <span class="step-label">Paquete</span>
+        <span class="step-label">Uso</span>
       </div>
       <div class="step-divider"></div>
       <div class="step-badge" id="step-badge-3">
         <span class="step-num">3</span>
+        <span class="step-label">Paquete</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-badge" id="step-badge-4">
+        <span class="step-num">4</span>
         <span class="step-label">Registro</span>
       </div>
     </div>
@@ -61,7 +66,7 @@
         <div class="onboarding-step-header">
           <div class="onboarding-status-pill">
             <span class="status-indicator-dot"></span>
-            <span>Paso 1 de 3 · Asignación Telefónica Inmediata</span>
+            <span>Paso 1 de 4 · Asignación Telefónica Inmediata</span>
           </div>
           <h2 class="onboarding-title" id="step1-heading">
             Elige tu número en <span id="onboarding-city-name" class="highlight-brand">Ciudad de México</span>
@@ -88,18 +93,18 @@
         </div>
       </section>
 
-      <!-- PASO 2: Uso y selección de paquete real del catálogo -->
+      <!-- PASO 2: Modalidad de uso (sin catálogo de paquetes) -->
       <section class="onboarding-step-pane" id="onboarding-pane-2" aria-labelledby="step2-heading">
         <div class="onboarding-step-header">
           <div class="onboarding-status-pill">
             <span class="status-indicator-dot"></span>
-            <span>Paso 2 de 3 · Modalidad y Paquete</span>
+            <span>Paso 2 de 4 · Modalidad de Uso</span>
           </div>
           <h2 class="onboarding-title" id="step2-heading">
-            ¿Cómo vas a utilizar tu línea y qué paquete prefieres?
+            ¿Cómo vas a utilizar tu línea?
           </h2>
           <p class="onboarding-subtitle">
-            Elige tu modalidad de uso y selecciona tu paquete del catálogo vigente.
+            Elige cómo vas a usar tu línea. El paquete lo eliges en el siguiente paso.
           </p>
 
           <div class="active-line-pill">
@@ -173,25 +178,60 @@
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- Catálogo real de paquetes cargado desde /api/publico/paquetes -->
-        <div class="step2-catalog-wrap" id="step2-catalog-wrap">
-          <div class="step2-catalog-head">
-            <h3 class="step2-catalog-title">Paquetes disponibles del catálogo</h3>
-            <p class="step2-catalog-sub">Elige tu paquete para continuar al registro. Precios mensuales en MXN.</p>
+      <!-- PASO 3: Selección de paquete del catálogo -->
+      <section class="onboarding-step-pane" id="onboarding-pane-3" aria-labelledby="step3-heading">
+        <div class="onboarding-step-header">
+          <div class="onboarding-status-pill">
+            <span class="status-indicator-dot"></span>
+            <span>Paso 3 de 4 · Selección de Paquete</span>
           </div>
-          <div class="step2-packages-grid" id="step2-packages-grid" role="radiogroup" aria-label="Catálogo de paquetes Telvy"></div>
+          <h2 class="onboarding-title" id="step3-heading">
+            Elige tu paquete
+          </h2>
+          <p class="onboarding-subtitle">
+            Elige tu paquete para continuar al registro. Precios mensuales en MXN.
+          </p>
+
+          <div class="active-line-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <strong id="step3-number-pill"></strong>
+            <span class="dot-sep">•</span>
+            <span id="step3-city-pill"></span>
+            <span class="dot-sep">•</span>
+            <span id="step3-usage-pill"></span>
+          </div>
+        </div>
+
+        <div class="catalog-wrap" id="step3-catalog-wrap">
+          <div class="catalog-packages-grid" id="step3-packages-grid" role="radiogroup" aria-label="Catálogo de paquetes Telvy"></div>
+        </div>
+
+        <div class="onboarding-footer-action">
+          <div class="selected-summary-preview">
+            <span class="summary-caption">Paquete seleccionado:</span>
+            <span class="summary-val" id="selected-plan-preview-text">Selecciona un paquete del catálogo</span>
+          </div>
+          <button type="button" class="btn-primary btn-step-continue" id="btn-continue-step3" disabled>
+            <span>Continuar al registro</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
         </div>
       </section>
 
-      <!-- PASO 3: Registro y alta de cuenta -->
-      <section class="onboarding-step-pane" id="onboarding-pane-3" aria-labelledby="step3-heading">
+      <!-- PASO 4: Registro y alta de cuenta en DOS COLUMNAS -->
+      <section class="onboarding-step-pane" id="onboarding-pane-4" aria-labelledby="step4-heading">
         <div class="onboarding-step-header text-center">
           <div class="onboarding-status-pill">
             <span class="status-indicator-dot"></span>
-            <span>Paso 3 de 3 · Finalizar Reserva</span>
+            <span>Paso 4 de 4 · Finalizar Reserva</span>
           </div>
-          <h2 class="onboarding-title" id="step3-heading">
+          <h2 class="onboarding-title" id="step4-heading">
             Crea tu cuenta y reserva tu número
           </h2>
           <p class="onboarding-subtitle">
@@ -199,176 +239,199 @@
           </p>
         </div>
 
-        <div class="step3-clean-container">
-          <div class="res-simple-display">
-            <span class="res-simple-dot"></span>
-            <strong class="res-simple-number font-mono" id="reg-final-number"></strong>
-            <span id="reg-final-usage" style="display:none;"></span>
-            <span id="reg-final-location" style="display:none;"></span>
-          </div>
+        <div class="step4-two-col-layout">
+          <!-- COLUMNA IZQUIERDA: Confirmación de sólo lectura -->
+          <aside class="step4-confirm-col" aria-label="Resumen de tu selección">
+            <div class="step4-confirm-card">
+              <div class="step4-confirm-eyebrow">Resumen de tu reserva</div>
 
-          <div class="auth-clean-portal" id="authBox">
-            <div class="auth-header text-center">
-              <h3 id="authTitle" class="auth-title">Crear una cuenta</h3>
-              <p id="authSubtitle" class="auth-subtitle">
-                ¿Ya tienes una cuenta?
-                <a id="onboarding-session-link" href="https://portal.telvy.net/" class="auth-switch-btn">
-                  Iniciar sesión en el portal →
-                </a>
-              </p>
+              <div class="step4-confirm-number-block">
+                <span class="step4-confirm-label">Número apartado</span>
+                <div class="step4-confirm-number-row">
+                  <span class="res-simple-dot"></span>
+                  <strong class="step4-confirm-number font-mono" id="reg-final-number"></strong>
+                </div>
+                <div class="step4-confirm-location" id="reg-final-location"></div>
+              </div>
+
+              <div class="step4-confirm-divider"></div>
+
+              <div class="step4-confirm-row">
+                <span class="step4-confirm-label">Modalidad de uso</span>
+                <strong class="step4-confirm-value" id="reg-final-usage"></strong>
+              </div>
+
+              <div class="step4-confirm-divider"></div>
+
+              <div class="step4-confirm-plan-block">
+                <span class="step4-confirm-label">Paquete elegido</span>
+                <strong class="step4-confirm-plan-name" id="reg-confirm-plan-name"></strong>
+                <div class="step4-confirm-plan-price" id="reg-confirm-plan-price"></div>
+                <p class="step4-confirm-plan-features" id="reg-confirm-plan-features"></p>
+              </div>
+
+              <button type="button" id="btn-change-plan-step4" class="step4-change-plan-link">
+                ← Cambiar paquete
+              </button>
             </div>
+          </aside>
 
-            <form id="authMainForm" method="POST" action="/api/publico/alta" class="auth-form-fields" novalidate>
-              <input type="hidden" name="reserved_number" id="authReservedNumber" value="" />
-              <input type="hidden" name="reserved_city" id="authReservedCity" value="" />
-              <input type="hidden" name="reserved_usage" id="authReservedUsage" value="" />
-              <input type="hidden" name="reserved_did_id" id="authReservedDidId" value="" />
-              <input type="hidden" name="reserved_did_raw" id="authReservedDidRaw" value="" />
-              <input type="hidden" name="reserved_session_token" id="authReservedToken" value="" />
-
-              <!-- Paquete a contratar -->
-              <div id="fieldPlanSelector" class="auth-field-group">
-                <label for="authPlanSelect" class="auth-field-label">Paquete a contratar</label>
-                <select name="plan_slug" id="authPlanSelect" class="auth-field" required>
-                  <option value="">Cargando paquetes del catálogo...</option>
-                </select>
-                <div id="authPlanSummary" class="auth-plan-summary" style="display:none;"></div>
+          <!-- COLUMNA DERECHA: Formulario de registro con ritmo parejo -->
+          <div class="step4-form-col">
+            <div class="auth-clean-portal" id="authBox">
+              <div class="auth-header text-center">
+                <h3 id="authTitle" class="auth-title">Crear una cuenta</h3>
+                <p id="authSubtitle" class="auth-subtitle">
+                  ¿Ya tienes una cuenta?
+                  <a id="onboarding-session-link" href="https://portal.telvy.net/" class="auth-switch-btn">
+                    Iniciar sesión en el portal →
+                  </a>
+                </p>
               </div>
 
-              <!-- Nombre completo -->
-              <div id="fieldFullName" class="auth-field-group">
-                <input type="text" name="full_name" id="authFullName" placeholder="Nombre completo" class="auth-field" required />
-              </div>
+              <form id="authMainForm" method="POST" action="/api/publico/alta" class="auth-form-fields step4-form-rhythm" novalidate>
+                <input type="hidden" name="reserved_number" id="authReservedNumber" value="" />
+                <input type="hidden" name="reserved_city" id="authReservedCity" value="" />
+                <input type="hidden" name="reserved_usage" id="authReservedUsage" value="" />
+                <input type="hidden" name="reserved_did_id" id="authReservedDidId" value="" />
+                <input type="hidden" name="reserved_did_raw" id="authReservedDidRaw" value="" />
+                <input type="hidden" name="reserved_session_token" id="authReservedToken" value="" />
 
-              <!-- Correo electrónico -->
-              <div class="auth-field-group">
-                <input type="email" name="email" id="authEmail" required placeholder="Correo electrónico" class="auth-field" />
-              </div>
+                <!-- Nombre completo -->
+                <div id="fieldFullName" class="auth-field-group">
+                  <input type="text" name="full_name" id="authFullName" placeholder="Nombre completo" class="auth-field" required />
+                </div>
 
-              <!-- Teléfono con código de país -->
-              <div id="fieldPhone" class="auth-field-group">
-                <div class="telvy-phone-input-wrapper">
-                  <div class="country-trigger">
-                    <div class="country-display">
-                      <span id="authPhone_flag_disp" class="flag-icon">🇲🇽</span>
-                      <span id="authPhone_dial_disp" class="dial-code">+52</span>
+                <!-- Correo electrónico -->
+                <div class="auth-field-group">
+                  <input type="email" name="email" id="authEmail" required placeholder="Correo electrónico" class="auth-field" />
+                </div>
+
+                <!-- Teléfono con código de país -->
+                <div id="fieldPhone" class="auth-field-group">
+                  <div class="telvy-phone-input-wrapper">
+                    <div class="country-trigger">
+                      <div class="country-display">
+                        <span id="authPhone_flag_disp" class="flag-icon">🇲🇽</span>
+                        <span id="authPhone_dial_disp" class="dial-code">+52</span>
+                      </div>
+                      <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                      <select name="phone_country" id="authPhone_country" class="country-native-select" aria-label="Código de país">
+                        <option value="+52" data-flag="🇲🇽" data-digits="10" selected>🇲🇽 México (+52)</option>
+                        <option value="+1" data-flag="🇺🇸" data-digits="10">🇺🇸 Estados Unidos (+1)</option>
+                        <option value="+1" data-flag="🇨🇦" data-digits="10">🇨🇦 Canadá (+1)</option>
+                        <option value="+57" data-flag="🇨🇴" data-digits="10">🇨🇴 Colombia (+57)</option>
+                        <option value="+34" data-flag="🇪🇸" data-digits="9">🇪🇸 España (+34)</option>
+                        <option value="+54" data-flag="🇦🇷" data-digits="10">🇦🇷 Argentina (+54)</option>
+                        <option value="+56" data-flag="🇨🇱" data-digits="9">🇨🇱 Chile (+56)</option>
+                        <option value="+51" data-flag="🇵🇪" data-digits="9">🇵🇪 Perú (+51)</option>
+                        <option value="+55" data-flag="🇧🇷" data-digits="11">🇧🇷 Brasil (+55)</option>
+                        <option value="+502" data-flag="🇬🇹" data-digits="8">🇬🇹 Guatemala (+502)</option>
+                        <option value="+506" data-flag="🇨🇷" data-digits="8">🇨🇷 Costa Rica (+506)</option>
+                        <option value="+507" data-flag="🇵🇦" data-digits="8">🇵🇦 Panamá (+507)</option>
+                        <option value="+593" data-flag="🇪🇨" data-digits="9">🇪🇨 Ecuador (+593)</option>
+                        <option value="+58" data-flag="🇻🇪" data-digits="10">🇻🇪 Venezuela (+58)</option>
+                      </select>
                     </div>
-                    <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="m6 9 6 6 6-6" />
+                    <input type="tel" name="phone" id="authPhone" placeholder="Número de teléfono de contacto" class="phone-native-input" required />
+                  </div>
+                </div>
+
+                <!-- Contraseña -->
+                <div class="auth-field-group relative-input">
+                  <input type="password" name="password" id="authPassword" required minlength="8" placeholder="Contraseña (mínimo 8 caracteres)" class="auth-field pr-10" />
+                  <button type="button" id="btn-toggle-password" class="btn-toggle-password" tabindex="-1" title="Mostrar u ocultar contraseña" aria-label="Mostrar contraseña">
+                    <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
                     </svg>
-                    <select name="phone_country" id="authPhone_country" class="country-native-select" aria-label="Código de país">
-                      <option value="+52" data-flag="🇲🇽" data-digits="10" selected>🇲🇽 México (+52)</option>
-                      <option value="+1" data-flag="🇺🇸" data-digits="10">🇺🇸 Estados Unidos (+1)</option>
-                      <option value="+1" data-flag="🇨🇦" data-digits="10">🇨🇦 Canadá (+1)</option>
-                      <option value="+57" data-flag="🇨🇴" data-digits="10">🇨🇴 Colombia (+57)</option>
-                      <option value="+34" data-flag="🇪🇸" data-digits="9">🇪🇸 España (+34)</option>
-                      <option value="+54" data-flag="🇦🇷" data-digits="10">🇦🇷 Argentina (+54)</option>
-                      <option value="+56" data-flag="🇨🇱" data-digits="9">🇨🇱 Chile (+56)</option>
-                      <option value="+51" data-flag="🇵🇪" data-digits="9">🇵🇪 Perú (+51)</option>
-                      <option value="+55" data-flag="🇧🇷" data-digits="11">🇧🇷 Brasil (+55)</option>
-                      <option value="+502" data-flag="🇬🇹" data-digits="8">🇬🇹 Guatemala (+502)</option>
-                      <option value="+506" data-flag="🇨🇷" data-digits="8">🇨🇷 Costa Rica (+506)</option>
-                      <option value="+507" data-flag="🇵🇦" data-digits="8">🇵🇦 Panamá (+507)</option>
-                      <option value="+593" data-flag="🇪🇨" data-digits="9">🇪🇨 Ecuador (+593)</option>
-                      <option value="+58" data-flag="🇻🇪" data-digits="10">🇻🇪 Venezuela (+58)</option>
+                  </button>
+                </div>
+
+                <!-- Datos fiscales (SAT) -->
+                <div id="fieldFiscalData" class="auth-fiscal-group step4-form-rhythm">
+                  <div class="auth-field-group" id="fieldPublicoGeneral">
+                    <label class="checkbox-container" for="authPublicoGeneral">
+                      <input type="checkbox" id="authPublicoGeneral" name="publico_general" value="1" />
+                      <span class="terms-text-wrap">No tengo obligaciones fiscales (facturar a público en general)</span>
+                    </label>
+                    <p id="authCpHelpPublicoGeneral" class="auth-help-note" style="display:none;">
+                      Se usará el RFC genérico <strong>XAXX010101000</strong> y régimen <strong>616</strong>. Tu Código Postal sigue siendo obligatorio porque el SAT lo exige para emitir el CFDI.
+                    </p>
+                  </div>
+
+                  <div class="auth-field-group">
+                    <input type="text" name="rfc" id="authRfc" required maxlength="13" placeholder="RFC (12 o 13 caracteres)" class="auth-field" style="text-transform: uppercase;" />
+                  </div>
+
+                  <div class="auth-field-group">
+                    <input type="text" name="razon_social" id="authRazonSocial" required placeholder="Razón social o nombre fiscal" class="auth-field" />
+                    <p id="authRazonHelpPublicoGeneral" class="auth-help-note" style="display:none;">
+                      Tu nombre es obligatorio para la factura, aunque factures a público en general. Escríbelo tal como quieres que aparezca.
+                    </p>
+                  </div>
+
+                  <div class="auth-field-group">
+                    <select name="regimen_fiscal" id="authRegimenFiscal" required class="auth-field">
+                      <option value="">Selecciona tu Régimen Fiscal (SAT)</option>
+                      <option value="601">601 - General de Ley Personas Morales</option>
+                      <option value="603">603 - Personas Morales con Fines no Lucrativos</option>
+                      <option value="605">605 - Sueldos y Salarios e Ingresos Asimilados</option>
+                      <option value="606">606 - Arrendamiento</option>
+                      <option value="608">608 - Demás ingresos</option>
+                      <option value="612">612 - Personas Físicas con Actividades Empresariales y Profesionales</option>
+                      <option value="616">616 - Sin obligaciones fiscales</option>
+                      <option value="620">620 - Sociedades Cooperativas de Producción</option>
+                      <option value="621">621 - Incorporación Fiscal</option>
+                      <option value="622">622 - Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras</option>
+                      <option value="625">625 - Régimen de las Actividades Empresariales con ingresos a través de Plataformas Tecnológicas</option>
+                      <option value="626">626 - Régimen Simplificado de Confianza (RESICO)</option>
                     </select>
                   </div>
-                  <input type="tel" name="phone" id="authPhone" placeholder="Número de teléfono de contacto" class="phone-native-input" required />
-                </div>
-              </div>
 
-              <!-- Contraseña -->
-              <div class="auth-field-group relative-input">
-                <input type="password" name="password" id="authPassword" required minlength="8" placeholder="Contraseña (mínimo 8 caracteres)" class="auth-field pr-10" />
-                <button type="button" id="btn-toggle-password" class="btn-toggle-password" tabindex="-1" title="Mostrar u ocultar contraseña" aria-label="Mostrar contraseña">
-                  <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
+                  <div class="auth-field-group">
+                    <input type="text" name="cp" id="authCp" required maxlength="5" pattern="[0-9]{5}" placeholder="Código Postal fiscal (5 dígitos)" class="auth-field" />
+                  </div>
+
+                  <div class="auth-field-group">
+                    <input type="email" name="correo_factura" id="authCorreoFactura" required placeholder="Correo electrónico para facturación" class="auth-field" />
+                  </div>
+                </div>
+
+                <!-- Términos y condiciones -->
+                <div class="auth-field-group" id="fieldTerms">
+                  <label class="checkbox-container" for="authTermsCheckbox">
+                    <input type="checkbox" id="authTermsCheckbox" name="terms_accepted" value="1" required />
+                    <span class="terms-text-wrap">
+                      Acepto los <a href="/tyc/" target="_blank" rel="noopener noreferrer">Términos de Servicio</a>
+                      y el <a href="/aviso-de-privacidad/" target="_blank" rel="noopener noreferrer">Aviso de Privacidad</a> de Telvy.
+                    </span>
+                  </label>
+                  <input type="hidden" name="terms_client_timestamp" id="authTermsTimestamp" value="" />
+                  <div class="terms-error-message" id="termsValidationMsg" style="display:none;" role="alert">
+                    <span>Debes aceptar los Términos de Servicio y el Aviso de Privacidad para continuar.</span>
+                  </div>
+                </div>
+
+                <div id="authFormError" class="auth-form-error" role="alert" style="display:none;"></div>
+
+                <button type="submit" id="authSubmitBtn" class="auth-btn-dark" disabled>
+                  <span id="authSubmitBtnText">Crear cuenta y Reservar Número</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="m9 18 6-6-6-6" />
                   </svg>
                 </button>
+              </form>
+
+              <!-- Pantalla post-registro (202 Accepted) -->
+              <div id="authCheckEmailView" class="auth-check-email" style="display:none;">
+                <h3>Revisa tu correo</h3>
+                <p id="authCheckEmailMsg">
+                  Enviamos un enlace de confirmación a tu correo electrónico. Tu número queda reservado por 24 horas y tu cuenta se activará al confirmar.
+                </p>
               </div>
-
-              <!-- Datos fiscales (SAT) -->
-              <div id="fieldFiscalData" class="auth-fiscal-group">
-                <div class="auth-field-group" id="fieldPublicoGeneral">
-                  <label class="checkbox-container" for="authPublicoGeneral">
-                    <input type="checkbox" id="authPublicoGeneral" name="publico_general" value="1" />
-                    <span class="terms-text-wrap">No tengo obligaciones fiscales (facturar a público en general)</span>
-                  </label>
-                  <p id="authCpHelpPublicoGeneral" class="auth-help-note" style="display:none;">
-                    Se usará el RFC genérico <strong>XAXX010101000</strong> y régimen <strong>616</strong>. Tu Código Postal sigue siendo obligatorio porque el SAT lo exige para emitir el CFDI.
-                  </p>
-                </div>
-
-                <div class="auth-field-group">
-                  <input type="text" name="rfc" id="authRfc" required maxlength="13" placeholder="RFC (12 o 13 caracteres)" class="auth-field" style="text-transform: uppercase;" />
-                </div>
-
-                <div class="auth-field-group">
-                  <input type="text" name="razon_social" id="authRazonSocial" required placeholder="Razón social o nombre fiscal" class="auth-field" />
-                  <p id="authRazonHelpPublicoGeneral" class="auth-help-note" style="display:none;">
-                    Tu nombre es obligatorio para la factura, aunque factures a público en general. Escríbelo tal como quieres que aparezca.
-                  </p>
-                </div>
-
-                <div class="auth-field-group">
-                  <select name="regimen_fiscal" id="authRegimenFiscal" required class="auth-field">
-                    <option value="">Selecciona tu Régimen Fiscal (SAT)</option>
-                    <option value="601">601 - General de Ley Personas Morales</option>
-                    <option value="603">603 - Personas Morales con Fines no Lucrativos</option>
-                    <option value="605">605 - Sueldos y Salarios e Ingresos Asimilados</option>
-                    <option value="606">606 - Arrendamiento</option>
-                    <option value="608">608 - Demás ingresos</option>
-                    <option value="612">612 - Personas Físicas con Actividades Empresariales y Profesionales</option>
-                    <option value="616">616 - Sin obligaciones fiscales</option>
-                    <option value="620">620 - Sociedades Cooperativas de Producción</option>
-                    <option value="621">621 - Incorporación Fiscal</option>
-                    <option value="622">622 - Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras</option>
-                    <option value="625">625 - Régimen de las Actividades Empresariales con ingresos a través de Plataformas Tecnológicas</option>
-                    <option value="626">626 - Régimen Simplificado de Confianza (RESICO)</option>
-                  </select>
-                </div>
-
-                <div class="auth-field-group">
-                  <input type="text" name="cp" id="authCp" required maxlength="5" pattern="[0-9]{5}" placeholder="Código Postal fiscal (5 dígitos)" class="auth-field" />
-                </div>
-
-                <div class="auth-field-group">
-                  <input type="email" name="correo_factura" id="authCorreoFactura" required placeholder="Correo electrónico para facturación" class="auth-field" />
-                </div>
-              </div>
-
-              <!-- Términos y condiciones -->
-              <div class="auth-field-group" id="fieldTerms">
-                <label class="checkbox-container" for="authTermsCheckbox">
-                  <input type="checkbox" id="authTermsCheckbox" name="terms_accepted" value="1" required />
-                  <span class="terms-text-wrap">
-                    Acepto los <a href="/tyc/" target="_blank" rel="noopener noreferrer">Términos de Servicio</a>
-                    y el <a href="/aviso-de-privacidad/" target="_blank" rel="noopener noreferrer">Aviso de Privacidad</a> de Telvy.
-                  </span>
-                </label>
-                <input type="hidden" name="terms_client_timestamp" id="authTermsTimestamp" value="" />
-                <div class="terms-error-message" id="termsValidationMsg" style="display:none;" role="alert">
-                  <span>Debes aceptar los Términos de Servicio y el Aviso de Privacidad para continuar.</span>
-                </div>
-              </div>
-
-              <div id="authFormError" class="auth-form-error" role="alert" style="display:none;"></div>
-
-              <button type="submit" id="authSubmitBtn" class="auth-btn-dark" disabled>
-                <span id="authSubmitBtnText">Crear cuenta y Reservar Número</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </button>
-            </form>
-
-            <!-- Pantalla post-registro (202 Accepted) -->
-            <div id="authCheckEmailView" class="auth-check-email" style="display:none;">
-              <h3>Revisa tu correo</h3>
-              <p id="authCheckEmailMsg">
-                Enviamos un enlace de confirmación a tu correo electrónico. Tu número queda reservado por 24 horas y tu cuenta se activará al confirmar.
-              </p>
             </div>
           </div>
         </div>
@@ -378,42 +441,25 @@
 </div>
 
 <style is:global>
-  .step2-catalog-wrap {
-    margin-top: 28px;
-    padding-top: 24px;
-    border-top: 1px solid rgba(15, 23, 42, 0.08);
+  .catalog-wrap {
+    margin-top: 8px;
   }
-  .step2-catalog-head {
-    text-align: center;
-    margin-bottom: 18px;
-  }
-  .step2-catalog-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-midnight-ink, #090a1e);
-    margin: 0 0 4px;
-  }
-  .step2-catalog-sub {
-    font-size: 0.9rem;
-    color: #64748b;
-    margin: 0;
-  }
-  .step2-packages-grid {
+  .catalog-packages-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
   @media (max-width: 900px) {
-    .step2-packages-grid {
+    .catalog-packages-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 600px) {
-    .step2-packages-grid {
+    .catalog-packages-grid {
       grid-template-columns: 1fr;
     }
   }
-  .step2-pkg-card {
+  .catalog-pkg-card {
     background: #ffffff;
     border: 1.5px solid #e2e8f0;
     border-radius: 14px;
@@ -425,55 +471,151 @@
     justify-content: space-between;
     gap: 10px;
   }
-  .step2-pkg-card:hover {
+  .catalog-pkg-card:hover {
     border-color: var(--color-sky-flow, #2969ff);
     box-shadow: 0 8px 24px rgba(41, 105, 255, 0.1);
     transform: translateY(-2px);
   }
-  .step2-pkg-card.selected {
+  .catalog-pkg-card.selected {
     border-color: var(--color-purple-accent, #7e22ce);
     box-shadow: 0 0 0 3px rgba(126, 34, 206, 0.14);
   }
-  .step2-pkg-name {
+  .catalog-pkg-name {
     font-size: 1rem;
     font-weight: 700;
     color: var(--color-midnight-ink, #090a1e);
     margin: 0;
   }
-  .step2-pkg-price {
+  .catalog-pkg-price {
     font-size: 1.35rem;
     font-weight: 800;
     color: var(--color-sky-flow, #2969ff);
   }
-  .step2-pkg-price small {
+  .catalog-pkg-price small {
     font-size: 0.78rem;
     font-weight: 600;
     color: #64748b;
   }
-  .step2-pkg-meta {
+  .catalog-pkg-meta {
     font-size: 0.82rem;
     color: #475569;
     line-height: 1.45;
   }
-  .step2-pkg-cta {
+  .catalog-pkg-cta {
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--color-purple-accent, #7e22ce);
   }
-  .auth-field-label {
+
+  /* Paso 4: layout de dos columnas (confirmación izquierda + registro derecha) */
+  .step4-two-col-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    .step4-two-col-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .step4-confirm-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(9, 10, 30, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .step4-confirm-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-purple-accent, #7e22ce);
+  }
+  .step4-confirm-label {
     display: block;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    color: #334155;
-    margin-bottom: 0.35rem;
+    color: #64748b;
+    margin-bottom: 4px;
   }
-  .auth-plan-summary {
-    margin-top: 0.5rem;
-    padding: 0.65rem 0.85rem;
-    border-radius: 8px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+  .step4-confirm-number-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
+  .step4-confirm-number {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--color-midnight-ink, #090a1e);
+    letter-spacing: -0.01em;
+  }
+  .step4-confirm-location {
+    font-size: 0.9rem;
+    color: #475569;
+    margin-top: 4px;
+  }
+  .step4-confirm-value {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--color-midnight-ink, #090a1e);
+  }
+  .step4-confirm-divider {
+    height: 1px;
+    background: rgba(15, 23, 42, 0.08);
+  }
+  .step4-confirm-plan-name {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--color-midnight-ink, #090a1e);
+  }
+  .step4-confirm-plan-price {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--color-sky-flow, #2969ff);
+    margin: 4px 0 6px;
+  }
+  .step4-confirm-plan-features {
+    font-size: 0.84rem;
+    color: #475569;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .step4-change-plan-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    color: var(--color-purple-accent, #7e22ce);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .step4-change-plan-link:hover {
+    color: var(--color-sky-flow, #2969ff);
+  }
+  .step4-form-col .auth-clean-portal {
+    max-width: 100%;
+    margin: 0;
+  }
+  .step4-form-rhythm {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .step4-form-rhythm .auth-field-group {
+    margin: 0;
+  }
+
   .auth-help-note {
     margin: 0.35rem 0 0 0.25rem;
     font-size: 0.82rem;
@@ -481,7 +623,7 @@
     line-height: 1.4;
   }
   .auth-form-error {
-    margin-bottom: 0.75rem;
+    margin: 0;
     padding: 0.75rem 1rem;
     border-radius: 8px;
     background: #fef2f2;

@@ -125,19 +125,28 @@ async function main() {
     assert.ok(homeHtml.includes('data-lada="55"'), 'Faltan sugerencias rápidas de LADA');
   });
 
-  await runTest('2. Modal de onboarding de 3 pasos presente (#onboarding-screen, panes 1/2/3, retroceso, campos fiscales y botón submit deshabilitado)', () => {
+  await runTest('2. Modal de onboarding de 4 pasos presente (#onboarding-screen, panes 1-4, badges 1-4, retroceso, campos fiscales y botón submit deshabilitado)', () => {
     for (const id of [
       'id="onboarding-screen"',
       'id="onboarding-pane-1"',
       'id="onboarding-pane-2"',
       'id="onboarding-pane-3"',
+      'id="onboarding-pane-4"',
+      'id="step-badge-1"',
+      'id="step-badge-2"',
+      'id="step-badge-3"',
+      'id="step-badge-4"',
       'id="onboarding-global-back"',
       'id="onboarding-global-close"',
       'id="numbers-list-grid"',
       'id="btn-continue-step1"',
-      'id="step2-packages-grid"',
+      'id="step3-packages-grid"',
+      'id="btn-continue-step3"',
+      'id="btn-change-plan-step4"',
+      'id="reg-confirm-plan-name"',
+      'id="reg-confirm-plan-price"',
+      'id="reg-confirm-plan-features"',
       'id="authMainForm"',
-      'id="authPlanSelect"',
       'id="authFullName"',
       'id="authEmail"',
       'id="authPhone"',
@@ -156,6 +165,8 @@ async function main() {
     }
     const submitTag = (homeHtml.match(/<button[^>]*id="authSubmitBtn"[^>]*>/i) || [])[0] || '';
     assert.ok(/\bdisabled\b/i.test(submitTag), '#authSubmitBtn debe arrancar disabled hasta completar los campos obligatorios');
+    const step3BtnTag = (homeHtml.match(/<button[^>]*id="btn-continue-step3"[^>]*>/i) || [])[0] || '';
+    assert.ok(/\bdisabled\b/i.test(step3BtnTag), '#btn-continue-step3 debe arrancar disabled hasta elegir un paquete');
   });
 
   await runTest('3. Modal/enlace de sesión apunta a https://portal.telvy.net/ y cero /dashboard/* en toda la home', () => {
@@ -271,7 +282,7 @@ async function main() {
     assert.ok(homeHtml.includes('preload="metadata"'), 'El vídeo del hero debe mantener preload="metadata"');
   });
 
-  await runTest('10. GUARDIA NUEVA CSS SIN SCOPE: .step2-pkg-card (inyectada por JS) tiene regla sin [data-astro-cid- y .onboarding-top-nav tiene fondo opaco', () => {
+  await runTest('10. GUARDIA NUEVA CSS SIN SCOPE: .catalog-pkg-card (inyectada por JS) tiene regla sin [data-astro-cid-, cero clases .step2-* muertas y .onboarding-top-nav opaco', () => {
     const astroCssDir = path.join(DIST_CLIENT, '_astro');
     const cssFiles = fs.readdirSync(astroCssDir).filter((f) => f.endsWith('.css'));
     const inlineStyles = [...homeHtml.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
@@ -281,7 +292,7 @@ async function main() {
     ].join('\n');
 
     // Extraer todos los selectores que contienen cada clase inyectada por JS y comprobar al menos uno sin [data-astro-cid-
-    for (const cls of ['.step2-pkg-card', '.onboarding-loading-box', '.btn-chip-fallback']) {
+    for (const cls of ['.catalog-pkg-card', '.onboarding-loading-box', '.btn-chip-fallback']) {
       const escaped = cls.replace('.', '\\.');
       const re = new RegExp(`([^{}]*${escaped}[^{}]*)\\{`, 'g');
       const selectors = [...allCss.matchAll(re)].map((m) => m[1].trim());
@@ -292,6 +303,8 @@ async function main() {
         `${cls} sólo aparece con scope de Astro ([data-astro-cid-): el JS inyecta esa clase sin atributo cid y perderá los estilos. Selectores hallados: ${selectors.join(' | ')}`
       );
     }
+
+    assert.ok(!/\.step2-(?:catalog|packages|pkg)-/.test(allCss), 'No deben quedar clases .step2-* muertas en el CSS tras mover el catálogo al paso 3');
 
     // Verificar que .onboarding-top-nav mantiene sticky y ya NO tiene background:transparent
     const navMatch = allCss.match(/\.onboarding-top-nav\{([^}]+)\}/);
@@ -335,6 +348,55 @@ async function main() {
     assert.ok(!homeHtml.includes('>1. Elige Número<'), 'El stepper repite el número "1" en .step-label');
     assert.ok(!homeHtml.includes('>2. Paquete<'), 'El stepper repite el número "2" en .step-label');
     assert.ok(!homeHtml.includes('>3. Registro<'), 'El stepper repite el número "3" en .step-label');
+  });
+
+  await runTest('12. FLUJO DE 4 PASOS: 1->2->3->4 y 4->3->2->1, paso 2 sin paquete, paso 3 con catálogo y guarda de plan, paso 4 en 2 columnas sin desplegable', async () => {
+    // Pills "Paso N de 4"
+    for (const n of [1, 2, 3, 4]) {
+      assert.ok(homeHtml.includes(`Paso ${n} de 4`), `Falta pill "Paso ${n} de 4"`);
+    }
+    assert.ok(!homeHtml.includes('de 3 ·'), 'No debe quedar ningún pill "Paso N de 3"');
+
+    // Paso 2: título sin mención a paquete y sin parrilla del catálogo
+    const pane2 = (homeHtml.match(/<section[^>]*id="onboarding-pane-2"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    assert.ok(pane2.length > 0, 'Falta #onboarding-pane-2');
+    const step2Heading = (pane2.match(/<h2[^>]*id="step2-heading"[^>]*>([\s\S]*?)<\/h2>/i) || [])[1] || '';
+    assert.equal(step2Heading.trim(), '¿Cómo vas a utilizar tu línea?', `Título paso 2 inesperado: "${step2Heading.trim()}"`);
+    assert.ok(!pane2.includes('packages-grid'), 'El paso 2 NO debe contener la parrilla del catálogo');
+
+    // Paso 3: contiene la parrilla del catálogo y título "Elige tu paquete"
+    const pane3 = (homeHtml.match(/<section[^>]*id="onboarding-pane-3"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    assert.ok(pane3.length > 0, 'Falta #onboarding-pane-3');
+    const step3Heading = (pane3.match(/<h2[^>]*id="step3-heading"[^>]*>([\s\S]*?)<\/h2>/i) || [])[1] || '';
+    assert.equal(step3Heading.trim(), 'Elige tu paquete', `Título paso 3 inesperado: "${step3Heading.trim()}"`);
+    assert.ok(pane3.includes('id="step3-packages-grid"'), 'El paso 3 debe contener #step3-packages-grid');
+    assert.ok(pane3.includes('id="btn-continue-step3"'), 'El paso 3 debe contener #btn-continue-step3');
+
+    // Paso 4: dos columnas, confirmación de sólo lectura, SIN #authPlanSelect ni #authPlanSummary
+    const pane4 = (homeHtml.match(/<section[^>]*id="onboarding-pane-4"[^>]*>[\s\S]*?<\/section>/i) || [])[0] || '';
+    assert.ok(pane4.length > 0, 'Falta #onboarding-pane-4');
+    assert.ok(pane4.includes('step4-two-col-layout'), 'El paso 4 debe tener layout de dos columnas (.step4-two-col-layout)');
+    assert.ok(pane4.includes('step4-confirm-col') && pane4.includes('step4-form-col'), 'El paso 4 debe incluir .step4-confirm-col y .step4-form-col');
+    assert.ok(!homeHtml.includes('id="authPlanSelect"'), 'El paso 4 NO debe contener #authPlanSelect');
+    assert.ok(!homeHtml.includes('id="authPlanSummary"'), 'El paso 4 NO debe contener #authPlanSummary');
+    assert.ok(pane4.includes('id="btn-change-plan-step4"'), 'El paso 4 debe ofrecer enlace para volver a cambiar paquete');
+
+    // Transiciones puras comprobadas: 1->2->3->4, 4->3->2->1, etiquetas y guarda de paso 3
+    const modPath = path.join(APP_DIR, 'src', 'scripts', 'home_onboarding.ts');
+    const mod = await import(pathToFileURL(modPath).href);
+    assert.equal(mod.getBackLabelForStep(1), 'Volver a buscar');
+    assert.equal(mod.getBackLabelForStep(2), 'Volver a números');
+    assert.equal(mod.getBackLabelForStep(3), 'Volver a uso');
+    assert.equal(mod.getBackLabelForStep(4), 'Volver a paquete');
+
+    assert.equal(mod.resolvePrevStep(4), 3);
+    assert.equal(mod.resolvePrevStep(3), 2);
+    assert.equal(mod.resolvePrevStep(2), 1);
+    assert.equal(mod.resolvePrevStep(1), null);
+
+    assert.equal(mod.canAdvanceFromStep3(null), false, 'Sin plan elegido no se puede avanzar del paso 3');
+    assert.equal(mod.canAdvanceFromStep3(''), false, 'Con plan vacío no se puede avanzar del paso 3');
+    assert.equal(mod.canAdvanceFromStep3('sip_starter'), true, 'Con plan elegido sí se puede avanzar al paso 4');
   });
 
   console.log(`\nResumen HOME-B: ${passed} passed, ${failed} failed`);
