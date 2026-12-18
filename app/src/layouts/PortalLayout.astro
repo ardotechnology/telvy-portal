@@ -35,6 +35,17 @@ const MENU_ITEMS = [
 const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
 const isActiveRoute = (match: string) =>
   match === '/' ? normalizedPath === '/' : normalizedPath === match || normalizedPath.startsWith(`${match}/`);
+
+const activeItem = MENU_ITEMS.find((item) => isActiveRoute(item.match));
+const activeSectionLabel = activeItem ? activeItem.label : '';
+const initials = displayName
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0])
+  .join('')
+  .toUpperCase()
+  .slice(0, 2) || 'TV';
 ---
 
 <!DOCTYPE html>
@@ -158,14 +169,22 @@ const isActiveRoute = (match: string) =>
       .portal-nav-link {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 10px 14px;
+        gap: 11px;
+        padding: 10px 12px;
         border-radius: var(--radius-sm);
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 600;
         color: var(--color-ash);
         text-decoration: none;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
+      }
+
+      .portal-nav-icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        opacity: 0.78;
+        transition: opacity 0.15s ease;
       }
 
       .portal-nav-link:hover {
@@ -173,10 +192,16 @@ const isActiveRoute = (match: string) =>
         color: var(--color-ink);
       }
 
+      .portal-nav-link:hover .portal-nav-icon,
+      .portal-nav-link.active .portal-nav-icon {
+        opacity: 1;
+      }
+
       .portal-nav-link.active {
         background: var(--color-highlighter-yellow);
         color: var(--color-ink);
         font-weight: 700;
+        box-shadow: inset 0 0 0 1px rgba(12, 10, 8, 0.12), var(--shadow-xs);
       }
 
       .portal-nav-link[href="/cuenta/baja/"]:not(.active) {
@@ -189,23 +214,45 @@ const isActiveRoute = (match: string) =>
       }
 
       .portal-sidebar-footer {
-        padding: 16px;
+        padding: 14px 16px 16px;
         border-top: 1px solid var(--color-smoke);
-        background: var(--color-bone);
+        background: var(--color-surface-subtle);
         display: flex;
         flex-direction: column;
+        gap: 12px;
+      }
+
+      .portal-sidebar-profile {
+        display: flex;
+        align-items: center;
         gap: 10px;
+        min-width: 0;
+      }
+
+      .portal-sidebar-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-pill);
+        background: var(--color-ink);
+        color: var(--color-highlighter-yellow);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
 
       .portal-sidebar-client {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
         min-width: 0;
       }
 
       .portal-sidebar-client-name {
-        font-size: 13.5px;
+        font-size: 13px;
         font-weight: 700;
         color: var(--color-ink);
         white-space: nowrap;
@@ -214,7 +261,7 @@ const isActiveRoute = (match: string) =>
       }
 
       .portal-sidebar-client-id {
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--color-ash);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       }
@@ -234,9 +281,11 @@ const isActiveRoute = (match: string) =>
         top: 0;
         z-index: 25;
         height: var(--portal-topbar-h);
-        background: var(--color-paper);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--color-smoke);
-        padding: 0 24px;
+        padding: 0 28px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -246,8 +295,23 @@ const isActiveRoute = (match: string) =>
       .portal-topbar-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         min-width: 0;
+      }
+
+      .portal-topbar-sep {
+        color: var(--color-smoke);
+        font-weight: 400;
+        user-select: none;
+      }
+
+      .portal-topbar-section {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-ash);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .portal-menu-toggle {
@@ -359,8 +423,14 @@ const isActiveRoute = (match: string) =>
       .portal-main {
         flex: 1;
         min-width: 0;
-        padding: 24px;
+        padding: 28px;
         width: 100%;
+      }
+
+      .portal-content {
+        width: 100%;
+        max-width: var(--portal-content-max);
+        margin: 0 auto;
       }
 
       .portal-sidebar-backdrop {
@@ -439,6 +509,52 @@ const isActiveRoute = (match: string) =>
                     class={active ? 'portal-nav-link active' : 'portal-nav-link'}
                     aria-current={active ? 'page' : undefined}
                   >
+                    {item.match === '/' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                      </svg>
+                    )}
+                    {item.match === '/cuenta/extensiones' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                      </svg>
+                    )}
+                    {item.match === '/cuenta/comprar-did' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="4" y1="9" x2="20" y2="9"></line>
+                        <line x1="4" y1="15" x2="20" y2="15"></line>
+                        <line x1="10" y1="3" x2="8" y2="21"></line>
+                        <line x1="16" y1="3" x2="14" y2="21"></line>
+                      </svg>
+                    )}
+                    {item.match === '/cuenta/llamadas' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                      </svg>
+                    )}
+                    {item.match === '/cuenta/recargas' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                        <line x1="2" y1="10" x2="22" y2="10"></line>
+                      </svg>
+                    )}
+                    {item.match === '/cuenta/avisos' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                      </svg>
+                    )}
+                    {item.match === '/cuenta/baja' && (
+                      <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                      </svg>
+                    )}
                     <span>{item.label}</span>
                   </a>
                 </li>
@@ -448,9 +564,12 @@ const isActiveRoute = (match: string) =>
         </nav>
 
         <div class="portal-sidebar-footer">
-          <div class="portal-sidebar-client">
-            <span class="portal-sidebar-client-name" title={displayName}>{displayName}</span>
-            <span class="portal-sidebar-client-id">ID: {clienteId}</span>
+          <div class="portal-sidebar-profile">
+            <span class="portal-sidebar-avatar" aria-hidden="true">{initials}</span>
+            <div class="portal-sidebar-client">
+              <span class="portal-sidebar-client-name" title={displayName}>{displayName}</span>
+              <span class="portal-sidebar-client-id">ID: {clienteId}</span>
+            </div>
           </div>
           <form method="POST" action="/api/auth/logout" style="margin: 0;">
             <button type="submit" class="portal-btn-logout portal-sidebar-logout">Cerrar sesión</button>
@@ -462,6 +581,12 @@ const isActiveRoute = (match: string) =>
         <header class="portal-topbar">
           <div class="portal-topbar-left">
             <h1 class="portal-ecosystem-title">Telvy Portal</h1>
+            {activeSectionLabel && (
+              <>
+                <span class="portal-topbar-sep" aria-hidden="true">/</span>
+                <span class="portal-topbar-section">{activeSectionLabel}</span>
+              </>
+            )}
           </div>
 
           <div class="portal-topbar-right">
@@ -484,6 +609,7 @@ const isActiveRoute = (match: string) =>
         </header>
 
         <main class="portal-main">
+          <div class="portal-content">
           {tieneMultiplesCuentas && (
             <div class="portal-account-switcher" role="region" aria-label="Cuenta activa del portal">
               <span class="portal-account-switcher-context">
@@ -515,6 +641,7 @@ const isActiveRoute = (match: string) =>
             </div>
           )}
           <slot />
+          </div>
         </main>
       </div>
     </div>

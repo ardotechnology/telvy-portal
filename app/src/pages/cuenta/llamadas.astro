@@ -27,47 +27,63 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       background: var(--color-paper);
       border: 1px solid var(--color-smoke);
       border-radius: var(--radius-card);
-      padding: 20px;
-      margin-bottom: 16px;
+      padding: 24px 26px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-xs);
     }
     .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-    h1 { font-size: 22px; font-weight: 700; color: var(--color-obsidian); }
-    .subtitle { font-size: 13px; color: var(--color-ash); margin-top: 4px; }
+    h1 { font-size: 24px; font-weight: 800; color: var(--color-ink); letter-spacing: -0.025em; margin: 0; }
+    .subtitle { font-size: 13.5px; color: var(--color-ash); margin-top: 4px; }
     .support-note {
-      margin-top: 10px;
+      margin-top: 14px;
       font-size: 13px;
-      padding: 8px 12px;
-      background: var(--color-bone);
-      border: 1px solid var(--color-smoke);
+      padding: 10px 14px;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-hairline);
       border-radius: var(--radius-sm);
-      color: var(--color-ink);
+      color: var(--color-ash);
     }
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
     .summary-box {
       background: var(--color-paper);
       border: 1px solid var(--color-smoke);
-      border-radius: var(--radius-sm);
-      padding: 14px 16px;
+      border-radius: var(--radius-card);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-xs);
     }
-    .summary-label { font-size: 12px; color: var(--color-ash); font-weight: 600; }
-    .summary-value { font-size: 20px; font-weight: 700; color: var(--color-obsidian); margin-top: 4px; }
+    .summary-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-ash);
+      font-weight: 700;
+    }
+    .summary-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--color-ink);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
     .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
     select, button {
       font-family: inherit;
       font-size: 13px;
-      padding: 8px 12px;
+      padding: 9px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--color-smoke);
       background: var(--color-paper);
@@ -83,36 +99,36 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-secondary { cursor: pointer; font-weight: 600; }
     .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--color-smoke); }
-    th { font-size: 12px; color: var(--color-ash); font-weight: 600; }
     .error-box {
       display: none;
       background: var(--color-danger-bg);
       border: 1px solid var(--color-danger-border);
       color: var(--color-danger);
-      padding: 12px 14px;
+      padding: 12px 16px;
       border-radius: var(--radius-sm);
       font-size: 13px;
-      margin-bottom: 14px;
-    }
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--color-ash);
-      font-size: 14px;
+      margin-bottom: 16px;
     }
     .pagination {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 14px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-hairline);
       font-size: 13px;
       color: var(--color-ash);
     }
-    .btn-detalle {
-      padding: 4px 10px;
+    #pageInfo {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-hairline);
       font-size: 12px;
+      font-weight: 700;
+      color: var(--color-ink);
     }
     .modal-backdrop {
       display: none;
@@ -131,46 +147,15 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       width: 100%;
       max-height: 88vh;
       overflow-y: auto;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      padding: 24px;
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-    }
-    .detail-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-    .detail-item {
-      background: var(--color-paper);
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--color-smoke);
-    }
-    .detail-label {
-      font-size: 11px;
-      color: var(--color-ash);
-      margin-bottom: 2px;
-    }
-    .spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid var(--color-smoke);
-      border-top-color: var(--color-ink);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-hairline);
     }
     .slow-notice {
       display: none;
@@ -408,22 +393,29 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
             return;
           }
 
-          const rowsHtml = data.llamadas.map((l: any) => `
+          const rowsHtml = data.llamadas.map((l: any) => {
+            const esSaliente = String(l.direccion || '').toLowerCase() === 'saliente';
+            const noContestada = l.disposicion === 'no_contestada';
+            const dirBadge = esSaliente ? 'cdr-badge cdr-badge-out' : 'cdr-badge cdr-badge-in';
+            const dispBadge = noContestada ? 'cdr-badge cdr-badge-missed' : 'cdr-badge cdr-badge-ok';
+            const dispText = noContestada ? 'no contestada' : 'contestada';
+            return `
             <tr>
-              <td>${escapeHtml(new Date(l.fecha).toLocaleString('es-MX'))}</td>
-              <td>${escapeHtml(l.origen)}</td>
-              <td>${escapeHtml(l.destino)}</td>
-              <td>${escapeHtml(l.direccion)}</td>
-              <td>${escapeHtml(l.disposicion === 'no_contestada' ? 'no contestada' : 'contestada')}</td>
-              <td>${Number(l.duracion_min).toFixed(2)}</td>
-              <td>${Number(l.costo).toFixed(4)}</td>
-              <td>${escapeHtml(l.moneda)}</td>
-              <td><button type="button" class="btn-secondary btn-detalle" data-id="${escapeHtml(l.id_llamada)}">Ver</button></td>
+              <td style="white-space: nowrap; color: var(--color-ash);">${escapeHtml(new Date(l.fecha).toLocaleString('es-MX'))}</td>
+              <td class="cdr-mono">${escapeHtml(l.origen)}</td>
+              <td class="cdr-mono">${escapeHtml(l.destino)}</td>
+              <td><span class="${dirBadge}">${escapeHtml(l.direccion)}</span></td>
+              <td><span class="${dispBadge}">${escapeHtml(dispText)}</span></td>
+              <td class="cdr-num">${Number(l.duracion_min).toFixed(2)}</td>
+              <td class="cdr-num">${Number(l.costo).toFixed(4)}</td>
+              <td style="color: var(--color-ash); font-size: 12px; font-weight: 600;">${escapeHtml(l.moneda)}</td>
+              <td style="text-align: right;"><button type="button" class="btn-detalle" data-id="${escapeHtml(l.id_llamada)}">Ver</button></td>
             </tr>
-          `).join('');
+          `;
+          }).join('');
 
           cdrTableContainer.innerHTML = `
-            <div style="overflow-x: auto;">
+            <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
@@ -432,10 +424,10 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
                     <th>Destino</th>
                     <th>Dirección</th>
                     <th>Disposición</th>
-                    <th>Duración (min)</th>
-                    <th>Costo</th>
+                    <th class="cdr-num">Duración (min)</th>
+                    <th class="cdr-num">Costo</th>
                     <th>Moneda</th>
-                    <th>Detalle</th>
+                    <th style="text-align: right;">Detalle</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>

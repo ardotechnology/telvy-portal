@@ -7,10 +7,12 @@
 :root {
   /* Paleta principal */
   --color-highlighter-yellow: #e4f222;
+  --color-highlighter-yellow-hover: #d8e618;
   --color-ink: #0c0a08;
   --color-obsidian: #1a1919;
   --color-paper: #ffffff;
   --color-bone: #f4f2f0;
+  --color-surface-subtle: #faf9f7;
   --color-ash: #6d6c6b;
   --color-hairline: #e5e7eb;
   --color-smoke: #e0deda;
@@ -24,17 +26,321 @@
   --color-success-border: #bbf7d0;
   --color-status-ok: #059669;
   --color-status-warn: #d97706;
+  --color-status-warn-bg: #fffbeb;
+  --color-status-warn-border: #fde68a;
   --color-status-off: #6b7280;
 
   /* Geometría */
   --radius-card: 14px;
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-pill: 9999px;
+
+  /* Elevación y foco */
+  --shadow-xs: 0 1px 2px rgba(12, 10, 8, 0.04);
+  --shadow-sm: 0 2px 6px rgba(12, 10, 8, 0.05), 0 1px 2px rgba(12, 10, 8, 0.03);
+  --shadow-md: 0 8px 24px rgba(12, 10, 8, 0.07), 0 2px 6px rgba(12, 10, 8, 0.04);
+  --shadow-lg: 0 20px 48px rgba(12, 10, 8, 0.16), 0 4px 12px rgba(12, 10, 8, 0.06);
+  --ring-focus: 0 0 0 3px rgba(228, 242, 34, 0.55);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Tipografía única del portal */
   --font-portal: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Dimensiones del armazón */
-  --portal-sidebar-w: 260px;
+  --portal-sidebar-w: 264px;
   --portal-topbar-h: 64px;
+  --portal-content-max: 1120px;
+}
+
+/* Suavizado tipográfico global */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ============================================================================
+ * Primitivas compartidas dentro del armazón (.portal-main)
+ * Globales a propósito para que también apliquen a tablas, filas, modales y
+ * avisos inyectados dinámicamente vía innerHTML desde scripts del cliente.
+ * ============================================================================ */
+
+.portal-main h1,
+.portal-main h2,
+.portal-main h3 {
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.portal-main .card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-smoke);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Tablas premium globales */
+.portal-main .table-wrapper,
+.portal-main .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.portal-main table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-main thead th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-ash);
+  background: var(--color-surface-subtle);
+  border-top: 1px solid var(--color-hairline);
+  border-bottom: 1px solid var(--color-smoke);
+  white-space: nowrap;
+}
+
+.portal-main thead th:first-child {
+  border-top-left-radius: var(--radius-sm);
+  border-left: 1px solid var(--color-hairline);
+}
+
+.portal-main thead th:last-child {
+  border-top-right-radius: var(--radius-sm);
+  border-right: 1px solid var(--color-hairline);
+}
+
+.portal-main tbody td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--color-hairline);
+  color: var(--color-ink);
+  vertical-align: middle;
+}
+
+.portal-main tbody tr {
+  transition: background-color 0.14s var(--ease-out);
+}
+
+.portal-main tbody tr:hover {
+  background-color: var(--color-surface-subtle);
+}
+
+.portal-main tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Controles de formulario consistentes */
+.portal-main input[type='text'],
+.portal-main input[type='password'],
+.portal-main input[type='email'],
+.portal-main input[type='search'],
+.portal-main select {
+  font-family: var(--font-portal);
+  font-size: 13.5px;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-smoke);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.portal-main input[type='text']:focus,
+.portal-main input[type='password']:focus,
+.portal-main input[type='email']:focus,
+.portal-main input[type='search']:focus,
+.portal-main select:focus {
+  outline: none;
+  border-color: var(--color-ink);
+  box-shadow: var(--ring-focus);
+}
+
+/* Botones táctiles consistentes */
+.portal-main button,
+.portal-main .btn,
+.portal-main .btn-primary,
+.portal-main .btn-secondary,
+.portal-main .btn-action,
+.portal-main .btn-detalle {
+  font-family: var(--font-portal);
+  transition: background-color 0.15s var(--ease-out),
+    border-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
+    transform 0.12s var(--ease-out);
+}
+
+.portal-main .btn-primary {
+  background: var(--color-highlighter-yellow);
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(12, 10, 8, 0.15);
+}
+
+.portal-main .btn-primary:hover:not(:disabled) {
+  background: var(--color-highlighter-yellow-hover);
+  box-shadow: 0 2px 6px rgba(12, 10, 8, 0.12);
+  transform: translateY(-0.5px);
+}
+
+.portal-main .btn-secondary {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-smoke);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+}
+
+.portal-main .btn-secondary:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-ink);
+}
+
+.portal-main .btn-detalle {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-smoke);
+  border-radius: var(--radius-sm);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+}
+
+.portal-main .btn-detalle:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-highlighter-yellow);
+}
+
+/* Badges semánticos globales (incl. filas dinámicas de CDR) */
+.portal-main .cdr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.portal-main .cdr-badge-in {
+  background: var(--color-surface-subtle);
+  color: var(--color-ink);
+  border-color: var(--color-smoke);
+}
+
+.portal-main .cdr-badge-out {
+  background: #f0f4ff;
+  color: #1e3a8a;
+  border-color: #dbeafe;
+}
+
+.portal-main .cdr-badge-ok {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: var(--color-success-border);
+}
+
+.portal-main .cdr-badge-missed {
+  background: var(--color-status-warn-bg);
+  color: #b45309;
+  border-color: var(--color-status-warn-border);
+}
+
+.portal-main .cdr-badge-fail {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: var(--color-danger-border);
+}
+
+.portal-main .cdr-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+}
+
+.portal-main .cdr-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Modales elevados */
+.portal-main .modal-backdrop,
+.portal-main .modal-overlay {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.portal-main .modal-card {
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--color-smoke);
+}
+
+/* Estados vacíos y carga */
+.portal-main .empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--color-ash);
+  font-size: 14px;
+}
+
+.portal-main .spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-smoke);
+  border-top-color: var(--color-ink);
+  border-radius: 50%;
+  animation: portal-spin 0.75s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+@keyframes portal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Detalle de llamada (modal inyectado vía innerHTML) */
+.portal-main .detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.portal-main .detail-item {
+  background: var(--color-surface-subtle);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-hairline);
+}
+
+.portal-main .detail-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-ash);
+  margin-bottom: 3px;
 }
