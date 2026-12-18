@@ -194,7 +194,6 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
   <style slot="head">
     .container {
       width: 100%;
-      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -204,18 +203,19 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
     /* Cards */
     .card {
       background-color: var(--color-paper);
-      border: 1px solid var(--color-hairline);
+      border: 1px solid var(--color-smoke);
       border-radius: var(--radius-card);
-      padding: 24px 28px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-xs);
     }
 
     .card-title {
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--color-ink);
       margin-bottom: 4px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
     }
 
     .card-desc {

@@ -113,6 +113,9 @@ if (Astro.request.method === 'POST') {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nueva Contraseña — Portal de Cliente Telvy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -135,9 +138,10 @@ if (Astro.request.method === 'POST') {
 
     .card {
       background-color: var(--color-paper);
-      border: 1px solid var(--color-hairline);
+      border: 1px solid var(--color-smoke);
       border-radius: var(--radius-card);
-      padding: 32px 28px;
+      padding: 34px 30px;
+      box-shadow: var(--shadow-md);
     }
 
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
@@ -151,7 +155,7 @@ if (Astro.request.method === 'POST') {
       border-radius: var(--radius-sm); font-size: 15px; color: var(--color-ink);
       background-color: var(--color-paper); outline: none; transition: border-color 0.15s;
     }
-    input[type="password"]:focus { border-color: var(--color-ink); }
+    input[type="password"]:focus { border-color: var(--color-ink); box-shadow: var(--ring-focus); }
 
     .btn-submit {
       width: 100%; padding: 13px; background-color: var(--color-ink); color: var(--color-paper);

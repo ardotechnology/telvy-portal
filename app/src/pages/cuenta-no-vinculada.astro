@@ -11,6 +11,9 @@ const estado = Astro.locals.portalCuenta?.estado || 'no_vinculada';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cuenta No Vinculada — Portal de Cliente Telvy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -37,10 +40,11 @@ const estado = Astro.locals.portalCuenta?.estado || 'no_vinculada';
 
     .card {
       background-color: var(--color-paper);
-      border: 1px solid var(--color-hairline);
+      border: 1px solid var(--color-smoke);
       border-radius: var(--radius-card);
       padding: 36px 32px;
       text-align: center;
+      box-shadow: var(--shadow-md);
     }
 
     .badge-status {

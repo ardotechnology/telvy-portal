@@ -45,26 +45,27 @@ const recargas = mis.recargas || [];
   cuentas={Astro.locals.portalCuentas || []}
 >
   <style slot="head">
-      .recargas-stack { max-width: 780px; display: flex; flex-direction: column; gap: 20px; }
-      .card { background: var(--color-paper); border: 1px solid var(--color-smoke); border-radius: var(--radius-card); padding: 20px; }
-      .notice { background: var(--color-bone); border: 1px solid var(--color-smoke); color: var(--color-ink); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; font-weight: 600; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-      .denom-btn { border: 1.5px solid var(--color-smoke); background: var(--color-paper); border-radius: var(--radius-card); padding: 16px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
-      .denom-btn:hover { border-color: var(--color-ink); background: var(--color-highlighter-yellow); }
-      .denom-amount { font-size: 22px; font-weight: 800; color: var(--color-ink); }
-      .denom-label { font-size: 12px; color: var(--color-ash); margin-top: 4px; }
-      .btn-primary { background: var(--color-highlighter-yellow); color: var(--color-ink); border: 1px solid var(--color-ink); border-radius: var(--radius-sm); padding: 10px 16px; font-weight: 700; cursor: pointer; }
-      .btn-secondary { background: var(--color-bone); color: var(--color-ink); border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 8px 12px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; }
-      .code-box { background: var(--color-obsidian); color: var(--color-highlighter-yellow); border-radius: var(--radius-card); padding: 16px; font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-align: center; margin: 10px 0; }
-      .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--color-hairline); }
-      .badge { display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; text-transform: uppercase; }
-      .b-disp { background: var(--color-success-bg); color: var(--color-success); }
-      .b-pend { background: var(--color-highlighter-yellow); color: var(--color-ink); }
-      .b-canj { background: var(--color-bone); color: var(--color-ash); }
-      .b-venc { background: var(--color-danger-bg); color: var(--color-danger); }
-      .err { background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: var(--color-danger); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
-      .ok { background: var(--color-success-bg); border: 1px solid var(--color-success-border); color: var(--color-success); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
-      input[type="text"] { border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 15px; font-family: ui-monospace, monospace; flex: 1; color: var(--color-ink); background: var(--color-paper); }
+      .recargas-stack { width: 100%; display: flex; flex-direction: column; gap: 20px; }
+      .card { background: var(--color-paper); border: 1px solid var(--color-smoke); border-radius: var(--radius-card); padding: 24px 26px; box-shadow: var(--shadow-xs); }
+      .notice { background: var(--color-surface-subtle); border: 1px solid var(--color-hairline); color: var(--color-ink); border-radius: var(--radius-sm); padding: 12px 16px; font-size: 13.5px; font-weight: 600; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-top: 16px; }
+      .denom-btn { border: 1.5px solid var(--color-smoke); background: var(--color-paper); border-radius: var(--radius-card); padding: 20px 16px; text-align: center; cursor: pointer; box-shadow: var(--shadow-xs); transition: border-color .15s, background-color .15s, transform .12s, box-shadow .15s; }
+      .denom-btn:hover { border-color: var(--color-ink); background: var(--color-highlighter-yellow); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+      .denom-amount { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+      .denom-label { font-size: 12.5px; color: var(--color-ash); margin-top: 4px; font-weight: 500; }
+      .btn-primary { background: var(--color-highlighter-yellow); color: var(--color-ink); border: 1px solid var(--color-ink); border-radius: var(--radius-sm); padding: 10px 18px; font-weight: 700; cursor: pointer; }
+      .btn-secondary { background: var(--color-paper); color: var(--color-ink); border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 8px 14px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; }
+      .code-box { background: var(--color-obsidian); color: var(--color-highlighter-yellow); border-radius: var(--radius-card); padding: 18px; font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-align: center; margin: 12px 0; }
+      .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--color-hairline); }
+      .row:last-child { border-bottom: none; padding-bottom: 0; }
+      .badge { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+      .b-disp { background: var(--color-success-bg); color: var(--color-success); border: 1px solid var(--color-success-border); }
+      .b-pend { background: var(--color-highlighter-yellow); color: var(--color-ink); border: 1px solid rgba(12, 10, 8, 0.15); }
+      .b-canj { background: var(--color-bone); color: var(--color-ash); border: 1px solid var(--color-smoke); }
+      .b-venc { background: var(--color-danger-bg); color: var(--color-danger); border: 1px solid var(--color-danger-border); }
+      .err { background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: var(--color-danger); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; }
+      .ok { background: var(--color-success-bg); border: 1px solid var(--color-success-border); color: var(--color-success); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; }
+      input[type="text"] { border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14.5px; font-family: ui-monospace, monospace; flex: 1; color: var(--color-ink); background: var(--color-paper); }
   </style>
 
   <div class="recargas-stack">
