@@ -1,5 +1,5 @@
 ---
-import '../../styles/portal.css';
+import PortalLayout from '../../layouts/PortalLayout.astro';
 import { formatearPildoraEstado } from '../../lib/estado_pill';
 
 // Verificación estricta de sesión: cliente proviene SOLO del servidor/sesión
@@ -36,56 +36,16 @@ try {
 }
 ---
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestión de Extensiones — Portal Telvy</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--color-bone);
-      color: var(--color-ink);
-      font-family: var(--font-portal);
-      line-height: 1.5;
-      padding: 24px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 840px;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .top-link {
-      font-size: 14px;
-      color: var(--color-ash);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .top-link:hover {
-      color: var(--color-ink);
-      text-decoration: underline;
-    }
-
+<PortalLayout
+  title="Gestión de Extensiones — Portal Telvy"
+  clienteId={cliente}
+  correo={userEmail}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
     .card {
+      max-width: 840px;
       background: var(--color-paper);
       border-radius: var(--radius-card);
       border: 1px solid var(--color-smoke);
@@ -336,15 +296,8 @@ try {
       user-select: all;
     }
   </style>
-</head>
-<body>
-  <div class="container">
-    <div class="top-bar">
-      <a href="/" class="top-link">← Volver al Panel</a>
-      <span style="font-size: 13px; color: var(--color-ash);">Cliente: <strong>{cliente}</strong> ({userEmail})</span>
-    </div>
 
-    <main class="card">
+  <section class="card">
       <h1>Extensiones SIP</h1>
       <p class="subtitle">Gestiona las líneas telefónicas de tu cuenta y actualiza sus credenciales de acceso para softphones.</p>
 
@@ -410,7 +363,7 @@ try {
           {motorError ? 'Estado no disponible.' : ('El cliente ' + cliente + ' no tiene extensiones asignadas actualmente.')}
         </div>
       )}
-    </main>
+    </section>
 
     <!-- Modal de Cambio de Contraseña -->
     <div id="modalPassword" class="modal-overlay">
@@ -490,7 +443,6 @@ try {
         </div>
       </div>
     </div>
-  </div>
 
   <script>
     (() => {
@@ -787,6 +739,5 @@ try {
     }
     })();
   </script>
-</body>
-</html>
+</PortalLayout>
 

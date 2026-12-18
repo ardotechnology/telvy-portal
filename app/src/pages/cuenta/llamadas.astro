@@ -1,5 +1,5 @@
 ---
-import '../../styles/portal.css';
+import PortalLayout from '../../layouts/PortalLayout.astro';
 
 const user = Astro.locals.user;
 if (!user) {
@@ -15,25 +15,14 @@ const mesNombre = new Intl.DateTimeFormat('es-MX', { month: 'long', timeZone: 'U
 const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
 ---
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Llamadas — Portal Telvy</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font-portal);
-      background-color: var(--color-bone);
-      color: var(--color-ink);
-      line-height: 1.5;
-      padding: 24px 16px;
-    }
-    .container { max-width: 1024px; margin: 0 auto; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-    .back-link { color: var(--color-ash); text-decoration: none; font-size: 14px; font-weight: 500; }
-    .back-link:hover { color: var(--color-ink); }
+<PortalLayout
+  title="Llamadas — Portal Telvy"
+  clienteId={cliente}
+  correo={user.email || ''}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
     .card {
       background: var(--color-paper);
       border: 1px solid var(--color-smoke);
@@ -190,15 +179,8 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       color: var(--color-ash);
     }
   </style>
-</head>
-<body>
-  <div class="container">
-    <div class="top-bar">
-      <a href="/" class="back-link">← Volver al Panel Principal</a>
-      <span style="font-size: 13px; color: var(--color-ash);">Cuenta: <strong>{cliente}</strong></span>
-    </div>
 
-    <div class="card">
+  <div class="card">
       <div class="header-row">
         <div>
           <h1 id="headingMes">Llamadas de {mesTitulo}</h1>
@@ -272,7 +254,6 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
         <button id="btnNextPage" type="button" class="btn-secondary" disabled>Siguiente →</button>
       </div>
     </div>
-  </div>
 
   <div id="cdrDetalleModal" class="modal-backdrop">
     <div class="modal-card">
@@ -657,6 +638,5 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       fetch('/api/cuenta/cdr/sincronizar', { method: 'POST' }).catch(() => {});
     })();
   </script>
-</body>
-</html>
+</PortalLayout>
 

@@ -129,8 +129,8 @@ test('3. GUARDIA: ninguna página de cuenta ni pantalla del portal declara su pr
     );
     if (rel !== 'pages/index.astro') {
       assert.ok(
-        src.includes('styles/portal.css'),
-        `${rel} debe importar el archivo compartido styles/portal.css`
+        src.includes('styles/portal.css') || src.includes('PortalLayout.astro'),
+        `${rel} debe importar el archivo compartido styles/portal.css o montar PortalLayout`
       );
     }
   }
@@ -202,4 +202,93 @@ test('5. CONTROL DE NO REGRESIÓN: las 7 entradas del menú lateral conservan ex
   );
 
   assert.deepEqual(entries, esperadas, 'Las 7 entradas del menú deben conservar exactamente etiqueta y ruta');
+});
+
+const SIETE_PANTALLAS_CUENTA = [
+  'pages/cuenta/alta.astro',
+  'pages/cuenta/avisos.astro',
+  'pages/cuenta/baja.astro',
+  'pages/cuenta/comprar-did.astro',
+  'pages/cuenta/extensiones.astro',
+  'pages/cuenta/llamadas.astro',
+  'pages/cuenta/recargas.astro'
+] as const;
+
+test('6. GUARDIA: cada una de las siete pantallas de cuenta importa PortalLayout y no contiene <html> ni <body>', () => {
+  const incumplimientos: string[] = [];
+
+  for (const rel of SIETE_PANTALLAS_CUENTA) {
+    const src = fs.readFileSync(path.join(APP_SRC, rel), 'utf8');
+    const problemas: string[] = [];
+
+    if (!src.includes('PortalLayout.astro') || !/<PortalLayout[\s>]/.test(src)) {
+      problemas.push('no importa/monta PortalLayout');
+    }
+    if (/<html[\s>]/i.test(src)) {
+      problemas.push('contiene <html>');
+    }
+    if (/<body[\s>]/i.test(src)) {
+      problemas.push('contiene <body>');
+    }
+    if (problemas.length > 0) {
+      incumplimientos.push(`${rel}: ${problemas.join(', ')}`);
+    }
+  }
+
+  assert.deepEqual(
+    incumplimientos,
+    [],
+    `Las siete pantallas de cuenta deben montar PortalLayout sin <html> ni <body>:\n  ${incumplimientos.join('\n  ')}`
+  );
+});
+
+test('7. GUARDIA: ninguna de las siete pantallas de cuenta contiene un enlace cuyo texto empiece por "Volver"', () => {
+  const incumplimientos: string[] = [];
+
+  for (const rel of SIETE_PANTALLAS_CUENTA) {
+    const src = fs.readFileSync(path.join(APP_SRC, rel), 'utf8');
+    const enlacesVolver: string[] = [];
+
+    for (const match of src.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const texto = match[1].replace(/<[^>]+>/g, '').replace(/^[←→\s]+/, '').trim();
+      if (/^volver\b/i.test(texto)) {
+        enlacesVolver.push(`"${texto}"`);
+      }
+    }
+
+    if (enlacesVolver.length > 0) {
+      incumplimientos.push(`${rel}: ${enlacesVolver.join(', ')}`);
+    }
+  }
+
+  assert.deepEqual(
+    incumplimientos,
+    [],
+    `Ninguna pantalla de cuenta debe contener enlaces de regresar ("Volver..."):\n  ${incumplimientos.join('\n  ')}`
+  );
+});
+
+test('8. CONTROL POSITIVO: index.astro sigue montando PortalLayout y conserva su <style slot="head">', () => {
+  const indexSrc = fs.readFileSync(path.join(APP_SRC, 'pages/index.astro'), 'utf8');
+  assert.ok(indexSrc.includes("PortalLayout.astro"), 'index.astro debe importar PortalLayout');
+  assert.ok(/<PortalLayout[\s>]/.test(indexSrc), 'index.astro debe montar <PortalLayout>');
+  assert.ok(indexSrc.includes('<style slot="head">'), 'index.astro debe conservar <style slot="head">');
+});
+
+test('9. CONTROL DE NO REGRESIÓN: las siete pantallas conservan sus consultas y sus títulos de sección', () => {
+  const checks: Array<{ rel: string; consulta: string; titulo: string }> = [
+    { rel: 'pages/cuenta/alta.astro', consulta: '/v1/publico/paquetes', titulo: 'Contratar Paquete' },
+    { rel: 'pages/cuenta/avisos.astro', consulta: '/v1/cliente/avisos', titulo: 'Avisos y Notificaciones' },
+    { rel: 'pages/cuenta/baja.astro', consulta: '/v1/cliente/saldo', titulo: 'Cancelación de Cuenta VoIP' },
+    { rel: 'pages/cuenta/comprar-did.astro', consulta: '/v1/cliente/dids/disponibles', titulo: 'Comprar Número Directo (DID)' },
+    { rel: 'pages/cuenta/extensiones.astro', consulta: '/v1/cliente/extensiones', titulo: 'Extensiones SIP' },
+    { rel: 'pages/cuenta/llamadas.astro', consulta: '/api/cuenta/cdr/resumen', titulo: 'Llamadas de' },
+    { rel: 'pages/cuenta/recargas.astro', consulta: 'obtenerCatalogoRecargasSentinel', titulo: 'Recargar saldo prepago' }
+  ];
+
+  for (const { rel, consulta, titulo } of checks) {
+    const src = fs.readFileSync(path.join(APP_SRC, rel), 'utf8');
+    assert.ok(src.includes(consulta), `${rel} debe conservar su consulta (${consulta})`);
+    assert.ok(src.includes(titulo), `${rel} debe conservar su título de sección (${titulo})`);
+  }
 });

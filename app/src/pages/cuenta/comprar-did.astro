@@ -1,5 +1,5 @@
 ---
-import '../../styles/portal.css';
+import PortalLayout from '../../layouts/PortalLayout.astro';
 
 // Verificación estricta de sesión: cliente proviene SOLO del servidor/sesión
 const cliente = Astro.locals.portalCuenta?.cliente;
@@ -80,55 +80,15 @@ try {
 }
 ---
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
-  <title>Comprar Número (DID) — Portal Telvy</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: var(--color-bone);
-      color: var(--color-ink);
-      font-family: var(--font-portal);
-      line-height: 1.5;
-      padding: 24px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 860px;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .top-link {
-      font-size: 14px;
-      color: var(--color-ash);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .top-link:hover {
-      color: var(--color-ink);
-      text-decoration: underline;
-    }
+<PortalLayout
+  title="Comprar Número (DID) — Portal Telvy"
+  clienteId={cliente}
+  correo={userEmail}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
+    .card { max-width: 860px; }
 
     .card {
       background: var(--color-paper);
@@ -341,15 +301,8 @@ try {
       color: var(--color-success);
     }
   </style>
-</head>
-<body>
-  <div class="container" id="comprarDidApp" data-saldo-disponible={saldoDisponible} data-cliente={cliente}>
-    <div class="top-bar">
-      <a href="/" class="top-link">← Volver al Panel</a>
-      <span style="font-size: 13px; color: var(--color-ash);">Cliente: <strong>{cliente}</strong> ({userEmail})</span>
-    </div>
 
-    <main class="card">
+  <section class="card" id="comprarDidApp" data-saldo-disponible={saldoDisponible} data-cliente={cliente}>
       <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;">
         <div>
           <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 4px;">Comprar Número Directo (DID)</h1>
@@ -434,7 +387,7 @@ try {
           </tbody>
         </table>
       </div>
-    </main>
+    </section>
 
     <!-- Modal de Reserva y Confirmación -->
     <div id="modalConfirm" class="modal-overlay">
@@ -526,16 +479,12 @@ try {
           <p style="font-size: 13px; margin-bottom: 10px;">
             Tu nuevo número <strong id="successDid">+52...</strong> ya está asignado a tu cuenta.
           </p>
-          <div style="font-size: 12px; margin-bottom: 14px;">
+          <div style="font-size: 12px;">
             Orden: <code id="successOrderId">-</code>
-          </div>
-          <div style="text-align: right;">
-            <a href="/" class="btn-action" style="display: inline-block; text-decoration: none;">Volver al Panel Principal →</a>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
   <script>
     (() => {
@@ -814,6 +763,5 @@ try {
     });
     })();
   </script>
-</body>
-</html>
+</PortalLayout>
 
