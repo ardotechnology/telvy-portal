@@ -1,4 +1,5 @@
 ---
+import '../styles/portal.css';
 import { verifySupabaseEmailToken } from '../lib/supabase_admin';
 
 let errorMessage = '';
@@ -113,23 +114,12 @@ if (Astro.request.method === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nueva Contraseña — Portal de Cliente Telvy</title>
   <style>
-    :root {
-      --color-ink: #0c0a08;
-      --color-paper: #ffffff;
-      --color-bone: #f4f2f0;
-      --color-ash: #6d6c6b;
-      --color-hairline: #e5e7eb;
-      --color-smoke: #d3d3d3;
-      --radius-card: 14px;
-      --radius-sm: 6px;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: var(--color-bone);
       color: var(--color-ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-portal);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -164,14 +154,14 @@ if (Astro.request.method === 'POST') {
     input[type="password"]:focus { border-color: var(--color-ink); }
 
     .btn-submit {
-      width: 100%; padding: 13px; background-color: var(--color-ink); color: #ffffff;
+      width: 100%; padding: 13px; background-color: var(--color-ink); color: var(--color-paper);
       border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
       cursor: pointer; margin-top: 8px;
     }
-    .btn-submit:hover { background-color: #262626; }
+    .btn-submit:hover { background-color: var(--color-obsidian); }
 
     .alert-error {
-      background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+      background-color: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: var(--color-danger);
       padding: 14px 16px; border-radius: var(--radius-sm); font-size: 14px;
       line-height: 1.5; margin-bottom: 18px;
     }
@@ -200,7 +190,7 @@ if (Astro.request.method === 'POST') {
 
       {!tokenError && (
         <>
-          <div id="hashChecking" style={sessionReady ? 'display:none;' : 'font-size:14px; color:#6d6c6b; text-align:center;'}>
+          <div id="hashChecking" style={sessionReady ? 'display:none;' : 'font-size:14px; color:var(--color-ash); text-align:center;'}>
             Verificando enlace de recuperación...
           </div>
 

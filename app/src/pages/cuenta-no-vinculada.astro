@@ -1,4 +1,6 @@
 ---
+import '../styles/portal.css';
+
 const userEmail = Astro.locals.user?.email || 'Desconocido';
 const estado = Astro.locals.portalCuenta?.estado || 'no_vinculada';
 ---
@@ -10,19 +12,6 @@ const estado = Astro.locals.portalCuenta?.estado || 'no_vinculada';
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cuenta No Vinculada — Portal de Cliente Telvy</title>
   <style>
-    :root {
-      --color-highlighter-yellow: #e4f222;
-      --color-ink: #0c0a08;
-      --color-obsidian: #1a1919;
-      --color-paper: #ffffff;
-      --color-bone: #f4f2f0;
-      --color-ash: #6d6c6b;
-      --color-hairline: #e5e7eb;
-      --color-smoke: #d3d3d3;
-      --radius-card: 14px;
-      --radius-sm: 6px;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -32,7 +21,7 @@ const estado = Astro.locals.portalCuenta?.estado || 'no_vinculada';
     body {
       background-color: var(--color-bone);
       color: var(--color-ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-portal);
       min-height: 100vh;
       display: flex;
       flex-direction: column;

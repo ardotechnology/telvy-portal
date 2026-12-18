@@ -1,4 +1,6 @@
 ---
+import '../styles/portal.css';
+
 export interface Props {
   title?: string;
   clienteNombre?: string;
@@ -45,26 +47,11 @@ const isActiveRoute = (match: string) =>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Offside&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <slot name="head" />
     <style is:global>
-      :root {
-        --color-midnight-ink: #090a1e;
-        --color-arctic-canvas: #fafafc;
-        --color-deep-slate: #4d4e5c;
-        --color-sky-flow: #2969ff;
-        --color-purple-accent: #7e22ce;
-        --color-misty-blue: #c3dae3;
-        --color-blue-light: #e5eff6;
-        --color-border-subtle: rgba(15, 23, 42, 0.09);
-        --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        --font-serif: 'Space Grotesk', sans-serif;
-        --portal-sidebar-w: 260px;
-        --portal-topbar-h: 64px;
-      }
-
       *,
       *::before,
       *::after {
@@ -75,9 +62,9 @@ const isActiveRoute = (match: string) =>
       body {
         margin: 0;
         padding: 0;
-        background-color: var(--color-arctic-canvas);
-        color: var(--color-midnight-ink);
-        font-family: var(--font-sans);
+        background-color: var(--color-bone);
+        color: var(--color-ink);
+        font-family: var(--font-portal);
         line-height: 1.5;
         overflow-x: hidden;
       }
@@ -95,8 +82,8 @@ const isActiveRoute = (match: string) =>
         left: 0;
         bottom: 0;
         width: var(--portal-sidebar-w);
-        background: #ffffff;
-        border-right: 1px solid var(--color-border-subtle);
+        background: var(--color-paper);
+        border-right: 1px solid var(--color-smoke);
         display: flex;
         flex-direction: column;
         z-index: 40;
@@ -110,7 +97,7 @@ const isActiveRoute = (match: string) =>
         gap: 10px;
         height: var(--portal-topbar-h);
         padding: 0 20px;
-        border-bottom: 1px solid var(--color-border-subtle);
+        border-bottom: 1px solid var(--color-smoke);
       }
 
       .portal-brand-link {
@@ -127,27 +114,27 @@ const isActiveRoute = (match: string) =>
       }
 
       .portal-brand-tag {
-        font-family: var(--font-serif);
+        font-family: var(--font-portal);
         font-size: 11px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--color-sky-flow);
-        background: var(--color-blue-light);
+        color: var(--color-ink);
+        background: var(--color-highlighter-yellow);
         padding: 3px 8px;
-        border-radius: 9999px;
+        border-radius: var(--radius-pill);
       }
 
       .portal-sidebar-close {
         display: none;
         background: none;
-        border: 1px solid var(--color-border-subtle);
-        border-radius: 8px;
+        border: 1px solid var(--color-smoke);
+        border-radius: var(--radius-sm);
         width: 32px;
         height: 32px;
         align-items: center;
         justify-content: center;
-        color: var(--color-deep-slate);
+        color: var(--color-ash);
         cursor: pointer;
         font-size: 18px;
         line-height: 1;
@@ -173,38 +160,38 @@ const isActiveRoute = (match: string) =>
         align-items: center;
         gap: 10px;
         padding: 10px 14px;
-        border-radius: 10px;
+        border-radius: var(--radius-sm);
         font-size: 14px;
         font-weight: 600;
-        color: var(--color-deep-slate);
+        color: var(--color-ash);
         text-decoration: none;
         transition: background-color 0.15s ease, color 0.15s ease;
       }
 
       .portal-nav-link:hover {
-        background: var(--color-arctic-canvas);
-        color: var(--color-midnight-ink);
+        background: var(--color-bone);
+        color: var(--color-ink);
       }
 
       .portal-nav-link.active {
-        background: var(--color-blue-light);
-        color: var(--color-sky-flow);
+        background: var(--color-highlighter-yellow);
+        color: var(--color-ink);
         font-weight: 700;
       }
 
       .portal-nav-link[href="/cuenta/baja/"]:not(.active) {
-        color: #b91c1c;
+        color: var(--color-danger);
       }
 
       .portal-nav-link[href="/cuenta/baja/"]:hover {
-        background: #fef2f2;
-        color: #991b1b;
+        background: var(--color-danger-bg);
+        color: var(--color-danger);
       }
 
       .portal-sidebar-footer {
         padding: 16px;
-        border-top: 1px solid var(--color-border-subtle);
-        background: var(--color-arctic-canvas);
+        border-top: 1px solid var(--color-smoke);
+        background: var(--color-bone);
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -220,7 +207,7 @@ const isActiveRoute = (match: string) =>
       .portal-sidebar-client-name {
         font-size: 13.5px;
         font-weight: 700;
-        color: var(--color-midnight-ink);
+        color: var(--color-ink);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -228,7 +215,7 @@ const isActiveRoute = (match: string) =>
 
       .portal-sidebar-client-id {
         font-size: 12px;
-        color: var(--color-deep-slate);
+        color: var(--color-ash);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       }
 
@@ -247,9 +234,8 @@ const isActiveRoute = (match: string) =>
         top: 0;
         z-index: 25;
         height: var(--portal-topbar-h);
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid var(--color-border-subtle);
+        background: var(--color-paper);
+        border-bottom: 1px solid var(--color-smoke);
         padding: 0 24px;
         display: flex;
         align-items: center;
@@ -266,24 +252,24 @@ const isActiveRoute = (match: string) =>
 
       .portal-menu-toggle {
         display: none;
-        background: #ffffff;
-        border: 1px solid var(--color-border-subtle);
-        border-radius: 10px;
+        background: var(--color-paper);
+        border: 1px solid var(--color-smoke);
+        border-radius: var(--radius-sm);
         width: 38px;
         height: 38px;
         align-items: center;
         justify-content: center;
-        color: var(--color-midnight-ink);
+        color: var(--color-ink);
         cursor: pointer;
         flex-shrink: 0;
       }
 
       .portal-ecosystem-title {
-        font-family: var(--font-serif);
+        font-family: var(--font-portal);
         font-size: 16px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: -0.02em;
-        color: var(--color-midnight-ink);
+        color: var(--color-ink);
         margin: 0;
         white-space: nowrap;
         overflow: hidden;
@@ -304,9 +290,9 @@ const isActiveRoute = (match: string) =>
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 10px;
-        background: var(--color-blue-light);
-        border: 1px solid var(--color-misty-blue);
-        border-radius: 12px;
+        background: var(--color-paper);
+        border: 1px solid var(--color-smoke);
+        border-radius: var(--radius-card);
         padding: 10px 14px;
         margin-bottom: 18px;
       }
@@ -314,7 +300,7 @@ const isActiveRoute = (match: string) =>
       .portal-account-switcher-context {
         font-size: 12.5px;
         font-weight: 600;
-        color: var(--color-midnight-ink);
+        color: var(--color-ink);
       }
 
       .portal-account-switcher-form {
@@ -327,41 +313,41 @@ const isActiveRoute = (match: string) =>
       .portal-account-switcher-label {
         font-size: 11.5px;
         font-weight: 700;
-        color: var(--color-deep-slate);
+        color: var(--color-ash);
         white-space: nowrap;
       }
 
       .portal-account-switcher-select {
-        border: 1px solid var(--color-border-subtle);
-        background: #ffffff;
-        border-radius: 8px;
-        font-family: var(--font-sans);
+        border: 1px solid var(--color-smoke);
+        background: var(--color-paper);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-portal);
         font-size: 12.5px;
         font-weight: 700;
-        color: var(--color-midnight-ink);
+        color: var(--color-ink);
         cursor: pointer;
         outline: none;
         padding: 5px 10px;
       }
 
       .portal-btn-logout {
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.14);
-        color: var(--color-midnight-ink);
+        background: var(--color-paper);
+        border: 1px solid var(--color-smoke);
+        color: var(--color-ink);
         padding: 7px 14px;
-        border-radius: 9999px;
-        font-family: var(--font-sans);
+        border-radius: var(--radius-pill);
+        font-family: var(--font-portal);
         font-size: 12.5px;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         white-space: nowrap;
       }
 
       .portal-btn-logout:hover {
-        background: var(--color-arctic-canvas);
-        border-color: var(--color-sky-flow);
-        color: var(--color-sky-flow);
+        background: var(--color-ink);
+        border-color: var(--color-ink);
+        color: var(--color-highlighter-yellow);
       }
 
       .portal-sidebar-logout {
@@ -381,7 +367,7 @@ const isActiveRoute = (match: string) =>
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(9, 10, 30, 0.45);
+        background: rgba(12, 10, 8, 0.45);
         z-index: 35;
       }
 
@@ -393,7 +379,7 @@ const isActiveRoute = (match: string) =>
       @media (max-width: 960px) {
         .portal-sidebar {
           transform: translateX(-100%);
-          box-shadow: 0 24px 48px rgba(9, 10, 30, 0.18);
+          box-shadow: 0 24px 48px rgba(12, 10, 8, 0.18);
         }
 
         .portal-sidebar.open {

@@ -1,4 +1,5 @@
 ---
+import '../../styles/portal.css';
 import {
   obtenerDatosFiscalesSentinel,
   resolverServidorClienteMotor
@@ -43,27 +44,27 @@ const recargas = mis.recargas || [];
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Recargar Saldo — Portal Telvy</title>
     <style>
-      body { font-family: system-ui, -apple-system, sans-serif; background: #fafaf9; color: #1c1917; margin: 0; padding: 24px 16px; }
+      body { font-family: var(--font-portal); background: var(--color-bone); color: var(--color-ink); margin: 0; padding: 24px 16px; }
       .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-      .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 14px; padding: 20px; }
-      .notice { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600; }
+      .card { background: var(--color-paper); border: 1px solid var(--color-smoke); border-radius: var(--radius-card); padding: 20px; }
+      .notice { background: var(--color-bone); border: 1px solid var(--color-smoke); color: var(--color-ink); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; font-weight: 600; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
-      .denom-btn { border: 1.5px solid #e7e5e4; background: #ffffff; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: border-color .15s; }
-      .denom-btn:hover { border-color: #d97706; }
-      .denom-amount { font-size: 22px; font-weight: 800; color: #0c0a09; }
-      .denom-label { font-size: 12px; color: #57534e; margin-top: 4px; }
-      .btn-primary { background: #d97706; color: #ffffff; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-      .btn-secondary { background: #f5f5f4; color: #1c1917; border: 1px solid #d6d3d1; border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; }
-      .code-box { background: #1c1917; color: #fef3c7; border-radius: 12px; padding: 16px; font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-align: center; margin: 10px 0; }
-      .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f5f5f4; }
-      .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-      .b-disp { background: #ecfdf5; color: #047857; }
-      .b-pend { background: #fffbeb; color: #b45309; }
-      .b-canj { background: #f5f5f4; color: #57534e; }
-      .b-venc { background: #fef2f2; color: #b91c1c; }
-      .err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
-      .ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
-      input[type="text"] { border: 1px solid #d6d3d1; border-radius: 10px; padding: 10px 12px; font-size: 15px; font-family: ui-monospace, monospace; flex: 1; }
+      .denom-btn { border: 1.5px solid var(--color-smoke); background: var(--color-paper); border-radius: var(--radius-card); padding: 16px; text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+      .denom-btn:hover { border-color: var(--color-ink); background: var(--color-highlighter-yellow); }
+      .denom-amount { font-size: 22px; font-weight: 800; color: var(--color-ink); }
+      .denom-label { font-size: 12px; color: var(--color-ash); margin-top: 4px; }
+      .btn-primary { background: var(--color-highlighter-yellow); color: var(--color-ink); border: 1px solid var(--color-ink); border-radius: var(--radius-sm); padding: 10px 16px; font-weight: 700; cursor: pointer; }
+      .btn-secondary { background: var(--color-bone); color: var(--color-ink); border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 8px 12px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; }
+      .code-box { background: var(--color-obsidian); color: var(--color-highlighter-yellow); border-radius: var(--radius-card); padding: 16px; font-family: ui-monospace, monospace; font-size: 22px; font-weight: 800; letter-spacing: 2px; text-align: center; margin: 10px 0; }
+      .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--color-hairline); }
+      .badge { display: inline-block; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+      .b-disp { background: var(--color-success-bg); color: var(--color-success); }
+      .b-pend { background: var(--color-highlighter-yellow); color: var(--color-ink); }
+      .b-canj { background: var(--color-bone); color: var(--color-ash); }
+      .b-venc { background: var(--color-danger-bg); color: var(--color-danger); }
+      .err { background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: var(--color-danger); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
+      .ok { background: var(--color-success-bg); border: 1px solid var(--color-success-border); color: var(--color-success); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
+      input[type="text"] { border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 15px; font-family: ui-monospace, monospace; flex: 1; color: var(--color-ink); background: var(--color-paper); }
     </style>
   </head>
   <body>

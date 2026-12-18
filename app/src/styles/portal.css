@@ -1,0 +1,40 @@
+/* ============================================================================
+ * Sistema visual único del Portal de Clientes Telvy
+ * Paleta: Negro (#0c0a08) y Amarillo Señal (#e4f222)
+ * Tipografía única: Manrope
+ * ============================================================================ */
+
+:root {
+  /* Paleta principal */
+  --color-highlighter-yellow: #e4f222;
+  --color-ink: #0c0a08;
+  --color-obsidian: #1a1919;
+  --color-paper: #ffffff;
+  --color-bone: #f4f2f0;
+  --color-ash: #6d6c6b;
+  --color-hairline: #e5e7eb;
+  --color-smoke: #e0deda;
+
+  /* Estados semánticos */
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-status-ok: #059669;
+  --color-status-warn: #d97706;
+  --color-status-off: #6b7280;
+
+  /* Geometría */
+  --radius-card: 14px;
+  --radius-sm: 6px;
+  --radius-pill: 9999px;
+
+  /* Tipografía única del portal */
+  --font-portal: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Dimensiones del armazón */
+  --portal-sidebar-w: 260px;
+  --portal-topbar-h: 64px;
+}
