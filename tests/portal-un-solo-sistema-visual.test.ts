@@ -292,3 +292,83 @@ test('9. CONTROL DE NO REGRESIÓN: las siete pantallas conservan sus consultas y
     assert.ok(src.includes(titulo), `${rel} debe conservar su título de sección (${titulo})`);
   }
 });
+
+test('10. GUARDIA: portal.css declara .cdr-badge-in, .cdr-badge-out, .cdr-badge-ok, .cdr-badge-missed y .cdr-badge-fail', () => {
+  const css = fs.readFileSync(PORTAL_CSS, 'utf8');
+  const esperadas = [
+    '.cdr-badge-in',
+    '.cdr-badge-out',
+    '.cdr-badge-ok',
+    '.cdr-badge-missed',
+    '.cdr-badge-fail'
+  ];
+
+  const faltantes = esperadas.filter((sel) => !new RegExp(`\\${sel}(?![a-z0-9-])`, 'i').test(css));
+  assert.deepEqual(
+    faltantes,
+    [],
+    `portal.css debe declarar todas las clases de badge CDR; faltan: ${faltantes.join(', ')}`
+  );
+});
+
+test('11. GUARDIA: toda clase de badge que llamadas.astro inyecta por JS existe en portal.css (extraída dinámicamente)', () => {
+  const llamadasSrc = fs.readFileSync(path.join(APP_SRC, 'pages/cuenta/llamadas.astro'), 'utf8');
+  const scriptBlocks = [...llamadasSrc.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
+  assert.ok(scriptBlocks.length > 0, 'llamadas.astro debe contener su bloque <script>');
+
+  const badgeClasses = new Set<string>();
+  for (const m of scriptBlocks.matchAll(/\b(cdr-badge(?:-[a-z0-9-]+)?)\b/g)) {
+    badgeClasses.add(m[1]);
+  }
+  assert.ok(badgeClasses.size > 0, 'Debe detectarse al menos una clase cdr-badge* inyectada en llamadas.astro');
+
+  const css = fs.readFileSync(PORTAL_CSS, 'utf8');
+  const faltantes: string[] = [];
+  for (const cls of badgeClasses) {
+    if (!new RegExp(`\\.${cls}(?![a-z0-9-])`).test(css)) {
+      faltantes.push(`.${cls}`);
+    }
+  }
+
+  assert.deepEqual(
+    faltantes,
+    [],
+    `Toda clase de badge inyectada por llamadas.astro debe existir en portal.css; faltan: ${faltantes.join(', ')}`
+  );
+});
+
+test('12. GUARDIA: los tokens --shadow-xs, --shadow-sm, --shadow-md, --shadow-lg y --ring-focus están declarados en portal.css', () => {
+  const css = fs.readFileSync(PORTAL_CSS, 'utf8');
+  const tokensRoot = new Set(extraerTokensDeRoot(css));
+  const requeridos = ['--shadow-xs', '--shadow-sm', '--shadow-md', '--shadow-lg', '--ring-focus'];
+  const faltantes = requeridos.filter((t) => !tokensRoot.has(t));
+
+  assert.deepEqual(
+    faltantes,
+    [],
+    `portal.css debe declarar en :root los tokens de elevación y foco; faltan: ${faltantes.join(', ')}`
+  );
+});
+
+test('13. GUARDIA: el portal no depende de fonts.googleapis ni fonts.gstatic y usa /fonts/fonts.css local', () => {
+  const archivosPortal = [
+    'layouts/PortalLayout.astro',
+    'pages/login.astro',
+    'pages/recuperar.astro',
+    'pages/restablecer.astro',
+    'pages/cuenta-no-vinculada.astro'
+  ];
+
+  for (const rel of archivosPortal) {
+    const src = fs.readFileSync(path.join(APP_SRC, rel), 'utf8');
+    assert.equal(src.includes('fonts.googleapis'), false, `${rel} no debe mencionar fonts.googleapis`);
+    assert.equal(src.includes('fonts.gstatic'), false, `${rel} no debe mencionar fonts.gstatic`);
+    assert.ok(src.includes('/fonts/fonts.css'), `${rel} debe cargar /fonts/fonts.css`);
+  }
+
+  const fontsCssPath = path.join(ROOT, 'app/public/fonts/fonts.css');
+  assert.ok(fs.existsSync(fontsCssPath), 'Debe existir app/public/fonts/fonts.css');
+  const fontsCss = fs.readFileSync(fontsCssPath, 'utf8');
+  assert.ok(fontsCss.includes('font-display: swap'), 'fonts.css debe conservar font-display: swap');
+  assert.ok(fontsCss.includes('unicode-range:'), 'fonts.css debe conservar unicode-range exacto');
+});
