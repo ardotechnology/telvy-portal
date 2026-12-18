@@ -1,5 +1,5 @@
 ---
-import '../../styles/portal.css';
+import PortalLayout from '../../layouts/PortalLayout.astro';
 import {
   obtenerDatosFiscalesSentinel,
   resolverServidorClienteMotor
@@ -37,15 +37,15 @@ const avisoVigenciaTexto = formatearAvisoVigencia(vigenciaDias);
 const recargas = mis.recargas || [];
 ---
 
-<!doctype html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recargar Saldo — Portal Telvy</title>
-    <style>
-      body { font-family: var(--font-portal); background: var(--color-bone); color: var(--color-ink); margin: 0; padding: 24px 16px; }
-      .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+<PortalLayout
+  title="Recargar Saldo — Portal Telvy"
+  clienteId={clienteUsername}
+  correo={user.email || ''}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
+      .recargas-stack { max-width: 780px; display: flex; flex-direction: column; gap: 20px; }
       .card { background: var(--color-paper); border: 1px solid var(--color-smoke); border-radius: var(--radius-card); padding: 20px; }
       .notice { background: var(--color-bone); border: 1px solid var(--color-smoke); color: var(--color-ink); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 14px; font-weight: 600; }
       .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
@@ -65,13 +65,11 @@ const recargas = mis.recargas || [];
       .err { background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); color: var(--color-danger); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
       .ok { background: var(--color-success-bg); border: 1px solid var(--color-success-border); color: var(--color-success); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; }
       input[type="text"] { border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 15px; font-family: ui-monospace, monospace; flex: 1; color: var(--color-ink); background: var(--color-paper); }
-    </style>
-  </head>
-  <body>
-    <main class="wrap">
+  </style>
+
+  <div class="recargas-stack">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h1 style="margin:0;font-size:22px;">Recargar saldo prepago</h1>
-        <a href="/" class="btn-secondary">Volver al panel</a>
       </div>
 
       {/* 3.1 y 3.2: Catálogo de denominaciones desde el API + aviso de vigencia visible antes de pagar */}
@@ -163,9 +161,9 @@ const recargas = mis.recargas || [];
           </div>
         )}
       </section>
-    </main>
+  </div>
 
-    <script define:vars={{ facturaReturnId, pagoReturnEstado }}>
+  <script define:vars={{ facturaReturnId, pagoReturnEstado }}>
       const compraFeedback = document.getElementById('compraFeedback');
       const panelCodigo = document.getElementById('panelCodigo');
       const codigoContenido = document.getElementById('codigoContenido');
@@ -288,5 +286,4 @@ const recargas = mis.recargas || [];
         void mostrarCodigoFactura(facturaReturnId);
       }
     </script>
-  </body>
-</html>
+</PortalLayout>

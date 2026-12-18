@@ -1,5 +1,8 @@
 ---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+
 const cliente = Astro.locals.portalCuenta?.cliente;
+const userEmail = Astro.locals.user?.email || '';
 if (!cliente) {
   return Astro.redirect('/cuenta-no-vinculada');
 }
@@ -35,73 +38,73 @@ try {
   errorCarga = 'Error de conexión con el motor';
 }
 ---
-<html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Contratar Paquete - Telvy</title>
-    <style>
-      body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
-      .wrap { max-width: 820px; margin: 0 auto; }
-      .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
-      label { display: block; font-size: 0.9rem; color: #cbd5e1; margin-bottom: 0.4rem; }
-      input, select { width: 100%; box-sizing: border-box; padding: 0.65rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; margin-bottom: 1rem; }
-      .did-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem; margin: 1rem 0; }
-      .did-item { padding: 0.6rem; border: 1px solid #334155; border-radius: 8px; background: #0f172a; cursor: pointer; text-align: left; color: #e2e8f0; }
-      .did-item.selected { border-color: #38bdf8; background: #0c4a6e; font-weight: 700; }
-      .btn { background: #0284c7; color: #fff; border: 0; padding: 0.8rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
-      .err { background: #450a0a; border: 1px solid #991b1b; padding: 0.75rem 1rem; border-radius: 8px; color: #fecaca; margin-bottom: 1rem; display: none; }
-      .ok { background: #052e16; border: 1px solid #166534; padding: 0.75rem 1rem; border-radius: 8px; color: #bbf7d0; margin-bottom: 1rem; display: none; }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
-        <h1 style="margin:0;">Contratar Paquete</h1>
-        <a href="/paquetes" style="color:#38bdf8;text-decoration:none;">Ver paquetes</a>
-      </div>
+<PortalLayout
+  title="Contratar Paquete - Telvy"
+  clienteId={cliente}
+  correo={userEmail}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
+    .alta-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .alta-header h1 { margin: 0; font-size: 24px; font-weight: 700; color: var(--color-ink); }
+    .alta-link { color: var(--color-ink); font-weight: 600; text-decoration: underline; }
+    .panel { background: var(--color-paper); border: 1px solid var(--color-smoke); border-radius: var(--radius-card); padding: 1.5rem; margin-bottom: 1.5rem; max-width: 820px; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--color-ink); margin-bottom: 0.4rem; }
+    input, select { width: 100%; box-sizing: border-box; padding: 0.65rem; border-radius: var(--radius-sm); border: 1px solid var(--color-smoke); background: var(--color-paper); color: var(--color-ink); margin-bottom: 1rem; font-family: var(--font-portal); }
+    .did-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem; margin: 1rem 0; }
+    .did-item { padding: 0.6rem; border: 1px solid var(--color-smoke); border-radius: var(--radius-sm); background: var(--color-bone); cursor: pointer; text-align: left; color: var(--color-ink); }
+    .did-item.selected { border-color: var(--color-ink); background: var(--color-highlighter-yellow); font-weight: 700; }
+    .btn { background: var(--color-highlighter-yellow); color: var(--color-ink); border: 1px solid var(--color-ink); padding: 0.8rem 1.25rem; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; font-family: var(--font-portal); }
+    .err { background: var(--color-danger-bg); border: 1px solid var(--color-danger-border); padding: 0.75rem 1rem; border-radius: var(--radius-sm); color: var(--color-danger); margin-bottom: 1rem; display: none; }
+    .ok { background: var(--color-success-bg); border: 1px solid var(--color-success-border); padding: 0.75rem 1rem; border-radius: var(--radius-sm); color: var(--color-success); margin-bottom: 1rem; display: none; }
+  </style>
 
-      {errorCarga && <div class="err" style="display:block;">{errorCarga}</div>}
+  <div class="alta-header">
+    <h1>Contratar Paquete</h1>
+    <a href="/paquetes" class="alta-link">Ver paquetes</a>
+  </div>
 
-      <div id="msg-error" class="err"></div>
-      <div id="msg-ok" class="ok"></div>
+  {errorCarga && <div class="err" style="display:block;">{errorCarga}</div>}
 
-      <form id="form-alta" class="panel">
-        <label for="paquete_id">1. Paquete</label>
-        <select id="paquete_id" name="paquete_id" required>
-          {paquetes.map((p: any) => (
-            <option value={p.id} selected={p.slug === paqueteParam || p.id === paqueteParam}>
-              {p.nombre} — ${Number(p.precio).toFixed(2)} {p.moneda}/{p.periodicidad} ({p.extensiones_incluidas} ext, {p.llamadas_simultaneas} llam.)
-            </option>
-          ))}
-        </select>
+  <div id="msg-error" class="err"></div>
+  <div id="msg-ok" class="ok"></div>
 
-        <label for="buscar-did">2. Elegir DID (del buscador de disponibles)</label>
-        <div style="display:flex;gap:0.5rem;">
-          <input id="buscar-did" type="text" placeholder="Buscar por lada o número (ej. 5255)..." style="margin-bottom:0;" />
-          <button type="button" id="btn-buscar-did" class="btn" style="padding:0.6rem 1rem;">Buscar</button>
-        </div>
+  <form id="form-alta" class="panel">
+    <label for="paquete_id">1. Paquete</label>
+    <select id="paquete_id" name="paquete_id" required>
+      {paquetes.map((p: any) => (
+        <option value={p.id} selected={p.slug === paqueteParam || p.id === paqueteParam}>
+          {p.nombre} — ${Number(p.precio).toFixed(2)} {p.moneda}/{p.periodicidad} ({p.extensiones_incluidas} ext, {p.llamadas_simultaneas} llam.)
+        </option>
+      ))}
+    </select>
 
-        <input type="hidden" id="did_elegido" name="did_elegido" value="" />
-        <p id="did-elegido-label" style="color:#94a3b8;font-size:0.9rem;margin:0.75rem 0 0;">Ningún DID seleccionado.</p>
-
-        <div id="did-grid" class="did-list">
-          {didsIniciales.map((d: any) => (
-            <button type="button" class="did-item" data-did={d.did}>
-              <div>{d.did}</div>
-              <small style="color:#94a3b8;">{d.region || 'MEX'}</small>
-            </button>
-          ))}
-        </div>
-
-        <label for="password_extension">3. Contraseña de extensión principal (opcional; si la defines, mínimo 12 caracteres)</label>
-        <input id="password_extension" name="password_extension" type="password" placeholder="Dejar vacío para generar automáticamente" />
-
-        <button type="submit" class="btn">Confirmar alta y aprovisionar</button>
-      </form>
+    <label for="buscar-did">2. Elegir DID (del buscador de disponibles)</label>
+    <div style="display:flex;gap:0.5rem;">
+      <input id="buscar-did" type="text" placeholder="Buscar por lada o número (ej. 5255)..." style="margin-bottom:0;" />
+      <button type="button" id="btn-buscar-did" class="btn" style="padding:0.6rem 1rem;">Buscar</button>
     </div>
 
-    <script is:inline>
+    <input type="hidden" id="did_elegido" name="did_elegido" value="" />
+    <p id="did-elegido-label" style="color:var(--color-ash);font-size:0.9rem;margin:0.75rem 0 0;">Ningún DID seleccionado.</p>
+
+    <div id="did-grid" class="did-list">
+      {didsIniciales.map((d: any) => (
+        <button type="button" class="did-item" data-did={d.did}>
+          <div>{d.did}</div>
+          <small style="color:var(--color-ash);">{d.region || 'MEX'}</small>
+        </button>
+      ))}
+    </div>
+
+    <label for="password_extension">3. Contraseña de extensión principal (opcional; si la defines, mínimo 12 caracteres)</label>
+    <input id="password_extension" name="password_extension" type="password" placeholder="Dejar vacío para generar automáticamente" />
+
+    <button type="submit" class="btn">Confirmar alta y aprovisionar</button>
+  </form>
+
+  <script is:inline>
       const didInput = document.getElementById('did_elegido');
       const didLabel = document.getElementById('did-elegido-label');
       const didGrid = document.getElementById('did-grid');
@@ -169,6 +172,5 @@ try {
         okBox.style.display = 'block';
       });
     </script>
-  </body>
-</html>
+</PortalLayout>
 

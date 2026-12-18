@@ -1,5 +1,5 @@
 ---
-import '../../styles/portal.css';
+import PortalLayout from '../../layouts/PortalLayout.astro';
 
 // Verificación estricta de sesión: cliente proviene SOLO del servidor/sesión
 const user = Astro.locals.user;
@@ -7,6 +7,7 @@ if (!user) {
   return Astro.redirect('/login');
 }
 const cliente = Astro.locals.portalCuenta?.cliente;
+const userEmail = user.email || '';
 if (!cliente) {
   return Astro.redirect('/cuenta-no-vinculada');
 }
@@ -39,34 +40,16 @@ try {
 }
 ---
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Avisos y Notificaciones — Portal Telvy</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: var(--font-portal);
-      background-color: var(--color-bone);
-      color: var(--color-ink);
-      line-height: 1.5;
-      padding: 2rem 1rem;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    header {
-      margin-bottom: 2rem;
+<PortalLayout
+  title="Avisos y Notificaciones — Portal Telvy"
+  clienteId={cliente}
+  correo={userEmail}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
+    .avisos-header {
+      margin-bottom: 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -78,6 +61,7 @@ try {
       font-size: 1.75rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      margin: 0;
     }
 
     .back-link {
@@ -221,18 +205,15 @@ try {
       display: inline-block;
     }
   </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <a href="/" class="back-link">← Volver al inicio</a>
-        <h1 style="margin-top: 0.5rem;">Avisos y Notificaciones</h1>
-      </div>
-      <div>
-        <span style="font-size: 0.85rem; color: var(--color-ash);">Cliente: <strong>{cliente}</strong></span>
-      </div>
-    </header>
+
+  <div class="avisos-header">
+    <div>
+      <h1>Avisos y Notificaciones</h1>
+    </div>
+    <div>
+      <span style="font-size: 0.85rem; color: var(--color-ash);">Cliente: <strong>{cliente}</strong></span>
+    </div>
+  </div>
 
     <section class="card">
       <h2 class="card-title">Historial de Avisos de la Cuenta</h2>
@@ -311,7 +292,6 @@ try {
         </div>
       )}
     </section>
-  </div>
 
   <script>
     document.querySelectorAll('.btn-confirmar-aviso').forEach((btn: any) => {
@@ -342,6 +322,5 @@ try {
       });
     });
   </script>
-</body>
-</html>
+</PortalLayout>
 
