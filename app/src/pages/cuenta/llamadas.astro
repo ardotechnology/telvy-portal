@@ -1,4 +1,6 @@
 ---
+import '../../styles/portal.css';
+
 const user = Astro.locals.user;
 if (!user) {
   return Astro.redirect('/login');
@@ -19,25 +21,10 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Llamadas — Portal Telvy</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --color-white: #ffffff;
-      --color-bone: #fafaf9;
-      --color-smoke: #e7e5e4;
-      --color-ink: #1c1917;
-      --color-ash: #78716c;
-      --color-obsidian: #0f172a;
-      --color-danger: #dc2626;
-      --color-danger-bg: #fef2f2;
-      --color-danger-border: #fecaca;
-      --color-emerald: #059669;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font-portal);
       background-color: var(--color-bone);
       color: var(--color-ink);
       line-height: 1.5;
@@ -48,9 +35,9 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
     .back-link { color: var(--color-ash); text-decoration: none; font-size: 14px; font-weight: 500; }
     .back-link:hover { color: var(--color-ink); }
     .card {
-      background: var(--color-white);
+      background: var(--color-paper);
       border: 1px solid var(--color-smoke);
-      border-radius: 10px;
+      border-radius: var(--radius-card);
       padding: 20px;
       margin-bottom: 16px;
     }
@@ -63,7 +50,7 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       padding: 8px 12px;
       background: var(--color-bone);
       border: 1px solid var(--color-smoke);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       color: var(--color-ink);
     }
     .summary-grid {
@@ -73,9 +60,9 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       margin-bottom: 16px;
     }
     .summary-box {
-      background: var(--color-white);
+      background: var(--color-paper);
       border: 1px solid var(--color-smoke);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 14px 16px;
     }
     .summary-label { font-size: 12px; color: var(--color-ash); font-weight: 600; }
@@ -92,16 +79,16 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       font-family: inherit;
       font-size: 13px;
       padding: 8px 12px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--color-smoke);
-      background: var(--color-white);
+      background: var(--color-paper);
       color: var(--color-ink);
     }
     .btn-primary {
-      background: var(--color-obsidian);
-      color: var(--color-white);
-      border-color: var(--color-obsidian);
-      font-weight: 600;
+      background: var(--color-highlighter-yellow);
+      color: var(--color-ink);
+      border-color: var(--color-ink);
+      font-weight: 700;
       cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -116,7 +103,7 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       border: 1px solid var(--color-danger-border);
       color: var(--color-danger);
       padding: 12px 14px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       margin-bottom: 14px;
     }
@@ -142,15 +129,15 @@ const mesTitulo = `${mesNombre} de ${ahora.getUTCFullYear()}`;
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(12, 10, 8, 0.55);
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
     }
     .modal-card {
-      background: var(--color-white);
-      border-radius: 12px;
+      background: var(--color-paper);
+      border-radius: var(--radius-card);
       max-width: 680px;
       width: 100%;
       max-height: 88vh;

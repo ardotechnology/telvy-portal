@@ -1,4 +1,5 @@
 ---
+import '../../styles/portal.css';
 import { formatearPildoraEstado } from '../../lib/estado_pill';
 
 // Verificación estricta de sesión: cliente proviene SOLO del servidor/sesión
@@ -42,25 +43,6 @@ try {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gestión de Extensiones — Portal Telvy</title>
   <style>
-    :root {
-      --color-highlighter-yellow: #e4f222;
-      --color-ink: #0c0a08;
-      --color-obsidian: #1a1919;
-      --color-paper: #ffffff;
-      --color-bone: #f4f2f0;
-      --color-ash: #6d6c6b;
-      --color-hairline: #e5e7eb;
-      --color-smoke: #e0deda;
-      --color-danger: #dc2626;
-      --color-danger-bg: #fef2f2;
-      --color-danger-border: #fecaca;
-      --color-success: #16a34a;
-      --color-success-bg: #f0fdf4;
-      --color-success-border: #bbf7d0;
-      --radius-card: 14px;
-      --radius-sm: 6px;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -70,7 +52,7 @@ try {
     body {
       background-color: var(--color-bone);
       color: var(--color-ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: var(--font-portal);
       line-height: 1.5;
       padding: 24px;
       display: flex;
