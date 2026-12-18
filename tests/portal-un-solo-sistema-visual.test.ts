@@ -7,6 +7,7 @@ const ROOT = process.cwd();
 const APP_SRC = path.join(ROOT, 'app/src');
 const PORTAL_CSS = path.join(APP_SRC, 'styles/portal.css');
 const PORTAL_LAYOUT = path.join(APP_SRC, 'layouts/PortalLayout.astro');
+const MARKETING_CSS = path.join(APP_SRC, 'styles/marketing.css');
 
 const PAGINAS_PORTAL = [
   'pages/cuenta/avisos.astro',
@@ -18,8 +19,20 @@ const PAGINAS_PORTAL = [
   'pages/cuenta-no-vinculada.astro',
   'pages/index.astro',
   'pages/login.astro',
-  'pages/recuperar.astro'
+  'pages/recuperar.astro',
+  'pages/restablecer.astro'
 ];
+
+function extraerTokensDeRoot(cssText: string): string[] {
+  const tokens = new Set<string>();
+  const rootBlocks = cssText.matchAll(/:root\s*\{([\s\S]*?)\}/g);
+  for (const match of rootBlocks) {
+    for (const decl of match[1].matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
+      tokens.add(decl[1]);
+    }
+  }
+  return [...tokens];
+}
 
 function walkFiles(dir: string, acc: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -30,27 +43,48 @@ function walkFiles(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
-test('1. GUARDIA: el juego de tokens del portal (--color-highlighter-yellow) se declara UNA sola vez en todo app/src', () => {
+test('1. GUARDIA: ningún archivo en app/src (salvo portal.css y marketing.css) declara :root con tokens del portal ni redeclara --color-highlighter-yellow', () => {
+  assert.ok(fs.existsSync(PORTAL_CSS), 'Debe existir app/src/styles/portal.css');
+  const portalCss = fs.readFileSync(PORTAL_CSS, 'utf8');
+  const tokensPortal = extraerTokensDeRoot(portalCss);
+  assert.ok(tokensPortal.length > 0, 'portal.css debe declarar tokens en :root');
+  const tokenSet = new Set(tokensPortal);
+
   const files = walkFiles(APP_SRC);
-  const declaraciones: string[] = [];
+  const violaciones: string[] = [];
+  const declaracionesAmarillo: string[] = [];
 
   for (const file of files) {
     const src = fs.readFileSync(file, 'utf8');
-    const matches = src.match(/--color-highlighter-yellow\s*:/g);
-    if (matches && matches.length > 0) {
-      declaraciones.push(`${path.relative(ROOT, file)} (${matches.length})`);
+    const rel = path.relative(ROOT, file);
+
+    const yellowMatches = src.match(/--color-highlighter-yellow\s*:/g);
+    if (yellowMatches && yellowMatches.length > 0) {
+      declaracionesAmarillo.push(`${rel} (${yellowMatches.length})`);
+    }
+
+    if (file === PORTAL_CSS || file === MARKETING_CSS) continue;
+
+    const rootTokensEnArchivo = extraerTokensDeRoot(src).filter((t) => tokenSet.has(t));
+    if (rootTokensEnArchivo.length > 0) {
+      violaciones.push(`${rel}: ${rootTokensEnArchivo.join(', ')}`);
     }
   }
 
   assert.equal(
-    declaraciones.length,
+    declaracionesAmarillo.length,
     1,
-    `--color-highlighter-yellow debe declararse exactamente UNA vez en app/src (en app/src/styles/portal.css); encontrado en: ${declaraciones.join(', ')}`
+    `--color-highlighter-yellow debe declararse exactamente UNA vez en app/src (en app/src/styles/portal.css); encontrado en: ${declaracionesAmarillo.join(', ')}`
   );
   assert.equal(
-    declaraciones[0],
+    declaracionesAmarillo[0],
     'app/src/styles/portal.css (1)',
-    `La única declaración debe vivir en app/src/styles/portal.css; encontrado: ${declaraciones[0]}`
+    `La única declaración debe vivir en app/src/styles/portal.css; encontrado: ${declaracionesAmarillo[0]}`
+  );
+  assert.deepEqual(
+    violaciones,
+    [],
+    `Ningún archivo de app/src (salvo portal.css y marketing.css) debe declarar un :root propio con tokens del portal:\n  ${violaciones.join('\n  ')}`
   );
 });
 
