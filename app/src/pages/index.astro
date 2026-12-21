@@ -1,6 +1,5 @@
 ---
 import PortalLayout from '../layouts/PortalLayout.astro';
-import { formatearPildoraEstado } from '../lib/estado_pill';
 import { resolverEstadoPagoPortal } from '../lib/estado_pago_portal';
 import {
   esFichaFiscalPendiente,
@@ -36,17 +35,15 @@ let saldoData: any = null;
 let extensionesData: any[] = [];
 let troncalesData: any[] = [];
 let didsData: any[] = [];
-let avisosData: any[] = [];
 
 let errorSaldo: string | null = null;
 let errorExt: string | null = null;
 let errorTronk: string | null = null;
 let errorDids: string | null = null;
-let errorAvisos: string | null = null;
 let conexionFallida = false;
 
 try {
-  const [resSaldo, resExt, resTronk, resDids, resAvisos] = await Promise.all([
+  const [resSaldo, resExt, resTronk, resDids] = await Promise.all([
     fetch(`${TELVY_GATE_URL}/v1/cliente/saldo`, { headers })
       .then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }))
       .catch(e => { conexionFallida = true; return { ok: false, status: 0, data: { error: e.message } }; }),
@@ -58,10 +55,7 @@ try {
       .catch(e => { conexionFallida = true; return { ok: false, status: 0, data: { error: e.message } }; }),
     fetch(`${TELVY_GATE_URL}/v1/cliente/dids`, { headers })
       .then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }))
-      .catch(e => { conexionFallida = true; return { ok: false, status: 0, data: { error: e.message } }; }),
-    fetch(`${TELVY_GATE_URL}/v1/cliente/avisos`, { headers })
-      .then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }))
-      .catch(e => ({ ok: false, status: 0, data: { error: e.message } }))
+      .catch(e => { conexionFallida = true; return { ok: false, status: 0, data: { error: e.message } }; })
   ]);
 
   if (resSaldo.ok && resSaldo.data?.ok) {
@@ -87,12 +81,6 @@ try {
     didsData = rawDids.filter((d: any) => d.estado_inventario === 'asignado' || d.estado_inventario === 'reservado' || d.retenido_por_baja);
   } else {
     errorDids = resDids.data?.error || `HTTP ${resDids.status}`;
-  }
-
-  if (resAvisos.ok && resAvisos.data?.ok) {
-    avisosData = resAvisos.data.avisos || [];
-  } else {
-    errorAvisos = resAvisos.data?.error || `HTTP ${resAvisos.status}`;
   }
 } catch (err: any) {
   conexionFallida = true;
@@ -685,320 +673,6 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
       </div>
     </section>
 
-    <!-- BLOQUE 2: Extensiones del Cliente -->
-    <section class="card">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-        <div>
-          <h2 class="card-title">2. Extensiones del Cliente</h2>
-          <p class="card-desc">Líneas telefónicas de usuario aprovisionadas en el Edge.</p>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <a href="/cuenta/llamadas" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 12px; background: var(--color-bone); border: 1px solid var(--color-smoke); border-radius: 6px; color: var(--color-ink); white-space: nowrap;">
-            Llamadas del mes →
-          </a>
-          <a href="/cuenta/extensiones" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 12px; background: var(--color-bone); border: 1px solid var(--color-smoke); border-radius: 6px; color: var(--color-ink); white-space: nowrap;">
-            Gestionar contraseñas →
-          </a>
-        </div>
-      </div>
-      {errorExt ? (
-        <div class="empty-state">
-          Estado no disponible. No fue posible consultar las extensiones en el conmutador ({errorExt}).
-        </div>
-      ) : extensionesData.length > 0 ? (
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre Extensión</th>
-                <th>Host</th>
-                <th>Caller ID</th>
-                <th>Línea / Registro</th>
-                <th>Estado</th>
-                <th>Contraseña SIP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {extensionesData.map((ext: any) => (
-                <tr>
-                  <td><strong>{ext.name}</strong></td>
-                  <td><code>{ext.host}</code></td>
-                  <td>{ext.callerid || 'Sin CallerID'}</td>
-                  <td>
-                    {(() => {
-                      const st = formatearPildoraEstado('ext', ext.online, ext.lineStatus);
-                      return (
-                        <span class={'pill ' + st.clase}>
-                          <span class="pill-dot"></span>
-                          <span>{st.texto}</span>
-                          {st.meta && <span class="pill-meta">· {st.meta}</span>}
-                        </span>
-                      );
-                    })()}
-                  </td>
-                  <td>{ext.activo ? 'Habilitada' : 'Inactiva'}</td>
-                  <td>
-                    <button
-                      type="button"
-                      class="btn-revelar-pass-ext"
-                      data-ext={ext.name}
-                      style="font-size: 12px; font-weight: 600; padding: 6px 10px; background: var(--color-ink); color: #ffffff; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap;"
-                    >
-                      Obtener contraseña
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div
-          id="panelExtPasswordInicio"
-          style="display: none; margin-top: 16px; padding: 16px; border: 1px solid #bae6fd; background: #f0f9ff; border-radius: 10px;"
-        >
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-            <div>
-              <strong style="font-size: 14px; color: #0c4a6e;">
-                Contraseña de extensión <span id="inicioExtTarget" style="font-family: monospace;">-</span>
-              </strong>
-              <p style="font-size: 12px; color: #334155; margin-top: 4px; line-height: 1.5;">
-                Por seguridad las contraseñas SIP no se guardan en texto plano. Al pedirla se genera una contraseña nueva en este momento y se muestra <strong>una sola vez</strong>: anótala o cámbiala si la pierdes.
-              </p>
-            </div>
-            <button
-              type="button"
-              id="btnCerrarPanelExtPass"
-              style="font-size: 12px; padding: 5px 10px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 6px; cursor: pointer;"
-            >
-              Cerrar
-            </button>
-          </div>
-          <div id="inicioExtPassConfirm" style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-            <button
-              type="button"
-              id="btnConfirmarGenerarExtPass"
-              style="font-size: 13px; font-weight: 600; padding: 8px 14px; background: #0c0a08; color: #ffffff; border: none; border-radius: 6px; cursor: pointer;"
-            >
-              Generar y mostrar contraseña ahora
-            </button>
-            <span style="font-size: 12px; color: #64748b;">
-              Tu teléfono o softphone usará esta contraseña nueva.
-            </span>
-          </div>
-          <div id="inicioExtPassEstado" style="display: none; margin-top: 12px; font-size: 13px; color: #0369a1; font-weight: 600;"></div>
-          <div id="inicioExtPassResultado" style="display: none; margin-top: 12px; padding: 12px; background: #ffffff; border: 1px solid #7dd3fc; border-radius: 8px;">
-            <div style="font-size: 12px; font-weight: 600; color: #0369a1;">Contraseña generada (se muestra UNA sola vez):</div>
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px;">
-              <code id="inicioExtPassValor" style="font-size: 18px; font-weight: 700; letter-spacing: 0.04em; color: #0c0a08; user-select: all;">-</code>
-              <button
-                type="button"
-                id="btnCopiarInicioExtPass"
-                style="font-size: 12px; font-weight: 600; padding: 6px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;"
-              >
-                Copiar
-              </button>
-            </div>
-            <p style="font-size: 12px; color: #991b1b; margin-top: 8px; font-weight: 600;">
-              Anótala ahora. Al cerrar este aviso no se volverá a mostrar; si la necesitas después, deberás generar una nueva.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div class="empty-state">
-          El cliente {cliente} no tiene extensiones asignadas actualmente.
-        </div>
-      )}
-    </section>
-
-    <!-- BLOQUE 3: Troncales del Cliente -->
-    <section class="card">
-      <h2 class="card-title">3. Troncales del Cliente</h2>
-      <p class="card-desc">Enlaces troncales SIP y conexiones para PBX.</p>
-      {troncalesData.length > 0 ? (
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Nombre Troncal</th>
-                <th>Host / IP Destino</th>
-                <th>Canales Máximos</th>
-                <th>Línea / Conectividad</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {troncalesData.map((trk: any) => (
-                <tr>
-                  <td><strong>{trk.name}</strong></td>
-                  <td><code>{trk.host}</code></td>
-                  <td>{trk.max_channels} canales</td>
-                  <td>
-                    {(() => {
-                      const st = formatearPildoraEstado('trk', trk.online, trk.lineStatus);
-                      return (
-                        <span class={'pill ' + st.clase}>
-                          <span class="pill-dot"></span>
-                          <span>{st.texto}</span>
-                          {st.meta && <span class="pill-meta">· {st.meta}</span>}
-                        </span>
-                      );
-                    })()}
-                  </td>
-                  <td>{trk.activo ? 'Activa' : 'Inactiva'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div class="empty-state">
-          El cliente {cliente} no cuenta con troncales SIP configuradas.
-        </div>
-      )}
-    </section>
-
-    <!-- BLOQUE 4: DIDs Asignados -->
-    <section class="card">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-        <div>
-          <h2 class="card-title">4. DIDs Asignados</h2>
-          <p class="card-desc">Números telefónicos asignados y activos para recepción.</p>
-        </div>
-        <a href="/cuenta/comprar-did" style="font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 12px; background: var(--color-bone); border: 1px solid var(--color-smoke); border-radius: 6px; color: var(--color-ink); white-space: nowrap;">
-          Comprar nuevo número →
-        </a>
-      </div>
-      {didsData.length > 0 ? (
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Número E.164</th>
-                <th>Ubicación / País</th>
-                <th>Destino</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              {didsData
-                .filter((d: any) => d.estado_inventario === 'asignado' || d.estado_inventario === 'reservado' || d.retenido_por_baja)
-                .map((d: any) => {
-                const esRetenidoPorBaja = Boolean(d.retenido_por_baja);
-                const tieneDestino = Boolean(d.tiene_destino || d.timbra_en);
-                const fechaVence = d.reserva_expira_at
-                  ? new Date(d.reserva_expira_at).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' })
-                  : '';
-                return (
-                  <tr>
-                    <td><code>{d.did}</code></td>
-                    <td>{d.region || d.country || 'Sin región asignada'}</td>
-                    <td>
-                      <code>{d.timbra_en || (esRetenidoPorBaja ? 'Sin destino (en reserva)' : 'Sin destino')}</code>
-                    </td>
-                    <td>
-                      {esRetenidoPorBaja ? (
-                        <span class="pill pill-warn">
-                          <span class="pill-dot"></span>
-                          <span>Reservado para ti · vence el {fechaVence || '15 días'}</span>
-                        </span>
-                      ) : (d.activated && tieneDestino) ? (
-                        <span class="pill pill-active"><span class="pill-dot"></span> Activo</span>
-                      ) : (
-                        <span class="pill pill-offline"><span class="pill-dot"></span> Inactivo</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div class="empty-state">
-          No hay números telefónicos (DIDs) asignados actualmente al cliente {cliente}.
-        </div>
-      )}
-    </section>
-
-    <!-- BLOQUE 5: Avisos y Notificaciones -->
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-        <h2 class="card-title" style="margin-bottom:0;">5. Avisos y Notificaciones</h2>
-        <a href="/cuenta/avisos" class="btn btn-secondary" style="font-size:0.8rem; padding:0.25rem 0.6rem;">Ver historial</a>
-      </div>
-      <p class="card-desc">Notificaciones generadas y eventos de tu cuenta.</p>
-      {errorAvisos ? (
-        <div class="empty-state" style="color: #f87171; border-color: rgba(248, 113, 113, 0.2);">
-          Estado no disponible — no se pudieron consultar tus avisos.
-        </div>
-      ) : avisosData.length > 0 ? (
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>ID Aviso</th>
-                <th>Tipo</th>
-                <th>Mensaje</th>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {avisosData.map((av: any) => (
-                <tr>
-                  <td><code>{av.id.slice(0, 8)}...</code></td>
-                  <td><strong>{av.tipo_aviso}</strong></td>
-                  <td style="max-width: 360px; word-break: break-word;">
-                    <div>{av.texto}</div>
-                    {av.password && (
-                      <div style="margin-top:0.35rem; font-family:monospace; font-size:0.8rem; background:#f1f5f9; padding:0.2rem 0.5rem; border-radius:4px; display:inline-block;">
-                        Contraseña: <strong>{av.password}</strong>
-                      </div>
-                    )}
-                    {Array.isArray(av.extensiones) && av.extensiones.some((e: any) => e && e.password) && (
-                      <div style="margin-top:0.35rem; display:flex; flex-direction:column; gap:0.25rem;">
-                        {av.extensiones.filter((e: any) => e && e.password).map((e: any) => (
-                          <div style="font-family:monospace; font-size:0.8rem; background:#f1f5f9; padding:0.25rem 0.5rem; border-radius:4px; display:inline-block;">
-                            Extensión <strong>{e.extension}</strong> · Contraseña: <strong>{e.password}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </td>
-                  <td>{av.created_at ? new Date(av.created_at).toLocaleString('es-MX') : '-'}</td>
-                  <td>
-                    {av.estado === 'pendiente' ? (
-                      <span class="pill pill-offline">Pendiente</span>
-                    ) : (
-                      <span class="pill pill-online">Confirmado</span>
-                    )}
-                  </td>
-                  <td>
-                    {(av.tipo_aviso === 'reactivacion_password' || av.tipo_aviso === 'alta_cuenta_password') && av.estado === 'pendiente' ? (
-                      <button 
-                        class="btn btn-primary btn-sm btn-confirmar-aviso" 
-                        data-aviso-id={av.id}
-                        style="font-size:0.75rem; padding:0.25rem 0.5rem;"
-                      >
-                        He guardado mi contraseña
-                      </button>
-                    ) : (
-                      <span style="color:#64748b; font-size:0.8rem;">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div class="empty-state">
-          No tienes avisos pendientes.
-        </div>
-      )}
-    </section>
-
     <!-- BLOQUE: DATOS FISCALES -->
     <section class="card" id="seccion-datos-fiscales">
       <div class="fiscal-header">
@@ -1270,34 +944,6 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
     });
     }
 
-    document.querySelectorAll('.btn-confirmar-aviso').forEach((btn: any) => {
-      btn.addEventListener('click', async () => {
-        const id = btn.getAttribute('data-aviso-id');
-        if (!id) return;
-        btn.disabled = true;
-        btn.textContent = 'Confirmando...';
-        try {
-          const res = await fetch('/api/cuenta/avisos/recibido', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ aviso_id: id })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data.ok) {
-            window.location.reload();
-          } else {
-            alert('Error confirmando aviso: ' + (data.error || 'Fallo desconocido'));
-            btn.disabled = false;
-            btn.textContent = 'He guardado mi contraseña';
-          }
-        } catch (e: any) {
-          alert('Error de conexión: ' + e.message);
-          btn.disabled = false;
-          btn.textContent = 'He guardado mi contraseña';
-        }
-      });
-    });
-
     const formFiscales = document.getElementById('formDatosFiscales') as HTMLFormElement | null;
     const btnGuardarFiscales = document.getElementById('btnGuardarFiscales') as HTMLButtonElement | null;
     const fiscalFeedback = document.getElementById('fiscalFeedback') as HTMLDivElement | null;
@@ -1535,137 +1181,6 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
           showVoucherMsg(false, 'Error de conexión al canjear la tarjeta. Intenta de nuevo.');
           btn.disabled = false;
           btn.textContent = 'Canjear tarjeta';
-        }
-      });
-    })();
-
-    // BA1-BA2: Solicitar y ver contraseña de extensión desde el panel principal (una sola vez)
-    (() => {
-      const panel = document.getElementById('panelExtPasswordInicio') as HTMLElement | null;
-      const targetEl = document.getElementById('inicioExtTarget') as HTMLElement | null;
-      const confirmWrap = document.getElementById('inicioExtPassConfirm') as HTMLElement | null;
-      const btnConfirmar = document.getElementById('btnConfirmarGenerarExtPass') as HTMLButtonElement | null;
-      const btnCerrar = document.getElementById('btnCerrarPanelExtPass') as HTMLButtonElement | null;
-      const estadoEl = document.getElementById('inicioExtPassEstado') as HTMLElement | null;
-      const resultadoEl = document.getElementById('inicioExtPassResultado') as HTMLElement | null;
-      const valorEl = document.getElementById('inicioExtPassValor') as HTMLElement | null;
-      const btnCopiar = document.getElementById('btnCopiarInicioExtPass') as HTMLButtonElement | null;
-
-      if (!panel || !targetEl || !confirmWrap || !btnConfirmar || !btnCerrar || !estadoEl || !resultadoEl || !valorEl || !btnCopiar) {
-        return;
-      }
-
-      let activeExt = '';
-      let activeTimer: ReturnType<typeof setInterval> | null = null;
-
-      function limpiarPanel() {
-        if (activeTimer) {
-          clearInterval(activeTimer);
-          activeTimer = null;
-        }
-        valorEl!.textContent = '-';
-        resultadoEl!.style.display = 'none';
-        estadoEl!.style.display = 'none';
-        estadoEl!.textContent = '';
-        confirmWrap!.style.display = 'flex';
-        btnConfirmar!.disabled = false;
-        btnCopiar!.textContent = 'Copiar';
-      }
-
-      document.querySelectorAll('.btn-revelar-pass-ext').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          limpiarPanel();
-          activeExt = (btn as HTMLElement).dataset.ext || '';
-          targetEl.textContent = activeExt || '-';
-          panel.style.display = 'block';
-          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      });
-
-      btnCerrar.addEventListener('click', () => {
-        limpiarPanel();
-        activeExt = '';
-        panel.style.display = 'none';
-      });
-
-      btnCopiar.addEventListener('click', async () => {
-        const val = valorEl.textContent || '';
-        if (!val || val === '-') return;
-        try {
-          await navigator.clipboard.writeText(val);
-          btnCopiar.textContent = 'Copiado';
-        } catch {
-          btnCopiar.textContent = 'Selecciona y copia';
-        }
-      });
-
-      btnConfirmar.addEventListener('click', async () => {
-        if (!activeExt) return;
-        btnConfirmar.disabled = true;
-        confirmWrap.style.display = 'none';
-        resultadoEl.style.display = 'none';
-        estadoEl.style.display = 'block';
-        estadoEl.style.color = '#0369a1';
-        estadoEl.textContent = 'Generando nueva contraseña en el conmutador...';
-
-        try {
-          const res = await fetch('/api/cuenta/extensiones/password', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ extension: activeExt, generar: true })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.orden_id || !data.password) {
-            estadoEl.style.color = '#991b1b';
-            estadoEl.textContent = data.error || 'No se pudo generar la contraseña.';
-            confirmWrap.style.display = 'flex';
-            btnConfirmar.disabled = false;
-            return;
-          }
-
-          const ordenId = data.orden_id;
-          const passwordGenerada = String(data.password);
-          let intentos = 0;
-
-          activeTimer = setInterval(async () => {
-            intentos++;
-            try {
-              const chk = await fetch(`/api/cuenta/orden-status?orden_id=${encodeURIComponent(ordenId)}`);
-              const chkData = await chk.json().catch(() => ({}));
-              if (chkData.estado === 'completado') {
-                if (activeTimer) clearInterval(activeTimer);
-                activeTimer = null;
-                estadoEl.style.display = 'none';
-                valorEl.textContent = passwordGenerada;
-                resultadoEl.style.display = 'block';
-                return;
-              }
-              if (chkData.estado === 'fallido' || chkData.estado === 'compensado' || chkData.terminal) {
-                if (activeTimer) clearInterval(activeTimer);
-                activeTimer = null;
-                estadoEl.style.color = '#991b1b';
-                estadoEl.textContent = 'No se pudo aplicar la contraseña en el conmutador. Intenta nuevamente.';
-                confirmWrap.style.display = 'flex';
-                btnConfirmar.disabled = false;
-                return;
-              }
-              if (intentos >= 20) {
-                if (activeTimer) clearInterval(activeTimer);
-                activeTimer = null;
-                estadoEl.style.color = '#92400e';
-                estadoEl.textContent = `La solicitud (${ordenId}) sigue en proceso. Revisa en unos segundos.`;
-                confirmWrap.style.display = 'flex';
-                btnConfirmar.disabled = false;
-              }
-            } catch {
-              // Ignorar errores transitorios
-            }
-          }, 1500);
-        } catch {
-          estadoEl.style.color = '#991b1b';
-          estadoEl.textContent = 'Error de conexión al generar la contraseña.';
-          confirmWrap.style.display = 'flex';
-          btnConfirmar.disabled = false;
         }
       });
     })();
