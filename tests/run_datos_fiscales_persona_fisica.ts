@@ -74,14 +74,14 @@ async function main() {
   assert.equal(captured[1].nombres, undefined);
   assert.equal(captured[1].apellidos, undefined);
 
-  // 3) Formulario en index.astro incluye selector tipo_persona y campos separados nombres / apellidos
-  const indexSrc = fs.readFileSync(
-    path.join(process.cwd(), 'app/src/pages/index.astro'),
+  // 3) Formulario en perfil.astro incluye selector tipo_persona y campos separados nombres / apellidos
+  const perfilSrc = fs.readFileSync(
+    path.join(process.cwd(), 'app/src/pages/perfil.astro'),
     'utf8'
   );
-  assert.match(indexSrc, /name="tipo_persona"/);
-  assert.match(indexSrc, /name="nombres"/);
-  assert.match(indexSrc, /name="apellidos"/);
+  assert.match(perfilSrc, /name="tipo_persona"/);
+  assert.match(perfilSrc, /name="nombres"/);
+  assert.match(perfilSrc, /name="apellidos"/);
 
   console.log('✅ PORTAL DATOS FISCALES PERSONA FISICA / MORAL PASSED');
 }
