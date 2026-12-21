@@ -1,0 +1,647 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import {
+  CATALOGO_REGIMENES_FISCALES,
+  CATALOGO_USOS_CFDI,
+} from '../data/catalogos_fiscales';
+import {
+  esFichaFiscalPendiente,
+  obtenerDatosFiscalesSentinel,
+  resolverServidorClienteMotor,
+  usaRfcGenerico,
+  type DatosFiscalesFicha,
+} from '../lib/sentinel_fiscales';
+
+const cliente = Astro.locals.portalCuenta?.cliente;
+const userEmail = Astro.locals.user?.email || '';
+
+if (!cliente) {
+  return Astro.redirect('/cuenta-no-vinculada');
+}
+
+let ficha: DatosFiscalesFicha | null = null;
+let errorCarga: string | null = null;
+
+try {
+  const servidor = await resolverServidorClienteMotor(cliente);
+  const resFiscal = await obtenerDatosFiscalesSentinel({
+    servidor,
+    cliente_username: cliente,
+  });
+  if (resFiscal.ok && resFiscal.cliente) {
+    ficha = resFiscal.cliente;
+  } else {
+    errorCarga = resFiscal.error || 'No fue posible consultar tus datos fiscales actuales.';
+  }
+} catch (err: any) {
+  errorCarga = err?.message || 'No fue posible consultar tus datos fiscales actuales.';
+}
+
+const tipoPersonaRaw = String(ficha?.tipo_persona || '').trim().toLowerCase();
+const tipoPersonaInicial: 'moral' | 'fisica' | '' =
+  tipoPersonaRaw === 'moral' || tipoPersonaRaw === 'fisica' ? tipoPersonaRaw : '';
+
+const rfcInicial = String(ficha?.rfc || '').trim().toUpperCase();
+const razonSocialInicial = String(ficha?.razon_social || '').trim();
+const nombresInicial = String(ficha?.nombres || '').trim();
+const apellidosInicial = String(ficha?.apellidos || '').trim();
+const nombreComercialInicial = String(ficha?.nombre_comercial || '').trim();
+const regimenInicial = String(ficha?.regimen_fiscal || '').trim();
+const cpInicial = String(ficha?.codigo_postal || '').trim();
+const usoCfdiInicial = String(ficha?.uso_cfdi_sat || '').trim();
+const correoFacturacionInicial = String(ficha?.correo_facturacion || '').trim();
+
+const kycPendiente = esFichaFiscalPendiente(ficha);
+const esRfcGenerico = usaRfcGenerico(ficha);
+
+const camposFaltantes: string[] = [];
+if (!tipoPersonaInicial) camposFaltantes.push('Tipo de persona (Moral o Física)');
+if (!rfcInicial) camposFaltantes.push('RFC');
+if (tipoPersonaInicial === 'moral' && !razonSocialInicial) camposFaltantes.push('Razón social');
+if (tipoPersonaInicial === 'fisica' && (!nombresInicial || !apellidosInicial)) {
+  camposFaltantes.push('Nombres y apellidos');
+}
+if (!regimenInicial) camposFaltantes.push('Régimen fiscal');
+if (!cpInicial) camposFaltantes.push('Código postal');
+if (!usoCfdiInicial) camposFaltantes.push('Uso de CFDI');
+
+const clienteNombreVisual =
+  razonSocialInicial ||
+  [nombresInicial, apellidosInicial].filter(Boolean).join(' ') ||
+  nombreComercialInicial ||
+  undefined;
+---
+
+<PortalLayout
+  title="Datos fiscales — Portal Telvy"
+  clienteNombre={clienteNombreVisual}
+  clienteId={cliente}
+  correo={userEmail}
+  pathname={Astro.url.pathname}
+  cuentas={Astro.locals.portalCuentas || []}
+>
+  <style slot="head">
+    .perfil-container {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .perfil-card {
+      background: var(--color-paper);
+      border: 1px solid var(--color-smoke);
+      border-radius: var(--radius-card);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .perfil-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-ink);
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .perfil-subtitle {
+      font-size: 14px;
+      color: var(--color-ash);
+      margin: 0 0 20px;
+    }
+
+    .perfil-alert {
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      border: 1px solid var(--color-smoke);
+    }
+
+    .perfil-alert-warn {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .perfil-alert-info {
+      background: var(--color-bone);
+      border-color: var(--color-smoke);
+      color: var(--color-ink);
+    }
+
+    .perfil-alert-error {
+      background: var(--color-danger-bg);
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    .perfil-alert-ok {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .perfil-alert strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .perfil-missing-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .perfil-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .perfil-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .perfil-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .perfil-field-full {
+      grid-column: 1 / -1;
+    }
+
+    .perfil-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .perfil-optional {
+      font-weight: 500;
+      color: var(--color-ash);
+    }
+
+    .perfil-input,
+    .perfil-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--color-smoke);
+      border-radius: var(--radius-sm);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      font-family: var(--font-portal);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .perfil-input:focus,
+    .perfil-select:focus {
+      border-color: var(--color-ink);
+      box-shadow: var(--ring-focus);
+    }
+
+    .perfil-radio-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .perfil-radio-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--color-smoke);
+      border-radius: var(--radius-sm);
+      background: var(--color-paper);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--color-ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .perfil-radio-card:has(input:checked) {
+      border-color: var(--color-ink);
+      background: var(--color-bone);
+    }
+
+    .perfil-hint {
+      font-size: 12px;
+      color: var(--color-ash);
+      margin: 0;
+    }
+
+    .perfil-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-smoke);
+    }
+
+    .perfil-btn-save {
+      background: var(--color-highlighter-yellow);
+      color: var(--color-ink);
+      border: 1px solid var(--color-ink);
+      border-radius: var(--radius-pill);
+      padding: 10px 22px;
+      font-family: var(--font-portal);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .perfil-btn-save:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .perfil-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .perfil-card {
+        padding: 18px;
+      }
+
+      .perfil-grid,
+      .perfil-radio-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <div class="perfil-container">
+    <section class="perfil-card">
+      <h2 class="perfil-title">Datos fiscales</h2>
+      <p class="perfil-subtitle">
+        Completa y mantén actualizada tu información fiscal para emitir tus facturas sin contratiempos.
+      </p>
+
+      {errorCarga && (
+        <div class="perfil-alert perfil-alert-error" role="alert">
+          <strong>No pudimos cargar tu información actual</strong>
+          {errorCarga}
+        </div>
+      )}
+
+      {kycPendiente && (
+        <div id="avisoKycPendiente" class="perfil-alert perfil-alert-warn" role="status">
+          <strong>Tus datos fiscales están incompletos</strong>
+          Tu factura no se puede emitir hasta completar tu información fiscal.
+          {camposFaltantes.length > 0 && (
+            <ul class="perfil-missing-list">
+              {camposFaltantes.map((campo) => (
+                <li>{campo}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div
+        id="avisoRfcGenerico"
+        class={esRfcGenerico ? 'perfil-alert perfil-alert-info' : 'perfil-alert perfil-alert-info perfil-hidden'}
+        role="status"
+      >
+        <strong>RFC genérico detectado (público en general)</strong>
+        Con el RFC genérico <code>XAXX010101000</code>, el régimen fiscal se ajusta automáticamente a
+        <strong> 616 (Sin obligaciones fiscales)</strong> y el uso de CFDI a
+        <strong> S01 (Sin efectos fiscales)</strong>.
+      </div>
+
+      <div id="perfilFeedback" class="perfil-alert perfil-hidden" role="status" aria-live="polite"></div>
+
+      <form id="perfilFiscalForm" class="perfil-form" novalidate>
+        <div class="perfil-field">
+          <span class="perfil-label">Tipo de persona</span>
+          <div class="perfil-radio-group" role="radiogroup" aria-label="Tipo de persona">
+            <label class="perfil-radio-card">
+              <input
+                type="radio"
+                name="tipo_persona"
+                value="moral"
+                checked={tipoPersonaInicial === 'moral'}
+              />
+              <span>Persona Moral (Empresa)</span>
+            </label>
+            <label class="perfil-radio-card">
+              <input
+                type="radio"
+                name="tipo_persona"
+                value="fisica"
+                checked={tipoPersonaInicial === 'fisica'}
+              />
+              <span>Persona Física</span>
+            </label>
+          </div>
+          <p
+            id="avisoElegirTipoPersona"
+            class={tipoPersonaInicial ? 'perfil-hint perfil-hidden' : 'perfil-hint'}
+          >
+            Elige si facturas como Persona Moral o Persona Física para mostrar los campos correspondientes.
+          </p>
+        </div>
+
+        <div class="perfil-grid">
+          <div class="perfil-field">
+            <label class="perfil-label" for="perfilRfc">RFC</label>
+            <input
+              id="perfilRfc"
+              name="rfc"
+              type="text"
+              class="perfil-input"
+              maxlength="13"
+              minlength="12"
+              required
+              value={rfcInicial}
+              placeholder="12 o 13 caracteres"
+              style="text-transform: uppercase;"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="perfil-field">
+            <label class="perfil-label" for="perfilCp">Código postal fiscal</label>
+            <input
+              id="perfilCp"
+              name="codigo_postal"
+              type="text"
+              class="perfil-input"
+              maxlength="5"
+              pattern="[0-9]{5}"
+              inputmode="numeric"
+              required
+              value={cpInicial}
+              placeholder="5 dígitos"
+              autocomplete="postal-code"
+            />
+          </div>
+
+          <div
+            id="grupoMoral"
+            class={tipoPersonaInicial === 'moral' ? 'perfil-field perfil-field-full' : 'perfil-field perfil-field-full perfil-hidden'}
+          >
+            <label class="perfil-label" for="perfilRazonSocial">Razón social</label>
+            <input
+              id="perfilRazonSocial"
+              name="razon_social"
+              type="text"
+              class="perfil-input"
+              value={razonSocialInicial}
+              placeholder="Tal como aparece en tu Constancia de Situación Fiscal"
+            />
+          </div>
+
+          <div
+            id="grupoFisicaNombres"
+            class={tipoPersonaInicial === 'fisica' ? 'perfil-field' : 'perfil-field perfil-hidden'}
+          >
+            <label class="perfil-label" for="perfilNombres">Nombres</label>
+            <input
+              id="perfilNombres"
+              name="nombres"
+              type="text"
+              class="perfil-input"
+              value={nombresInicial}
+              placeholder="Nombre(s)"
+            />
+          </div>
+
+          <div
+            id="grupoFisicaApellidos"
+            class={tipoPersonaInicial === 'fisica' ? 'perfil-field' : 'perfil-field perfil-hidden'}
+          >
+            <label class="perfil-label" for="perfilApellidos">Apellidos</label>
+            <input
+              id="perfilApellidos"
+              name="apellidos"
+              type="text"
+              class="perfil-input"
+              value={apellidosInicial}
+              placeholder="Apellido paterno y materno"
+            />
+          </div>
+
+          <div class="perfil-field perfil-field-full">
+            <label class="perfil-label" for="perfilNombreComercial">
+              Nombre comercial <span class="perfil-optional">(opcional)</span>
+            </label>
+            <input
+              id="perfilNombreComercial"
+              name="nombre_comercial"
+              type="text"
+              class="perfil-input"
+              value={nombreComercialInicial}
+              placeholder="Cómo conocen a tu negocio"
+            />
+          </div>
+
+          <div class="perfil-field perfil-field-full">
+            <label class="perfil-label" for="perfilRegimen">Régimen fiscal (SAT)</label>
+            <select id="perfilRegimen" name="regimen_fiscal" class="perfil-select" required>
+              <option value="">Selecciona tu régimen fiscal</option>
+              {CATALOGO_REGIMENES_FISCALES.map((reg) => (
+                <option value={reg.clave} selected={regimenInicial === reg.clave}>
+                  {reg.clave} - {reg.descripcion}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div class="perfil-field perfil-field-full">
+            <label class="perfil-label" for="perfilUsoCfdi">Uso de CFDI</label>
+            <select id="perfilUsoCfdi" name="uso_cfdi_sat" class="perfil-select" required>
+              <option value="">Selecciona el uso de CFDI</option>
+              {CATALOGO_USOS_CFDI.map((uso) => (
+                <option value={uso.clave} selected={usoCfdiInicial === uso.clave}>
+                  {uso.clave} - {uso.descripcion}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div class="perfil-field perfil-field-full">
+            <label class="perfil-label" for="perfilCorreoFacturacion">
+              Correo de facturación <span class="perfil-optional">(opcional)</span>
+            </label>
+            <input
+              id="perfilCorreoFacturacion"
+              name="correo_facturacion"
+              type="email"
+              class="perfil-input"
+              value={correoFacturacionInicial}
+              placeholder="facturacion@tuempresa.com"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <div class="perfil-actions">
+          <button id="perfilBtnGuardar" type="submit" class="perfil-btn-save" disabled>
+            Guardar cambios
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById('perfilFiscalForm');
+      if (!form) return;
+
+      var btnGuardar = document.getElementById('perfilBtnGuardar');
+      var feedback = document.getElementById('perfilFeedback');
+      var avisoRfcGenerico = document.getElementById('avisoRfcGenerico');
+      var avisoElegirTipo = document.getElementById('avisoElegirTipoPersona');
+      var avisoKyc = document.getElementById('avisoKycPendiente');
+
+      var grupoMoral = document.getElementById('grupoMoral');
+      var grupoFisicaNombres = document.getElementById('grupoFisicaNombres');
+      var grupoFisicaApellidos = document.getElementById('grupoFisicaApellidos');
+
+      var inputRfc = document.getElementById('perfilRfc');
+      var inputCp = document.getElementById('perfilCp');
+      var inputRazon = document.getElementById('perfilRazonSocial');
+      var inputNombres = document.getElementById('perfilNombres');
+      var inputApellidos = document.getElementById('perfilApellidos');
+      var inputComercial = document.getElementById('perfilNombreComercial');
+      var selectRegimen = document.getElementById('perfilRegimen');
+      var selectUso = document.getElementById('perfilUsoCfdi');
+      var inputCorreo = document.getElementById('perfilCorreoFacturacion');
+
+      function leerTipoPersona() {
+        var checked = form.querySelector('input[name="tipo_persona"]:checked');
+        return checked ? checked.value : '';
+      }
+
+      function leerValores() {
+        return {
+          tipo_persona: leerTipoPersona(),
+          rfc: String(inputRfc.value || '').trim().toUpperCase(),
+          razon_social: String(inputRazon.value || '').trim(),
+          nombres: String(inputNombres.value || '').trim(),
+          apellidos: String(inputApellidos.value || '').trim(),
+          nombre_comercial: String(inputComercial.value || '').trim(),
+          regimen_fiscal: String(selectRegimen.value || '').trim(),
+          codigo_postal: String(inputCp.value || '').trim(),
+          uso_cfdi_sat: String(selectUso.value || '').trim(),
+          correo_facturacion: String(inputCorreo.value || '').trim()
+        };
+      }
+
+      function actualizarVisibilidadTipo() {
+        var tipo = leerTipoPersona();
+        var esMoral = tipo === 'moral';
+        var esFisica = tipo === 'fisica';
+
+        grupoMoral.classList.toggle('perfil-hidden', !esMoral);
+        grupoFisicaNombres.classList.toggle('perfil-hidden', !esFisica);
+        grupoFisicaApellidos.classList.toggle('perfil-hidden', !esFisica);
+        if (avisoElegirTipo) {
+          avisoElegirTipo.classList.toggle('perfil-hidden', esMoral || esFisica);
+        }
+
+        inputRazon.required = esMoral;
+        inputNombres.required = esFisica;
+        inputApellidos.required = esFisica;
+      }
+
+      function actualizarAvisoGenerico() {
+        var rfc = String(inputRfc.value || '').trim().toUpperCase();
+        var esGen = rfc === 'XAXX010101000' || rfc === 'XEXX010101000';
+        if (avisoRfcGenerico) {
+          avisoRfcGenerico.classList.toggle('perfil-hidden', !esGen);
+        }
+      }
+
+      var snapshotInicial = JSON.stringify(leerValores());
+
+      function actualizarEstadoBoton() {
+        var actual = JSON.stringify(leerValores());
+        btnGuardar.disabled = actual === snapshotInicial;
+      }
+
+      function mostrarMensaje(tipo, texto) {
+        feedback.className = 'perfil-alert ' + (tipo === 'ok' ? 'perfil-alert-ok' : 'perfil-alert-error');
+        feedback.textContent = texto;
+      }
+
+      form.addEventListener('input', function (e) {
+        if (e.target === inputRfc) {
+          inputRfc.value = String(inputRfc.value || '').toUpperCase();
+          actualizarAvisoGenerico();
+        }
+        actualizarEstadoBoton();
+      });
+
+      form.addEventListener('change', function () {
+        actualizarVisibilidadTipo();
+        actualizarAvisoGenerico();
+        actualizarEstadoBoton();
+      });
+
+      actualizarVisibilidadTipo();
+      actualizarAvisoGenerico();
+      actualizarEstadoBoton();
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var payload = leerValores();
+
+        if (payload.tipo_persona !== 'moral' && payload.tipo_persona !== 'fisica') {
+          mostrarMensaje('error', 'Selecciona si eres Persona Moral o Persona Física antes de guardar.');
+          return;
+        }
+
+        btnGuardar.disabled = true;
+        btnGuardar.textContent = 'Guardando...';
+
+        try {
+          var res = await fetch('/api/cuenta/datos-fiscales', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          var data = await res.json().catch(function () { return {}; });
+
+          if (!res.ok || !data.ok) {
+            mostrarMensaje('error', data.error || ('No se pudieron guardar los datos fiscales (HTTP ' + res.status + ').'));
+            actualizarEstadoBoton();
+            return;
+          }
+
+          if (data.cliente) {
+            if (data.cliente.rfc) inputRfc.value = String(data.cliente.rfc).toUpperCase();
+            if (data.cliente.regimen_fiscal) selectRegimen.value = String(data.cliente.regimen_fiscal);
+            if (data.cliente.uso_cfdi_sat) selectUso.value = String(data.cliente.uso_cfdi_sat);
+            if (avisoKyc && data.cliente.kyc_status && data.cliente.kyc_status !== 'pendiente') {
+              avisoKyc.classList.add('perfil-hidden');
+            }
+          }
+
+          actualizarAvisoGenerico();
+          snapshotInicial = JSON.stringify(leerValores());
+          actualizarEstadoBoton();
+          mostrarMensaje('ok', 'Tus datos fiscales se guardaron correctamente.');
+        } catch (err) {
+          mostrarMensaje('error', (err && err.message) ? err.message : 'No fue posible conectar con el servidor.');
+          actualizarEstadoBoton();
+        } finally {
+          btnGuardar.textContent = 'Guardar cambios';
+        }
+      });
+    })();
+  </script>
+</PortalLayout>

@@ -1,5 +1,6 @@
 ---
 // Modal de onboarding de 4 pasos (HOME-B) — look Vetric puro
+import { CATALOGO_REGIMENES_FISCALES } from '../../data/catalogos_fiscales';
 ---
 
 <div
@@ -364,18 +365,9 @@
                   <div class="auth-field-group">
                     <select name="regimen_fiscal" id="authRegimenFiscal" required class="auth-field">
                       <option value="">Selecciona tu Régimen Fiscal (SAT)</option>
-                      <option value="601">601 - General de Ley Personas Morales</option>
-                      <option value="603">603 - Personas Morales con Fines no Lucrativos</option>
-                      <option value="605">605 - Sueldos y Salarios e Ingresos Asimilados</option>
-                      <option value="606">606 - Arrendamiento</option>
-                      <option value="608">608 - Demás ingresos</option>
-                      <option value="612">612 - Personas Físicas con Actividades Empresariales y Profesionales</option>
-                      <option value="616">616 - Sin obligaciones fiscales</option>
-                      <option value="620">620 - Sociedades Cooperativas de Producción</option>
-                      <option value="621">621 - Incorporación Fiscal</option>
-                      <option value="622">622 - Actividades Agrícolas, Ganaderas, Silvícolas y Pesqueras</option>
-                      <option value="625">625 - Régimen de las Actividades Empresariales con ingresos a través de Plataformas Tecnológicas</option>
-                      <option value="626">626 - Régimen Simplificado de Confianza (RESICO)</option>
+                      {CATALOGO_REGIMENES_FISCALES.map((reg) => (
+                        <option value={reg.clave}>{reg.clave} - {reg.descripcion}</option>
+                      ))}
                     </select>
                   </div>
 
