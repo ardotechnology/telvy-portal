@@ -14,3 +14,16 @@ beta.telvy.net {
 
     reverse_proxy 127.0.0.1:3000
 }
+
+telvy.net, www.telvy.net {
+    tls /etc/caddy/certs/origin-telvy.pem /etc/caddy/certs/origin-telvy-key.pem
+    encode gzip
+
+    @fuente path *.php *.phtml *.sh *.sql *.md
+    @interno path /includes/* /new/* /dashboard/* /scripts/* /src/* /docs/* /utilities/* /tmp/* /vendor/* /seo/* /popup/* /.git/* /.antigravity/* /.agents/* /composer.json /composer.lock /AGENTS.md /README.md /funcionamiento.md
+    respond @fuente 404
+    respond @interno 404
+
+    reverse_proxy 127.0.0.1:3000
+}
+
