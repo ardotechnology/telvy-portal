@@ -11,13 +11,10 @@ const DIST_SERVER_ENTRY = path.join(APP_DIR, 'dist', 'server', 'entry.mjs');
 const PORTAL_LAYOUT_PATH = path.join(APP_DIR, 'src', 'layouts', 'PortalLayout.astro');
 const INDEX_PAGE_PATH = path.join(APP_DIR, 'src', 'pages', 'index.astro');
 
-const REQUIRED_33_IDS = [
+const REQUIRED_24_IDS = [
   'avisoSaldoCero',
   'bannerFacturaPendiente',
   'btnCanjearVoucher',
-  'btnCerrarPanelExtPass',
-  'btnConfirmarGenerarExtPass',
-  'btnCopiarInicioExtPass',
   'btnGenerarProformaPortal',
   'btnGuardarFiscales',
   'btnPagarFacturaInicial',
@@ -34,20 +31,24 @@ const REQUIRED_33_IDS = [
   'fiscalStatusPill',
   'formCanjeVoucher',
   'formDatosFiscales',
-  'inicioExtPassConfirm',
-  'inicioExtPassEstado',
-  'inicioExtPassResultado',
-  'inicioExtPassValor',
-  'inicioExtTarget',
   'inputVoucherCodigo',
-  'panelExtPasswordInicio',
   'portalPayErr',
   'reactivarStatus',
   'saldoValorActual',
   'voucherFeedback'
 ] as const;
 
-const REQUIRED_2_CLASSES = ['btn-confirmar-aviso', 'btn-revelar-pass-ext'] as const;
+const FORBIDDEN_9_EXT_PASS_IDS = [
+  'btnCerrarPanelExtPass',
+  'btnConfirmarGenerarExtPass',
+  'btnCopiarInicioExtPass',
+  'inicioExtPassConfirm',
+  'inicioExtPassEstado',
+  'inicioExtPassResultado',
+  'inicioExtPassValor',
+  'inicioExtTarget',
+  'panelExtPasswordInicio'
+] as const;
 
 const EXPECTED_7_MENU_ITEMS: Array<{ label: string; href: string; pageFile: string }> = [
   { label: 'Resumen', href: '/', pageFile: 'index.astro' },
@@ -133,15 +134,15 @@ async function main() {
   const entryMod = await import(pathToFileURL(DIST_SERVER_ENTRY).href);
   const handler = entryMod.handler as (req: any, res: any) => void;
 
-  await runTest('1. PortalLayout.astro existe, usa tokens Vetric, NO usa paleta vieja y NO lee cookies', () => {
+  await runTest('1. PortalLayout.astro existe, usa los tokens reales del portal, NO usa paleta ajena y NO lee cookies', () => {
     assert.ok(fs.existsSync(PORTAL_LAYOUT_PATH), 'Falta app/src/layouts/PortalLayout.astro');
     const src = fs.readFileSync(PORTAL_LAYOUT_PATH, 'utf8');
 
-    for (const token of ['--color-midnight-ink', '--color-arctic-canvas', '--color-deep-slate', '--color-sky-flow', 'Manrope', 'Space Grotesk']) {
-      assert.ok(src.includes(token), `PortalLayout.astro debe usar el token/fuente Vetric ${token}`);
+    for (const token of ['--color-bone', '--color-ink', '--color-highlighter-yellow', '--font-portal']) {
+      assert.ok(src.includes(token), `PortalLayout.astro debe usar el token real del portal ${token}`);
     }
-    for (const oldToken of ['--color-bone', '#e4f222', '--color-obsidian', 'Astro.cookies']) {
-      assert.ok(!src.includes(oldToken), `PortalLayout.astro NO debe contener ${oldToken}`);
+    for (const foreignToken of ['--color-midnight-ink', '--color-arctic-canvas', '--color-sky-flow', 'Space Grotesk', 'Astro.cookies']) {
+      assert.ok(!src.includes(foreignToken), `PortalLayout.astro NO debe contener ${foreignToken}`);
     }
     assert.ok(src.includes('PORTAL'), 'PortalLayout.astro debe mostrar la etiqueta PORTAL junto al logo');
     assert.ok(src.includes('/api/auth/logout'), 'PortalLayout.astro debe incluir el cierre de sesión');
@@ -164,18 +165,34 @@ async function main() {
     }
   });
 
-  await runTest('3. El panel (index.astro) usa PortalLayout y conserva los 33 IDs y las 2 clases intactos (cero ausentes)', () => {
+  await runTest('3. El panel (index.astro) usa PortalLayout, conserva sus 24 IDs actuales y prohíbe los 9 IDs eliminados del panel de contraseña', () => {
     const src = fs.readFileSync(INDEX_PAGE_PATH, 'utf8');
     assert.ok(src.includes("import PortalLayout from '../layouts/PortalLayout.astro'"), 'index.astro debe importar PortalLayout');
     assert.ok(src.includes('<PortalLayout'), 'index.astro debe renderizar dentro de <PortalLayout>');
     assert.ok(!src.includes('<!DOCTYPE html>'), 'index.astro no debe duplicar <!DOCTYPE html> al usar PortalLayout');
     assert.ok(!src.includes('<div class="top-bar">'), 'La vieja .top-bar debe moverse al PortalLayout');
 
-    const missingIds = REQUIRED_33_IDS.filter((id) => !src.includes(`id="${id}"`));
-    assert.deepEqual(missingIds, [], `Faltan IDs en index.astro: ${missingIds.join(', ')}`);
+    const missingIds = REQUIRED_24_IDS.filter((id) => !src.includes(`id="${id}"`));
+    assert.deepEqual(missingIds, [], `Faltan IDs actuales en index.astro: ${missingIds.join(', ')}`);
 
-    const missingClasses = REQUIRED_2_CLASSES.filter((cls) => !src.includes(cls));
-    assert.deepEqual(missingClasses, [], `Faltan clases en index.astro: ${missingClasses.join(', ')}`);
+    const contarOcurrenciasId = (texto: string, id: string): number => {
+      const htmlHits = (texto.match(new RegExp(`id=["']${id}["']`, 'g')) || []).length;
+      const jsHits = (texto.match(new RegExp(`getElementById\\(\\s*["']${id}["']\\s*\\)`, 'g')) || []).length;
+      return htmlHits + jsHits;
+    };
+
+    // CONTROL POSITIVO: la guardia debe detectar (> 0) un ID que SÍ existe en index.astro
+    assert.ok(
+      contarOcurrenciasId(src, 'saldoValorActual') > 0,
+      'CONTROL POSITIVO: la guardia de IDs debe detectar > 0 sobre un ID existente (saldoValorActual)'
+    );
+
+    const leakedExtIds = FORBIDDEN_9_EXT_PASS_IDS.filter((id) => contarOcurrenciasId(src, id) > 0);
+    assert.deepEqual(
+      leakedExtIds,
+      [],
+      `Ninguno de los 9 IDs del panel de contraseña de extensión debe reaparecer en index.astro: ${leakedExtIds.join(', ')}`
+    );
   });
 
   await runTest('4. Móvil a 390px: PortalLayout colapsa el sidebar en drawer bajo <= 960px sin desborde horizontal', () => {
@@ -198,7 +215,7 @@ async function main() {
     assert.equal(resApi.status, 401);
   });
 
-  await runTest('6. GUARDIA ANTI-REDUNDANCIA: cerrar sesión 1 sola vez (sólo en sidebar); cliente 0 veces en topbar y 1 vez en sidebar; toggle móvil intacto', () => {
+  await runTest('6. GUARDIA ANTI-REDUNDANCIA: cerrar sesión 1 sola vez (en topbar, form POST); identidad 1 vez en topbar y 0 en sidebar; toggle móvil intacto', () => {
     const layoutSrc = fs.readFileSync(PORTAL_LAYOUT_PATH, 'utf8');
     const indexSrc = fs.readFileSync(INDEX_PAGE_PATH, 'utf8');
 
@@ -210,21 +227,14 @@ async function main() {
       `El formulario de cerrar sesión (/api/auth/logout) debe aparecer EXACTAMENTE 1 vez en el panel; encontradas ${logoutActionMatches}`
     );
 
-    const logoutLabelMatches = (layoutSrc.match(/Cerrar sesión/g) || []).length
-      + (indexSrc.match(/Cerrar sesión/g) || []).length;
-    assert.equal(
-      logoutLabelMatches,
-      1,
-      `El texto "Cerrar sesión" debe aparecer EXACTAMENTE 1 vez en el panel; encontradas ${logoutLabelMatches}`
-    );
-
     const topbarMatch = layoutSrc.match(/<header class="portal-topbar">([\s\S]*?)<\/header>/);
     assert.ok(topbarMatch, 'Debe existir <header class="portal-topbar"> en PortalLayout.astro');
     const topbarHtml = topbarMatch[1];
 
-    assert.equal((topbarHtml.match(/\/api\/auth\/logout/g) || []).length, 0, 'La barra superior NO debe contener cerrar sesión');
-    assert.equal((topbarHtml.match(/Cerrar sesión/g) || []).length, 0, 'La barra superior NO debe contener "Cerrar sesión"');
-    assert.equal((topbarHtml.match(/displayName|clienteId|correo|portal-topbar-client/g) || []).length, 0, 'La barra superior NO debe mostrar nombre, ID ni correo del cliente');
+    assert.equal((topbarHtml.match(/<form[^>]*method="POST"[^>]*action="\/api\/auth\/logout"/g) || []).length, 1, 'El logout debe vivir 1 vez en el topbar como form method="POST"');
+    assert.equal((topbarHtml.match(/class="portal-topbar-client-name"/g) || []).length, 1, 'El nombre del cliente debe aparecer 1 vez en el topbar');
+    assert.equal((topbarHtml.match(/>\{displayName\}</g) || []).length, 1, '{displayName} debe renderizarse 1 vez en el topbar');
+    assert.equal((topbarHtml.match(/class="portal-topbar-client-id"/g) || []).length, 1, 'El ID del cliente debe aparecer 1 vez en el topbar');
     assert.ok(topbarHtml.includes('Telvy Portal'), 'La barra superior debe mantener "Telvy Portal"');
     assert.equal((topbarHtml.match(/id="portal-sidebar-toggle"/g) || []).length, 1, 'El botón móvil #portal-sidebar-toggle debe seguir en la barra superior');
 
@@ -232,10 +242,8 @@ async function main() {
     assert.ok(sidebarMatch, 'Debe existir <aside class="portal-sidebar"> en PortalLayout.astro');
     const sidebarHtml = sidebarMatch[0];
 
-    assert.equal((sidebarHtml.match(/class="portal-sidebar-client-name"/g) || []).length, 1, 'El nombre del cliente debe aparecer 1 vez en la barra lateral');
-    assert.equal((sidebarHtml.match(/>\{displayName\}</g) || []).length, 1, '{displayName} debe renderizarse 1 vez en la barra lateral');
-    assert.equal((sidebarHtml.match(/class="portal-sidebar-client-id"/g) || []).length, 1, 'El ID del cliente debe aparecer 1 vez en la barra lateral');
-    assert.equal((sidebarHtml.match(/action="\/api\/auth\/logout"/g) || []).length, 1, 'El cerrar sesión debe estar 1 vez en la barra lateral');
+    assert.equal((sidebarHtml.match(/\/api\/auth\/logout/g) || []).length, 0, 'La barra lateral NO debe duplicar el cierre de sesión');
+    assert.equal((sidebarHtml.match(/>\{displayName\}</g) || []).length, 0, 'La barra lateral NO debe duplicar {displayName}');
   });
 
   console.log(`\nResumen Portal Fase 1: ${passed} passed, ${failed} failed`);

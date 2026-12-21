@@ -70,12 +70,14 @@ console.log('===================================================================
   );
   console.log('✅ CN4 (portal): proforma se genera al pagar en el portal y nunca dice "Tu factura está en proceso"');
 
-  // CN2: index.astro muestra "Estado no disponible" si falla la consulta de extensiones
+  // CN2: si falla la consulta de extensiones (errorExt), el banner global de estadoNoDisponible avisa al cliente
   assert.ok(
-    indexSrc.includes('errorExt ?') && indexSrc.includes('Estado no disponible'),
-    'CN2: index.astro debe mostrar Estado no disponible si falla /v1/cliente/extensiones'
+    indexSrc.includes('Boolean(errorExt)') &&
+      /const\s+estadoNoDisponible\s*=\s*Boolean\(errorConexionServicios\)/.test(indexSrc) &&
+      /\{estadoNoDisponible\s*&&\s*\([\s\S]*?estado no disponible/i.test(indexSrc),
+    'CN2: index.astro debe activar estadoNoDisponible cuando falla /v1/cliente/extensiones y mostrar el banner global de estado no disponible'
   );
-  console.log('✅ CN2 (portal): index.astro muestra Estado no disponible si el conmutador no responde');
+  console.log('✅ CN2 (portal): index.astro muestra el banner global de estado no disponible si el conmutador no responde');
 
   // CN6: index.astro usa el estado real del pago (no el saldo) y oculta avisoSaldoCero / bannerFacturaPendiente tras canje acreditado
   assert.ok(
