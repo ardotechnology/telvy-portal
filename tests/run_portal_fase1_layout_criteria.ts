@@ -11,30 +11,21 @@ const DIST_SERVER_ENTRY = path.join(APP_DIR, 'dist', 'server', 'entry.mjs');
 const PORTAL_LAYOUT_PATH = path.join(APP_DIR, 'src', 'layouts', 'PortalLayout.astro');
 const INDEX_PAGE_PATH = path.join(APP_DIR, 'src', 'pages', 'index.astro');
 
-const REQUIRED_24_IDS = [
+const REQUIRED_15_IDS = [
   'avisoSaldoCero',
   'bannerFacturaPendiente',
   'btnCanjearVoucher',
   'btnGenerarProformaPortal',
-  'btnGuardarFiscales',
   'btnPagarFacturaInicial',
   'btnReactivar',
-  'fiscal_apellidos',
-  'fiscal_nombres',
-  'fiscal_razon_social',
-  'fiscal_tipo_persona',
-  'fiscalCampoApellidos',
-  'fiscalCampoNombres',
-  'fiscalCampoRazonSocial',
-  'fiscalFeedback',
   'fiscalPendingAlert',
   'fiscalStatusPill',
   'formCanjeVoucher',
-  'formDatosFiscales',
   'inputVoucherCodigo',
   'portalPayErr',
   'reactivarStatus',
   'saldoValorActual',
+  'seccion-datos-fiscales',
   'voucherFeedback'
 ] as const;
 
@@ -165,15 +156,16 @@ async function main() {
     }
   });
 
-  await runTest('3. El panel (index.astro) usa PortalLayout, conserva sus 24 IDs actuales y prohíbe los 9 IDs eliminados del panel de contraseña', () => {
+  await runTest('3. El panel (index.astro) usa PortalLayout, conserva sus 15 IDs actuales + enlace a /perfil y prohíbe los 9 IDs eliminados del panel de contraseña', () => {
     const src = fs.readFileSync(INDEX_PAGE_PATH, 'utf8');
     assert.ok(src.includes("import PortalLayout from '../layouts/PortalLayout.astro'"), 'index.astro debe importar PortalLayout');
     assert.ok(src.includes('<PortalLayout'), 'index.astro debe renderizar dentro de <PortalLayout>');
     assert.ok(!src.includes('<!DOCTYPE html>'), 'index.astro no debe duplicar <!DOCTYPE html> al usar PortalLayout');
     assert.ok(!src.includes('<div class="top-bar">'), 'La vieja .top-bar debe moverse al PortalLayout');
 
-    const missingIds = REQUIRED_24_IDS.filter((id) => !src.includes(`id="${id}"`));
+    const missingIds = REQUIRED_15_IDS.filter((id) => !src.includes(`id="${id}"`));
     assert.deepEqual(missingIds, [], `Faltan IDs actuales en index.astro: ${missingIds.join(', ')}`);
+    assert.match(src, /<a[^>]*href="\/perfil"[^>]*>/, 'La tarjeta compacta de datos fiscales debe enlazar a /perfil');
 
     const contarOcurrenciasId = (texto: string, id: string): number => {
       const htmlHits = (texto.match(new RegExp(`id=["']${id}["']`, 'g')) || []).length;
