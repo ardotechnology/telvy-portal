@@ -8,6 +8,7 @@ export interface Props {
   correo?: string;
   pathname?: string;
   cuentas?: Array<{ cliente: string; email: string; estado: string }>;
+  estadoLinea?: 'activa' | 'desactivada' | 'error';
 }
 
 const {
@@ -15,8 +16,37 @@ const {
   clienteNombre,
   clienteId,
   pathname = '/',
-  cuentas = []
+  cuentas = [],
+  estadoLinea
 } = Astro.props;
+
+const SEMAFORO_ESTADOS = {
+  activa: {
+    clase: 'pill pill-online',
+    texto: 'Línea activa',
+    detalle: 'Línea activa — el servicio está funcionando',
+  },
+  desactivada: {
+    clase: 'pill pill-warn',
+    texto: 'Línea desactivada',
+    detalle: 'Línea desactivada — cuenta sin servicios aprovisionados',
+  },
+  error: {
+    clase: 'pill pill-danger',
+    texto: 'Sin datos',
+    detalle: 'Sin datos — no se pudo consultar el estado de la línea',
+  },
+  sin_datos: {
+    clase: 'pill pill-offline',
+    texto: 'Sin datos',
+    detalle: 'Sin datos — estado de línea no consultado en esta vista',
+  },
+} as const;
+
+const semaforoLinea =
+  estadoLinea && estadoLinea in SEMAFORO_ESTADOS
+    ? SEMAFORO_ESTADOS[estadoLinea]
+    : SEMAFORO_ESTADOS.sin_datos;
 
 const tieneMultiplesCuentas = cuentas.length > 1;
 
@@ -212,6 +242,73 @@ const initials = displayName
         padding: 12px;
         border-top: 1px solid var(--color-smoke);
         background: var(--color-surface-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .portal-sidebar-status {
+        display: flex;
+        align-items: center;
+        padding: 2px 12px 0;
+      }
+
+      .portal-linea-semaforo {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+
+      .portal-linea-semaforo .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .portal-linea-semaforo.pill-online {
+        background-color: var(--color-success-bg);
+        color: var(--color-status-ok);
+        border: 1px solid var(--color-success-border);
+      }
+
+      .portal-linea-semaforo.pill-online .pill-dot {
+        background-color: var(--color-status-ok);
+      }
+
+      .portal-linea-semaforo.pill-warn {
+        background-color: var(--color-status-warn-bg);
+        color: var(--color-status-warn);
+        border: 1px solid var(--color-status-warn-border);
+      }
+
+      .portal-linea-semaforo.pill-warn .pill-dot {
+        background-color: var(--color-status-warn);
+      }
+
+      .portal-linea-semaforo.pill-danger {
+        background-color: var(--color-danger-bg);
+        color: var(--color-danger);
+        border: 1px solid var(--color-danger-border);
+      }
+
+      .portal-linea-semaforo.pill-danger .pill-dot {
+        background-color: var(--color-danger);
+      }
+
+      .portal-linea-semaforo.pill-offline {
+        background-color: var(--color-bone);
+        color: var(--color-status-off);
+        border: 1px solid var(--color-hairline);
+      }
+
+      .portal-linea-semaforo.pill-offline .pill-dot {
+        background-color: var(--color-status-off);
       }
 
       .portal-sidebar-help {
@@ -619,6 +716,17 @@ const initials = displayName
         </nav>
 
         <div class="portal-sidebar-footer">
+          <div class="portal-sidebar-status">
+            <span
+              class={`portal-linea-semaforo ${semaforoLinea.clase}`}
+              role="status"
+              title={semaforoLinea.detalle}
+              aria-label={semaforoLinea.detalle}
+            >
+              <span class="pill-dot" aria-hidden="true"></span>
+              <span>{semaforoLinea.texto}</span>
+            </span>
+          </div>
           <a href="/soporte-tecnico" class="portal-sidebar-help">
             <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>

@@ -165,7 +165,23 @@ const estadoPagoPortal = resolverEstadoPagoPortal({
   tieneLineaActiva
 });
 const pendienteDePago = estadoPagoPortal.pendienteDePago;
-const mostrarLineaActiva = estadoPagoPortal.mostrarLineaActiva;
+const pagoAltaAcreditado = estadoPagoPortal.pagoAltaAcreditado;
+const yaVioAviso = Astro.cookies.get('telvy_aviso_pago_visto')?.value === '1';
+const mostrarAvisoPago = pagoAltaAcreditado && !yaVioAviso;
+if (mostrarAvisoPago) {
+  Astro.cookies.set('telvy_aviso_pago_visto', '1', {
+    path: '/',
+    maxAge: 31536000,
+    httpOnly: true,
+    secure: true,
+    sameSite: 'lax',
+  });
+}
+const estadoLinea: 'activa' | 'desactivada' | 'error' = estadoNoDisponible
+  ? 'error'
+  : sinServiciosActivos
+    ? 'desactivada'
+    : 'activa';
 const folioPendiente = estadoPagoPortal.folioVisible;
 const fichaPagoUrl = estadoPagoPortal.fichaPagoUrl;
 const planPendienteNombre = estadoPagoPortal.planPendienteNombre;
@@ -190,6 +206,7 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
   correo={userEmail}
   pathname={Astro.url.pathname}
   cuentas={Astro.locals.portalCuentas || []}
+  estadoLinea={estadoLinea}
 >
   <style slot="head">
     .container {
@@ -540,7 +557,7 @@ const clienteNombre = (datosFiscales?.razon_social || '').trim() || cliente;
       </div>
     )}
 
-    {mostrarLineaActiva && (
+    {mostrarAvisoPago && (
       <div class="banner-aviso" id="bannerLineaActiva" role="status" style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #059669; border-radius: 10px; padding: 14px 18px; margin-bottom: 4px; color: #065f46; font-size: 14px; display: flex; align-items: center; gap: 10px;">
         <span style="width: 8px; height: 8px; border-radius: 999px; background-color: #059669; flex-shrink: 0;"></span>
         <div>
