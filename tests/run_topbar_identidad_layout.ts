@@ -121,18 +121,58 @@ check('4. El pie del menú (.portal-sidebar-footer) solo contiene el enlace de a
   assert.doesNotMatch(footerHtml, /<button\b/, '.portal-sidebar-footer no debe contener botones');
 });
 
-check('5. En móvil (<= 960px) el bloque de identidad se encoge a solo el avatar sin ocultarlo', () => {
+check('5. En móvil (<= 960px) solo se oculta .portal-topbar-client y .portal-topbar-accion-texto; acciones con SVG + aria-label, avatar y hamburguesa siguen visibles', () => {
   const mediaIdx = src.indexOf('@media (max-width: 960px)');
   assert.notEqual(mediaIdx, -1, 'Debe existir @media (max-width: 960px)');
   const mediaCss = src.slice(mediaIdx, src.indexOf('</style>', mediaIdx));
 
-  assert.match(mediaCss, /\.portal-topbar-client/, 'En móvil debe ocultarse .portal-topbar-client');
-  assert.match(mediaCss, /\.portal-topbar-edit/, 'En móvil debe ocultarse .portal-topbar-edit');
-  assert.match(mediaCss, /\.portal-topbar-logout-form/, 'En móvil debe ocultarse .portal-topbar-logout-form');
+  // Extraer bloques con display: none dentro de @media (max-width: 960px)
+  const displayNoneMatches = [...mediaCss.matchAll(/([^{}]+)\{\s*display:\s*none\s*;?\s*\}/g)];
+  const selectoresOcultos = displayNoneMatches.map((m) => m[1]).join('\n');
+
   assert.doesNotMatch(
+    selectoresOcultos,
+    /\.portal-topbar-edit\b/,
+    'En móvil NO se debe ocultar .portal-topbar-edit con display: none'
+  );
+  assert.doesNotMatch(
+    selectoresOcultos,
+    /\.portal-topbar-logout-form\b/,
+    'En móvil NO se debe ocultar .portal-topbar-logout-form con display: none'
+  );
+  assert.match(
+    selectoresOcultos,
+    /\.portal-topbar-accion-texto\b/,
+    'En móvil debe ocultarse .portal-topbar-accion-texto con display: none'
+  );
+
+  // CONTROL POSITIVO: el nombre del cliente SIGUE oculto en móvil y el hamburger SIGUE visible
+  assert.match(
+    selectoresOcultos,
+    /\.portal-topbar-client\b/,
+    'CONTROL POSITIVO: .portal-topbar-client debe seguir oculto en móvil'
+  );
+  assert.match(
     mediaCss,
-    /\.portal-topbar-avatar[^}]*display:\s*none/,
+    /\.portal-menu-toggle\s*\{\s*display:\s*inline-flex;/,
+    'CONTROL POSITIVO: .portal-menu-toggle debe seguir visible en móvil'
+  );
+  assert.doesNotMatch(
+    selectoresOcultos,
+    /\.portal-topbar-avatar\b/,
     'En móvil NO se debe ocultar el avatar (.portal-topbar-avatar)'
+  );
+
+  // Ambas acciones tienen <svg>, <span class="portal-topbar-accion-texto"> y aria-label
+  assert.match(
+    topbarRightHtml,
+    /<a[^>]*href="\/perfil"[^>]*aria-label="[^"]+"[^>]*>[\s\S]*?<svg\b[\s\S]*?<span class="portal-topbar-accion-texto">Editar datos<\/span>[\s\S]*?<\/a>/,
+    'El enlace Editar datos debe tener aria-label, <svg> y <span class="portal-topbar-accion-texto">'
+  );
+  assert.match(
+    topbarRightHtml,
+    /<button[^>]*type="submit"[^>]*aria-label="[^"]+"[^>]*>[\s\S]*?<svg\b[\s\S]*?<span class="portal-topbar-accion-texto">Cerrar sesión<\/span>[\s\S]*?<\/button>/,
+    'El botón Cerrar sesión debe tener aria-label, <svg> y <span class="portal-topbar-accion-texto">'
   );
 });
 

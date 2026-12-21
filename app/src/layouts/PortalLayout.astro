@@ -289,6 +289,7 @@ const initials = displayName
       .portal-topbar-edit {
         display: inline-flex;
         align-items: center;
+        gap: 6px;
         background: var(--color-paper);
         border: 1px solid var(--color-smoke);
         color: var(--color-ink);
@@ -441,6 +442,9 @@ const initials = displayName
       }
 
       .portal-btn-logout {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         background: var(--color-paper);
         border: 1px solid var(--color-smoke);
         color: var(--color-ink);
@@ -514,9 +518,13 @@ const initials = displayName
         }
 
         .portal-topbar-client,
-        .portal-topbar-edit,
-        .portal-topbar-logout-form {
+        .portal-topbar-accion-texto {
           display: none;
+        }
+
+        .portal-topbar-edit,
+        .portal-btn-logout {
+          padding: 7px 9px;
         }
 
         .portal-main {
@@ -644,11 +652,22 @@ const initials = displayName
                   <span class="portal-topbar-client-id">ID: {clienteId}</span>
                 </div>
               </div>
-              <a href="/perfil" class="portal-topbar-edit" aria-label="Editar datos de mi perfil">
-                Editar datos
+              <a href="/perfil" class="portal-topbar-edit" title="Editar datos de mi perfil" aria-label="Editar datos de mi perfil">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span class="portal-topbar-accion-texto">Editar datos</span>
               </a>
               <form method="POST" action="/api/auth/logout" class="portal-topbar-logout-form">
-                <button type="submit" class="portal-btn-logout">Cerrar sesión</button>
+                <button type="submit" class="portal-btn-logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                  <span class="portal-topbar-accion-texto">Cerrar sesión</span>
+                </button>
               </form>
             </div>
             <button
