@@ -209,22 +209,44 @@ const initials = displayName
       }
 
       .portal-sidebar-footer {
-        padding: 14px 16px 16px;
+        padding: 12px;
         border-top: 1px solid var(--color-smoke);
         background: var(--color-surface-subtle);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
       }
 
-      .portal-sidebar-profile {
+      .portal-sidebar-help {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--color-ash);
+        text-decoration: none;
+        transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+      }
+
+      .portal-sidebar-help:hover {
+        background: var(--color-bone);
+        color: var(--color-ink);
+      }
+
+      .portal-topbar-identity {
         display: flex;
         align-items: center;
         gap: 10px;
         min-width: 0;
       }
 
-      .portal-sidebar-avatar {
+      .portal-topbar-profile {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .portal-topbar-avatar {
         width: 34px;
         height: 34px;
         border-radius: var(--radius-pill);
@@ -239,26 +261,55 @@ const initials = displayName
         flex-shrink: 0;
       }
 
-      .portal-sidebar-client {
+      .portal-topbar-client {
         display: flex;
         flex-direction: column;
         gap: 1px;
         min-width: 0;
+        max-width: 180px;
       }
 
-      .portal-sidebar-client-name {
+      .portal-topbar-client-name {
         font-size: 13px;
         font-weight: 700;
         color: var(--color-ink);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        line-height: 1.25;
       }
 
-      .portal-sidebar-client-id {
-        font-size: 11.5px;
+      .portal-topbar-client-id {
+        font-size: 11px;
         color: var(--color-ash);
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        line-height: 1.2;
+      }
+
+      .portal-topbar-edit {
+        display: inline-flex;
+        align-items: center;
+        background: var(--color-paper);
+        border: 1px solid var(--color-smoke);
+        color: var(--color-ink);
+        padding: 7px 12px;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-portal);
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .portal-topbar-edit:hover {
+        background: var(--color-bone);
+        border-color: var(--color-ink);
+      }
+
+      .portal-topbar-logout-form {
+        margin: 0;
+        display: inline-flex;
       }
 
       /* 2. Columna derecha: barra superior + contenido */
@@ -409,11 +460,6 @@ const initials = displayName
         color: var(--color-highlighter-yellow);
       }
 
-      .portal-sidebar-logout {
-        width: 100%;
-        text-align: center;
-      }
-
       /* 3. Contenido principal */
       .portal-main {
         flex: 1;
@@ -465,6 +511,12 @@ const initials = displayName
 
         .portal-topbar {
           padding: 0 16px;
+        }
+
+        .portal-topbar-client,
+        .portal-topbar-edit,
+        .portal-topbar-logout-form {
+          display: none;
         }
 
         .portal-main {
@@ -559,16 +611,14 @@ const initials = displayName
         </nav>
 
         <div class="portal-sidebar-footer">
-          <div class="portal-sidebar-profile">
-            <span class="portal-sidebar-avatar" aria-hidden="true">{initials}</span>
-            <div class="portal-sidebar-client">
-              <span class="portal-sidebar-client-name" title={displayName}>{displayName}</span>
-              <span class="portal-sidebar-client-id">ID: {clienteId}</span>
-            </div>
-          </div>
-          <form method="POST" action="/api/auth/logout" style="margin: 0;">
-            <button type="submit" class="portal-btn-logout portal-sidebar-logout">Cerrar sesión</button>
-          </form>
+          <a href="/soporte-tecnico" class="portal-sidebar-help">
+            <svg class="portal-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>¿Necesitas ayuda?</span>
+          </a>
         </div>
       </aside>
 
@@ -586,6 +636,21 @@ const initials = displayName
 
           <div class="portal-topbar-right">
             <slot name="topbar-actions" />
+            <div class="portal-topbar-identity">
+              <div class="portal-topbar-profile">
+                <span class="portal-topbar-avatar" title={displayName} aria-label={displayName}>{initials}</span>
+                <div class="portal-topbar-client">
+                  <span class="portal-topbar-client-name" title={displayName}>{displayName}</span>
+                  <span class="portal-topbar-client-id">ID: {clienteId}</span>
+                </div>
+              </div>
+              <a href="/perfil" class="portal-topbar-edit" aria-label="Editar datos de mi perfil">
+                Editar datos
+              </a>
+              <form method="POST" action="/api/auth/logout" class="portal-topbar-logout-form">
+                <button type="submit" class="portal-btn-logout">Cerrar sesión</button>
+              </form>
+            </div>
             <button
               type="button"
               class="portal-menu-toggle"
