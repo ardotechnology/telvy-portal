@@ -1,5 +1,9 @@
 ---
 import '../styles/portal.css';
+import {
+  consultarEstadoLineaPortal,
+  type EstadoLineaPortal,
+} from '../lib/estado_linea_portal';
 
 export interface Props {
   title?: string;
@@ -43,9 +47,12 @@ const SEMAFORO_ESTADOS = {
   },
 } as const;
 
+const estadoLineaResuelto: EstadoLineaPortal | undefined =
+  estadoLinea ?? (clienteId ? await consultarEstadoLineaPortal(clienteId) : undefined);
+
 const semaforoLinea =
-  estadoLinea && estadoLinea in SEMAFORO_ESTADOS
-    ? SEMAFORO_ESTADOS[estadoLinea]
+  estadoLineaResuelto && estadoLineaResuelto in SEMAFORO_ESTADOS
+    ? SEMAFORO_ESTADOS[estadoLineaResuelto]
     : SEMAFORO_ESTADOS.sin_datos;
 
 const tieneMultiplesCuentas = cuentas.length > 1;

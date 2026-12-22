@@ -116,11 +116,11 @@ check('3. El semáforo define los 3 estados activos (verde, amarillo, rojo) con 
   assert.match(layoutSrc, /desactivada:\s*\{[\s\S]*?pill-warn[\s\S]*?Línea desactivada/, 'Estado desactivada -> pill-warn + Línea desactivada');
   assert.match(layoutSrc, /error:\s*\{[\s\S]*?pill-danger[\s\S]*?Sin datos/, 'Estado error -> pill-danger + Sin datos');
 
-  // index.astro deriva estadoLinea desde estadoNoDisponible y sinServiciosActivos y lo pasa al layout
+  // index.astro deriva estadoLinea usando el helper único estado_linea_portal.ts y lo pasa al layout
   assert.match(
     indexSrc,
-    /estadoNoDisponible\s*\?\s*['"]error['"]\s*:\s*sinServiciosActivos\s*\?\s*['"]desactivada['"]\s*:\s*['"]activa['"]/,
-    'index.astro debe derivar estadoLinea desde estadoNoDisponible y sinServiciosActivos'
+    /derivarEstadoLinea\(/,
+    'index.astro debe derivar estadoLinea desde derivarEstadoLinea en ../lib/estado_linea_portal'
   );
   assert.match(
     indexSrc,
