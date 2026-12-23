@@ -11,6 +11,10 @@ dist/
 certs/
 *.pem
 *.key
+*.p12
+*.pfx
+*credentials*
+*secrets*
 
 # Sistema operativo y logs
 .DS_Store
