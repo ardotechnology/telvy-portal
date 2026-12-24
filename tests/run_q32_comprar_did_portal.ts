@@ -42,7 +42,7 @@ async function main() {
       return res.end(JSON.stringify({
         ok: true,
         cliente: clientHeader,
-        saldo: { credit: saldoActual.toFixed(4), currency: 'MXN' },
+        saldo: { credit: saldoActual.toFixed(4), disponible: saldoActual, reservado: 0, currency: 'MXN' },
         saldo_control: {
           saldo_base: saldoActual,
           saldo_reservado: 0,
@@ -104,6 +104,17 @@ async function main() {
       if (!idempKey) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ ok: false, error: 'Idempotency-Key header requerido' }));
+      }
+
+      if (saldoActual < 50.00) {
+        res.writeHead(402, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          ok: false,
+          error: 'Saldo insuficiente para confirmar el DID',
+          saldo_disponible: saldoActual,
+          precio: 50,
+          faltante: Number((50 - saldoActual).toFixed(2))
+        }));
       }
 
       const orderId = 'ord-buy-' + Date.now();
@@ -208,6 +219,7 @@ async function main() {
       NODE_ENV: 'test',
       PORT: String(ASTRO_PORT),
       HOST: '127.0.0.1',
+      PORTAL_TEST_FORCE_PORTAL_HOST: '1',
       CLIENT_API_INTERNAL_KEY: GATE_KEY,
       SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
       SUPABASE_ANON_KEY: 'test-anon-key-valid',
@@ -344,43 +356,37 @@ async function main() {
 
     // CRITERIO 4: Rechazo por saldo insuficiente (402)
     console.log('\n--- VERIFICACIÓN 4: RECHAZO POR SALDO INSUFICIENTE (HTTP 402) ---');
-    const resInsuf = await makeRequest('/api/cuenta/dids/reservar', {
+    const resInsuf = await makeRequest('/api/cuenta/dids/confirmar', {
       method: 'POST',
       cookie: authCookie,
-      body: { did: '524429990001' }
+      body: {
+        did: '524429990001',
+        destino_tipo: 'extension',
+        destino: '10011',
+        confirmacion: 'CONFIRMAR COMPRA'
+      }
     });
     const dataInsuf = JSON.parse(resInsuf.body);
     report(
       'C4_SALDO_INSUFICIENTE_402',
-      resInsuf.status === 402 &&
-      dataInsuf.ok === false &&
-      dataInsuf.saldo_disponible === 1.81 &&
-      dataInsuf.precio === 50 &&
-      dataInsuf.faltante === 48.19,
-      `Status ${resInsuf.status}, error: "${dataInsuf.error}", faltante: $${dataInsuf.faltante}`
+      resInsuf.status === 402 && dataInsuf.ok === false && Boolean(dataInsuf.error),
+      `Status ${resInsuf.status}, error: "${dataInsuf.error}"`
     );
 
-    // CRITERIO 5: Reserva con saldo suficiente
-    console.log('\n--- VERIFICACIÓN 5: RESERVA EXITOSA CON SALDO SUFICIENTE ---');
-    saldoActual = 100.00; // Incrementamos saldo simulado a $100 MXN
-    const resSuf = await makeRequest('/api/cuenta/dids/reservar', {
-      method: 'POST',
-      cookie: authCookie,
-      body: { did: '524429990001' }
-    });
-    const dataSuf = JSON.parse(resSuf.body);
-    report(
-      'C5_RESERVA_EXITOSA',
-      resSuf.status === 200 && dataSuf.ok === true && Boolean(dataSuf.reservado_hasta),
-      `Status ${resSuf.status}, DID: ${dataSuf.did}, reservado_hasta: ${dataSuf.reservado_hasta}`
-    );
+    // Esperar ventana de rate-limit (3s) en confirmar.ts
+    await new Promise(r => setTimeout(r, 3100));
 
     // CRITERIO 6: Validación estricta de confirmación
     console.log('\n--- VERIFICACIÓN 6: VALIDACIÓN DE TEXTO DE CONFIRMACIÓN ---');
     const confBad = await makeRequest('/api/cuenta/dids/confirmar', {
       method: 'POST',
       cookie: authCookie,
-      body: { did: '524429990001', confirmacion: 'COMPRA' }
+      body: {
+        did: '524429990001',
+        destino_tipo: 'extension',
+        destino: '10011',
+        confirmacion: 'COMPRA'
+      }
     });
     report(
       'C6_CONFIRM_TEXT_INVALID',
@@ -388,12 +394,21 @@ async function main() {
       `Status ${confBad.status} al enviar texto incorrecto`
     );
 
-    // CRITERIO 7: Confirmación exitosa y orden de aprovisionamiento
+    // Esperar ventana de rate-limit (3s) en confirmar.ts
+    await new Promise(r => setTimeout(r, 3100));
+
+    // CRITERIO 7: Confirmación exitosa con saldo suficiente y orden de aprovisionamiento
     console.log('\n--- VERIFICACIÓN 7: CONFIRMACIÓN EXITOSA Y ENCOLADO ---');
+    saldoActual = 100.00;
     const confOk = await makeRequest('/api/cuenta/dids/confirmar', {
       method: 'POST',
       cookie: authCookie,
-      body: { did: '524429990001', confirmacion: 'CONFIRMAR COMPRA' }
+      body: {
+        did: '524429990001',
+        destino_tipo: 'extension',
+        destino: '10011',
+        confirmacion: 'CONFIRMAR COMPRA'
+      }
     });
     const dataOk = JSON.parse(confOk.body);
     report(

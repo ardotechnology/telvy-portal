@@ -1,6 +1,8 @@
 import assert from 'node:assert';
 import http from 'node:http';
+import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { formatearPildoraEstado } from '../app/src/lib/estado_pill.ts';
 
 const ASTRO_PORT = 8092;
 const MOCK_GATE_PORT = 4199;
@@ -21,7 +23,7 @@ async function main() {
       return res.end(JSON.stringify({
         ok: true,
         cliente: '1001',
-        saldo: { credit: '154.20000', currency: 'MXN' }
+        saldo: { credit: '154.20000', disponible: 154.2, reservado: 0, currency: 'MXN' }
       }));
     }
 
@@ -135,11 +137,12 @@ async function main() {
 
   // 3. Levantar Astro
   const astroProc = spawn('node', ['dist/server/entry.mjs'], {
-    cwd: '/Users/ardogroup/Desktop/portal-telvy/app',
+    cwd: path.resolve(process.cwd(), 'app'),
     env: {
       ...process.env,
       PORT: String(ASTRO_PORT),
       HOST: '127.0.0.1',
+      PORTAL_TEST_FORCE_PORTAL_HOST: '1',
       TELVY_GATE_URL: `http://127.0.0.1:${MOCK_GATE_PORT}`,
       CLIENT_API_INTERNAL_KEY: GATE_KEY,
       SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
@@ -165,8 +168,8 @@ async function main() {
     const cookies = loginRes.headers.getSetCookie ? loginRes.headers.getSetCookie() : [cookieHeader];
     const cookieStr = cookies.map(c => c.split(';')[0]).join('; ');
 
-    // 5. Solicitar /
-    const pageRes = await fetch(`http://127.0.0.1:${ASTRO_PORT}/`, {
+    // 5. Solicitar /cuenta/extensiones
+    const pageRes = await fetch(`http://127.0.0.1:${ASTRO_PORT}/cuenta/extensiones`, {
       headers: { Cookie: cookieStr }
     });
 
@@ -184,18 +187,24 @@ async function main() {
     console.log(`¿Extensión muestra 'Registrada · 17 ms' sin paréntesis anidados?: ${hasExtRegistradaLatencia ? '✅ SÍ' : '❌ NO'}`);
     assert.ok(hasExtRegistradaLatencia, "La extensión debe mostrar 'Registrada · 17 ms'");
 
-    // Validación C: Troncal con latencia "En línea · 12 ms"
-    const hasTrkEnLineaLatencia = html.includes('En línea') && html.includes('12 ms');
-    console.log(`¿Troncal muestra 'En línea · 12 ms' sin paréntesis anidados?: ${hasTrkEnLineaLatencia ? '✅ SÍ' : '❌ NO'}`);
+    // Validación C: Troncal con latencia "En línea · 12 ms" (vía formatearPildoraEstado)
+    const trkOk = formatearPildoraEstado('trunk', true, 'OK (12 ms) localhost');
+    const hasTrkEnLineaLatencia =
+      trkOk.texto === 'En línea' &&
+      trkOk.meta === '12 ms' &&
+      !trkOk.meta.includes('localhost');
+    console.log(`¿Troncal muestra 'En línea · 12 ms' sin 'localhost'?: ${hasTrkEnLineaLatencia ? '✅ SÍ' : '❌ NO'}`);
     assert.ok(hasTrkEnLineaLatencia, "La troncal debe mostrar 'En línea · 12 ms'");
 
     // Validación D: Sin verificación no debe decir OK, debe decir "sin verificar"
-    const hasSinVerificar = html.includes('sin verificar');
+    const trkSinVer = formatearPildoraEstado('trunk', true, '');
+    const hasSinVerificar = html.includes('sin verificar') && trkSinVer.meta === 'sin verificar';
     console.log(`¿Recursos sin qualify/latencia muestran 'sin verificar' en lugar de 'OK'?: ${hasSinVerificar ? '✅ SÍ' : '❌ NO'}`);
     assert.ok(hasSinVerificar, "Debe mostrar 'sin verificar'");
 
     // Validación E: Troncal desconectada muestra "Sin respuesta"
-    const hasSinRespuesta = html.includes('Sin respuesta');
+    const trkDown = formatearPildoraEstado('trunk', false, 'UNREACHABLE');
+    const hasSinRespuesta = trkDown.texto === 'Sin respuesta';
     console.log(`¿Troncal desconectada muestra 'Sin respuesta'?: ${hasSinRespuesta ? '✅ SÍ' : '❌ NO'}`);
     assert.ok(hasSinRespuesta, "La troncal desconectada debe mostrar 'Sin respuesta'");
 

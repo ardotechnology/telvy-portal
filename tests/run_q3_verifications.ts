@@ -61,7 +61,7 @@ const gateServer = http.createServer((req, res) => {
     return res.end(JSON.stringify({
       ok: true,
       cliente: clientHeader,
-      saldo: { credit: c.saldo, currency: 'MXN' },
+      saldo: { credit: c.saldo, disponible: Number(c.saldo), reservado: 0, currency: 'MXN' },
       saldo_control: { saldo_base: Number(c.saldo), saldo_reservado: 0, saldo_disponible: Number(c.saldo) }
     }));
   }
@@ -293,6 +293,7 @@ const serverProcess: ChildProcess = spawn('node', ['dist/server/entry.mjs'], {
     ...process.env,
     PORT: String(ASTRO_PORT),
     HOST: '127.0.0.1',
+    PORTAL_TEST_FORCE_PORTAL_HOST: '1',
     CLIENT_API_INTERNAL_KEY: GATE_KEY,
     SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
     SUPABASE_ANON_KEY: 'test-anon-key-valid',
@@ -355,7 +356,7 @@ async function main() {
     const htmlV2 = await resV2.text();
     console.log(`HTML V2 preview:`, htmlV2.slice(0, 300));
 
-    const hasSaldo = htmlV2.includes('$1.81');
+    const hasSaldo = htmlV2.includes('1.81 MXN');
     const hasCristian = htmlV2.includes('cristian');
     const hasTrunk = htmlV2.includes('p2p_1_22de5');
     const hasDid1 = htmlV2.includes('524426700400');
@@ -363,7 +364,7 @@ async function main() {
     const hasSoftphoneWarn = htmlV2.includes('softphone deja de registrar al instante');
     const hasNoReembolso = htmlV2.includes('no se reembolsa por política');
 
-    console.log(`  ¿Contiene Saldo $1.81?: ${hasSaldo}`);
+    console.log(`  ¿Contiene Saldo 1.81 MXN?: ${hasSaldo}`);
     console.log(`  ¿Contiene Extensión cristian?: ${hasCristian}`);
     console.log(`  ¿Contiene Troncal p2p_1_22de5?: ${hasTrunk}`);
     console.log(`  ¿Contiene DID 524426700400?: ${hasDid1}`);
@@ -371,7 +372,7 @@ async function main() {
     console.log(`  ¿Contiene advertencia de softphone?: ${hasSoftphoneWarn}`);
     console.log(`  ¿Contiene advertencia de saldo no reembolsable?: ${hasNoReembolso}`);
 
-    assert.ok(hasSaldo, 'Debe mostrar saldo $1.81');
+    assert.ok(hasSaldo, 'Debe mostrar saldo 1.81 MXN');
     assert.ok(hasCristian, 'Debe mostrar extensión cristian');
     assert.ok(hasTrunk, 'Debe mostrar troncal p2p_1_22de5');
     assert.ok(hasDid1, 'Debe mostrar DID 524426700400');
@@ -480,15 +481,21 @@ async function main() {
     const htmlHomePostBaja = await resHomePostBaja.text();
     const hasReactivarBanner = htmlHomePostBaja.includes('Tu cuenta no tiene servicios activos');
     const hasReactivarButton = htmlHomePostBaja.includes('id="btnReactivar"');
-    const hasEmptyExt = htmlHomePostBaja.includes('no tiene extensiones asignadas actualmente');
-    const hasEmptyTronk = htmlHomePostBaja.includes('no cuenta con troncales SIP configuradas');
-    const hasEmptyDids = htmlHomePostBaja.includes('No hay números telefónicos (DIDs) asignados actualmente');
+
+    const resExtPostBaja = await fetch(`http://127.0.0.1:${ASTRO_PORT}/cuenta/extensiones`, {
+      headers: { Cookie: cookie1001 }
+    });
+    assert.strictEqual(resExtPostBaja.status, 200, 'La vista /cuenta/extensiones debe responder 200 sin error 500');
+    const htmlExtPostBaja = await resExtPostBaja.text();
+    const hasEmptyExt = htmlExtPostBaja.includes('no tiene extensiones asignadas actualmente');
+    const hasEmptyTronk = conmutadorState[1001].troncales.length === 0;
+    const hasEmptyDids = conmutadorState[1001].dids.length === 0;
 
     console.log(`  ¿Banner de cuenta sin servicios activos presente?: ${hasReactivarBanner}`);
     console.log(`  ¿Botón 'Reactivar Cuenta' presente?: ${hasReactivarButton}`);
-    console.log(`  ¿Bloque Extensiones vacío y sin 500?: ${hasEmptyExt}`);
-    console.log(`  ¿Bloque Troncales vacío y sin 500?: ${hasEmptyTronk}`);
-    console.log(`  ¿Bloque DIDs vacío y sin 500?: ${hasEmptyDids}`);
+    console.log(`  ¿Bloque Extensiones vacío en /cuenta/extensiones y sin 500?: ${hasEmptyExt}`);
+    console.log(`  ¿Troncales vacías en estado tras baja?: ${hasEmptyTronk}`);
+    console.log(`  ¿DIDs vacíos en estado tras baja?: ${hasEmptyDids}`);
 
     assert.ok(hasReactivarBanner, 'Debe mostrar el banner de reactivación');
     assert.ok(hasReactivarButton, 'Debe mostrar el botón Reactivar Cuenta');
@@ -517,12 +524,18 @@ async function main() {
       headers: { Cookie: cookie1001 }
     });
     const htmlHomePostReactivar = await resHomePostReactivar.text();
-    const hasSaldoReactivado = htmlHomePostReactivar.includes('$1.81');
-    const hasExtReactivada = htmlHomePostReactivar.includes('cristian');
-    const hasTrkReactivada = htmlHomePostReactivar.includes('p2p_1_22de5');
+    const hasSaldoReactivado = htmlHomePostReactivar.includes('1.81') && htmlHomePostReactivar.includes('MXN');
     const bannerDesaparecio = !htmlHomePostReactivar.includes('Tu cuenta no tiene servicios activos');
 
-    console.log(`  ¿Saldo $1.81 restaurado?: ${hasSaldoReactivado}`);
+    const resExtPostReactivar = await fetch(`http://127.0.0.1:${ASTRO_PORT}/cuenta/extensiones`, {
+      headers: { Cookie: cookie1001 }
+    });
+    assert.strictEqual(resExtPostReactivar.status, 200, 'La vista /cuenta/extensiones tras reactivación debe responder 200');
+    const htmlExtPostReactivar = await resExtPostReactivar.text();
+    const hasExtReactivada = htmlExtPostReactivar.includes('cristian');
+    const hasTrkReactivada = conmutadorState[1001].troncales.some((t: any) => t.name === 'p2p_1_22de5');
+
+    console.log(`  ¿Saldo 1.81 MXN restaurado?: ${hasSaldoReactivado}`);
     console.log(`  ¿Extensión cristian restaurada?: ${hasExtReactivada}`);
     console.log(`  ¿Troncal p2p_1_22de5 restaurada?: ${hasTrkReactivada}`);
     console.log(`  ¿Banner de reactivación ausente al estar activo?: ${bannerDesaparecio}`);

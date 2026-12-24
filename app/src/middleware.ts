@@ -43,7 +43,10 @@ const TELEFONIA_CITY_ALIASES: Record<string, string> = {
 export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
   const hostname = context.url.hostname.toLowerCase();
-  const isPortalHost = hostname === 'portal.telvy.net';
+  const isLocalLoopback = hostname === '127.0.0.1' || hostname === 'localhost';
+  const isPortalHost =
+    hostname === 'portal.telvy.net' ||
+    (isLocalLoopback && process.env.PORTAL_TEST_FORCE_PORTAL_HOST === '1');
   const fromRootRewrite = Boolean((context.locals as Record<string, unknown>).__fromRootRewrite);
 
   // Home de marketing: servida en / mediante context.rewrite('/inicio/') cuando el dominio NO es portal.telvy.net.

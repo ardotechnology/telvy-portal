@@ -201,7 +201,11 @@ await new Promise<void>(resolve => supabaseServer.listen(MOCK_SUPABASE_PORT, res
 // VERIFICACIÓN 4: Prueba de RLS en PostgreSQL con rol no privilegiado
 // -----------------------------------------------------------------------------
 console.log('--- VERIFICACIÓN 4: RLS activada en PostgreSQL - Aislamiento entre usuarios ---');
-const pool = new pg.Pool({ connectionString: 'postgresql://ardogroup@localhost:5432/telvy_test' });
+const pool = new pg.Pool({
+  connectionString:
+    process.env.DATABASE_URL ||
+    `postgresql://${process.env.USER || 'ardogroup'}@127.0.0.1:5432/telvy_test`
+});
 
 await pool.query(`
   CREATE SCHEMA IF NOT EXISTS auth;
@@ -301,6 +305,7 @@ const serverProcess: ChildProcess = spawn('node', ['dist/server/entry.mjs'], {
     ...process.env,
     PORT: String(ASTRO_PORT),
     HOST: '127.0.0.1',
+    PORTAL_TEST_FORCE_PORTAL_HOST: '1',
     CLIENT_API_INTERNAL_KEY: GATE_KEY,
     SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
     SUPABASE_ANON_KEY: 'test-anon-key-valid',

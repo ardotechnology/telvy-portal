@@ -42,7 +42,7 @@ async function main() {
       return res.end(JSON.stringify({
         ok: true,
         cliente: clientHeader,
-        saldo: { credit: saldoActual.toFixed(4), currency: 'MXN' },
+        saldo: { credit: saldoActual.toFixed(4), disponible: saldoActual, reservado: 0, currency: 'MXN' },
         saldo_control: {
           saldo_base: saldoActual,
           saldo_reservado: 0,
@@ -173,6 +173,7 @@ async function main() {
       NODE_ENV: 'test',
       PORT: String(ASTRO_PORT),
       HOST: '127.0.0.1',
+      PORTAL_TEST_FORCE_PORTAL_HOST: '1',
       CLIENT_API_INTERNAL_KEY: GATE_KEY,
       SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
       SUPABASE_ANON_KEY: 'test-anon-key-valid',

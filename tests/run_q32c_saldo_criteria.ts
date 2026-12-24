@@ -150,6 +150,7 @@ async function main() {
     NODE_ENV: 'test',
     PORT: String(ASTRO_PORT),
     HOST: '127.0.0.1',
+    PORTAL_TEST_FORCE_PORTAL_HOST: '1',
     ASTRO_PORT: String(ASTRO_PORT),
     SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
     SUPABASE_ANON_KEY: 'mock-anon-key',
@@ -261,7 +262,7 @@ async function main() {
     console.log('\n--- 3. PORTAL MUESTRA SALDO 51.81 ---');
     await page.goto(`http://127.0.0.1:${ASTRO_PORT}/`, { waitUntil: 'networkidle0' });
     const homeHtml = await page.content();
-    const muestra5181 = homeHtml.includes('$51.81');
+    const muestra5181 = homeHtml.includes('51.81');
     report(
       'C3_PORTAL_MUESTRA_51_81',
       muestra5181,

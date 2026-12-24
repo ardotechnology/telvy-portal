@@ -172,6 +172,7 @@ async function main() {
     NODE_ENV: 'test',
     PORT: String(ASTRO_PORT),
     HOST: '127.0.0.1',
+    PORTAL_TEST_FORCE_PORTAL_HOST: '1',
     ASTRO_PORT: String(ASTRO_PORT),
     SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
     SUPABASE_ANON_KEY: 'mock-anon-key',

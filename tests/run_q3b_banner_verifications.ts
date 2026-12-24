@@ -54,7 +54,7 @@ const gateServer = http.createServer((req, res) => {
     return res.end(JSON.stringify({
       ok: true,
       cliente: clientHeader,
-      saldo: { credit: c.saldo, currency: 'MXN' },
+      saldo: { credit: c.saldo, disponible: Number(c.saldo), reservado: 0, currency: 'MXN' },
       saldo_control: { saldo_base: Number(c.saldo), saldo_reservado: 0, saldo_disponible: Number(c.saldo) }
     }));
   }
@@ -138,6 +138,7 @@ const serverProcess: ChildProcess = spawn(nodeBin, ['dist/server/entry.mjs'], {
     ...process.env,
     PORT: String(ASTRO_PORT),
     HOST: '127.0.0.1',
+    PORTAL_TEST_FORCE_PORTAL_HOST: '1',
     CLIENT_API_INTERNAL_KEY: GATE_KEY,
     SUPABASE_URL: `http://127.0.0.1:${MOCK_SUPABASE_PORT}`,
     SUPABASE_ANON_KEY: 'test-anon-key-valid',
@@ -235,10 +236,10 @@ async function main() {
 
     const resC5 = await fetch(`http://127.0.0.1:${ASTRO_PORT}/`, { headers: { Cookie: cookie1001 } });
     const htmlC5 = await resC5.text();
-    const hasSaldoFrase = htmlC5.includes('Tu saldo de $1.81 MXN se conserva y se restablece si reactivas la cuenta');
-    console.log(`  ¿Texto exacto de saldo conservado presente ($1.81 MXN)?: ${hasSaldoFrase}`);
+    const hasSaldoFrase = htmlC5.includes('Tu saldo de 1.81 MXN se conserva y se restablece si reactivas la cuenta');
+    console.log(`  ¿Texto exacto de saldo conservado presente (1.81 MXN)?: ${hasSaldoFrase}`);
 
-    assert.ok(hasSaldoFrase, 'CRITERIO 5 FALLÓ: El banner debe incluir "Tu saldo de $1.81 MXN se conserva y se restablece si reactivas la cuenta."');
+    assert.ok(hasSaldoFrase, 'CRITERIO 5 FALLÓ: El banner debe incluir "Tu saldo de 1.81 MXN se conserva y se restablece si reactivas la cuenta."');
     console.log('✅ CRITERIO 5 APROBADO: El texto del banner incluye fielmente el importe conservado.\n');
 
     // -------------------------------------------------------------------------

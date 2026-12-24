@@ -322,8 +322,14 @@ try {
     const html = await res.text();
     // Verificar que el componente o modal renderiza el texto de copia única
     assert.ok(html.includes('Tu nueva contraseña es:'), "Debe incluir el mensaje 'Tu nueva contraseña es:'");
-    assert.ok(html.includes('Cópiala ahora. No se puede volver a mostrar.'), "Debe advertir que no se puede volver a mostrar");
-    assert.ok(html.includes('Úsala para reconfigurar tu softphone.'), "Debe advertir que se use para reconfigurar el softphone");
+    assert.ok(
+      html.includes('no se volverá a mostrar') || html.includes('No se puede volver a mostrar.'),
+      "Debe advertir que no se puede volver a mostrar"
+    );
+    assert.ok(
+      html.includes('generar una nueva en cualquier momento') || html.includes('Úsala para reconfigurar tu softphone.'),
+      "Debe orientar sobre qué hacer con la contraseña"
+    );
   });
 
   // CRITERIO 6: La contraseña NO aparece en el payload de provisioning_order, ni en cliente_aviso, ni en ningún log

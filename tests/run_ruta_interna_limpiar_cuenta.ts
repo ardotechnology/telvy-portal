@@ -34,8 +34,10 @@ function makeFakeSupabase(opts: {
         select(_cols: string) {
           return {
             async eq(col: string, val: string) {
-              assert.equal(col, 'cliente');
-              const matched = cuentas.filter((c) => c.cliente === val);
+              assert.ok(col === 'cliente' || col === 'auth_user_id');
+              const matched = cuentas.filter((c) =>
+                col === 'cliente' ? c.cliente === val : c.auth_user_id === val
+              );
               return { data: matched, error: null };
             }
           };
