@@ -292,15 +292,35 @@ async function main() {
     assert.ok(fs.existsSync(BASE_MIGRATION_PATH), `Falta migración base ${BASE_MIGRATION_PATH}`);
     assert.ok(fs.existsSync(MIGRATION_PATH), `Falta migración ${MIGRATION_PATH}`);
 
-    const pgBinCandidates = ['/opt/homebrew/opt/postgresql@16/bin', '/usr/local/opt/postgresql@16/bin', '/usr/bin'];
+    const pgBinCandidates = [
+      '/opt/homebrew/opt/postgresql@16/bin',
+      '/usr/local/opt/postgresql@16/bin',
+      '/usr/lib/postgresql/17/bin',
+      '/usr/lib/postgresql/16/bin',
+      '/usr/lib/postgresql/15/bin',
+      '/usr/lib/postgresql/14/bin',
+      '/usr/bin',
+    ];
     const pgBin = pgBinCandidates.find(
-      (dir) => fs.existsSync(path.join(dir, 'initdb')) && fs.existsSync(path.join(dir, 'pg_ctl')) && fs.existsSync(path.join(dir, 'psql'))
+      (dir) => fs.existsSync(path.join(dir, 'initdb')) && fs.existsSync(path.join(dir, 'pg_ctl'))
     );
-    assert.ok(pgBin, 'Se requiere PostgreSQL (initdb/pg_ctl/psql) para ejecutar la prueba real G5');
+    assert.ok(pgBin, 'Se requiere PostgreSQL (initdb/pg_ctl) para ejecutar la prueba real G5');
 
     const initdbBin = path.join(pgBin, 'initdb');
     const pgCtlBin = path.join(pgBin, 'pg_ctl');
-    const psqlBin = path.join(pgBin, 'psql');
+    const psqlBin = fs.existsSync(path.join(pgBin, 'psql'))
+      ? path.join(pgBin, 'psql')
+      : fs.existsSync('/usr/bin/psql')
+        ? '/usr/bin/psql'
+        : 'psql';
+
+    const ephemeralPgEnv: NodeJS.ProcessEnv = { ...process.env };
+    delete ephemeralPgEnv.PGHOST;
+    delete ephemeralPgEnv.PGPORT;
+    delete ephemeralPgEnv.PGUSER;
+    delete ephemeralPgEnv.PGPASSWORD;
+    delete ephemeralPgEnv.PGDATABASE;
+    delete ephemeralPgEnv.DATABASE_URL;
 
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pg_portal_nm_'));
     const dataDir = path.join(tmpRoot, 'data');
@@ -311,18 +331,20 @@ async function main() {
     const runPsql = (args: string[]) =>
       execFileSync(psqlBin, ['-h', sockDir, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', ...args], {
         encoding: 'utf8',
+        env: ephemeralPgEnv,
         stdio: ['ignore', 'pipe', 'pipe']
       });
 
     try {
       execFileSync(initdbBin, ['-D', dataDir, '--auth=trust', '--no-locale', '--encoding=UTF8'], {
         encoding: 'utf8',
+        env: ephemeralPgEnv,
         stdio: ['ignore', 'pipe', 'pipe']
       });
       execFileSync(
         pgCtlBin,
         ['-D', dataDir, '-l', logFile, '-o', `-k ${sockDir} -h ''`, 'start'],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        { encoding: 'utf8', env: ephemeralPgEnv, stdio: ['ignore', 'pipe', 'pipe'] }
       );
 
       // 1. Esquema de partida: auth.users + rol authenticated + 20261111000000_portal_cuenta_usuario.sql tal cual + 1 fila
@@ -406,7 +428,10 @@ async function main() {
       assert.equal(uniqCli2, 'f');
     } finally {
       try {
-        execFileSync(pgCtlBin, ['-D', dataDir, '-m', 'fast', 'stop'], { stdio: 'ignore' });
+        execFileSync(pgCtlBin, ['-D', dataDir, '-m', 'fast', 'stop'], {
+          env: ephemeralPgEnv,
+          stdio: 'ignore'
+        });
       } catch {
         // ignorar si no llegó a arrancar
       }
