@@ -214,8 +214,17 @@ async function main() {
   let browser: any = null;
 
   try {
+    const chromeExecutablePath = [
+      process.env.PUPPETEER_EXECUTABLE_PATH,
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/usr/bin/google-chrome',
+      '/usr/bin/google-chrome-stable',
+      '/usr/bin/chromium',
+      '/usr/bin/chromium-browser',
+    ].find((p): p is string => Boolean(p && fs.existsSync(p)));
+
     browser = await puppeteer.launch({
-      executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      executablePath: chromeExecutablePath,
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox']
     });
