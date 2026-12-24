@@ -22,3 +22,6 @@ certs/
 npm-debug.log*
 Caddyfile.bak.*
 
+# Herramientas locales de agentes
+.agents/
+
