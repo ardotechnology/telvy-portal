@@ -65,3 +65,14 @@ for (const [file, route] of publicoChecks) {
   assert.ok(src.includes(route), `${file} debe consumir ${route}`);
 }
 console.log('✔ Contrato 3: /api/publico/* e index.astro consumen client_gate con headers internos');
+
+// 4. Endpoint de salud /api/health accesible sin sesión Supabase
+const healthSrc = read('app/src/pages/api/health.ts');
+assert.match(healthSrc, /export const prerender\s*=\s*false/, '/api/health debe ser dinámico (prerender = false)');
+assert.match(healthSrc, /Cache-Control['"]?\s*:\s*['"]no-store['"]/i, '/api/health debe usar Cache-Control: no-store');
+const middlewareSrc = read('app/src/middleware.ts');
+assert.ok(
+  middlewareSrc.includes("pathname === '/api/health'"),
+  'middleware.ts debe exentar /api/health antes de instanciar Supabase'
+);
+console.log('✔ Contrato 4: /api/health expuesto sin sesión y con Cache-Control: no-store');

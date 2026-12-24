@@ -21,3 +21,9 @@
 * **Variables de entorno documentadas:** Toda nueva variable sensible debe agregarse a `.env.example` únicamente con valores vacíos o placeholders explícitos (`REPLACE_WITH_...`).
 * **Revisión previa a `git commit`:** Antes de confirmar cambios en Git, revisar el `diff` y archivos nuevos para verificar que no existan credenciales ni se desactive la validación TLS (`rejectUnauthorized: false` / `NODE_TLS_REJECT_UNAUTHORIZED=0`).
 * **Protocolo ante exposición accidental:** Si se detecta una credencial en el repositorio o en el historial de Git, debe **rotarse/revocarse inmediatamente** en el proveedor, eliminarse del código actual y purgarse del historial de Git (`git filter-repo`).
+
+## 5. Regla de Regresión y Automejora (OBLIGATORIO)
+* **Cero fixes sin prueba permanente:** Todo incidente en producción o bug detectado debe cerrarse con el arreglo en código **y** una prueba automática de regresión en `tests/` que falle sin el arreglo.
+* **Gate CI obligatorio:** Ningún cambio se despliega sin pasar `node scripts/run_all_tests.mjs` (`astro build` + todas las suites) y el flujo reproducible `./scripts/deploy_portal.sh`.
+* **Contratos sincronizados:** Cualquier cambio en rutas `/api/interno/*`, `/api/publico/*`, `/api/cuenta/*` o en la respuesta de `client_gate` debe validarse con `tests/run_contrato_servicios_portal.ts`.
+* **Contención de deuda:** Al modificar archivos extensos (`index.astro`, `home_onboarding.ts`, `telefonia.ts`), extraer módulos/componentes pequeños en lugar de agrandar el monolito.

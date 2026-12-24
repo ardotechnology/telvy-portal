@@ -141,7 +141,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     pathname === '/inicio' ||
     pathname === '/inicio/';
 
-  if (esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
+  if (pathname === '/api/health' || esRutaAssetEstatico(pathname) || isPublicMarketingRoute) {
     return next();
   }
 
