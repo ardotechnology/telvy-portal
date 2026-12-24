@@ -292,15 +292,20 @@ async function main() {
     assert.ok(fs.existsSync(BASE_MIGRATION_PATH), `Falta migración base ${BASE_MIGRATION_PATH}`);
     assert.ok(fs.existsSync(MIGRATION_PATH), `Falta migración ${MIGRATION_PATH}`);
 
+    const linuxPgBins = fs.existsSync('/usr/lib/postgresql')
+      ? fs
+          .readdirSync('/usr/lib/postgresql')
+          .sort((a, b) => Number(b) - Number(a))
+          .map((ver) => path.join('/usr/lib/postgresql', ver, 'bin'))
+      : [];
+
     const pgBinCandidates = [
+      process.env.PG_BIN_DIR,
       '/opt/homebrew/opt/postgresql@16/bin',
       '/usr/local/opt/postgresql@16/bin',
-      '/usr/lib/postgresql/17/bin',
-      '/usr/lib/postgresql/16/bin',
-      '/usr/lib/postgresql/15/bin',
-      '/usr/lib/postgresql/14/bin',
+      ...linuxPgBins,
       '/usr/bin',
-    ];
+    ].filter((d): d is string => Boolean(d));
     const pgBin = pgBinCandidates.find(
       (dir) => fs.existsSync(path.join(dir, 'initdb')) && fs.existsSync(path.join(dir, 'pg_ctl'))
     );
